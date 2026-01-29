@@ -920,6 +920,23 @@ h1.titulo_acessorapido {
   top: 12px;
 }
 
+.fw-bold.mb-3.h2 {
+    position: relative;
+    bottom: 12px;
+}
+
+.text-secondary.mb-4.h4 {
+
+    position: relative;
+    top: 1px;
+}
+
+.btn.btn-lg.text-white.px-5 {
+
+    position: relative;
+    top: 15px;
+}
+
 .fw-bold.h4 {
   position: relative;
   top: 2px;

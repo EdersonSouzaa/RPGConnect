@@ -166,6 +166,41 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ===== CALL TO ACTION FINAL ===== */}
+<section className="py-5">
+  <div className="container">
+    <div
+      className="text-center p-5 mx-auto"
+      style={{
+        maxWidth: "900px",
+        backgroundColor: "#2a0f4d",
+        borderRadius: "20px",
+        border: "1px solid #3d1a66",
+      }}
+    >
+      <h2 className="fw-bold mb-3 h2">
+        Pronto para a aventura?
+      </h2>
+
+      <p className="text-secondary mb-4 h5 ">
+        Junte-se à comunidade e nunca mais jogue sozinho
+      </p>
+
+      <Link
+        to="/cadastro"
+        className="btn btn-lg text-white px-5"
+        style={{
+          backgroundColor: "#A345F5",
+          borderRadius: "10px",
+        }}
+      >
+        Criar Conta Grátis
+      </Link>
+    </div>
+  </div>
+</section>
+
+
       {/* ===== FOOTER (RESTAURADO) ===== */}
       <footer
         className="text-center py-4 mt-5"
@@ -181,7 +216,10 @@ export default function Home() {
       </footer>
     </div>
   );
+
+  
 }
+
 
 /* ===== COMPONENTES ===== */
 
@@ -244,3 +282,5 @@ function GameCard({ title, subtitle, icon }) {
     </div>
   );
 }
+
+
