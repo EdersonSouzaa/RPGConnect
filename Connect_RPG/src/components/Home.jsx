@@ -103,7 +103,7 @@ export default function Home() {
       {/* ===== HERO ===== */}
       <section className="hero py-5 d-flex align-items-center text-center">
         <div className="container">
-          <img src={logo} width={180} />
+          <img src={logo} width={180} className="logo_site"/>
           <h2 className="fs-3 fw-semibold lh-base mt-3">
             Conecte-se com jogadores, descubra locais incríveis
             <br className="d-none d-md-inline" /> e embarque em novas aventuras
@@ -113,7 +113,7 @@ export default function Home() {
             <Link
               to="/login"
               className="btn btn-lg text-white px-5"
-              style={{ backgroundColor: "#A345F5", borderRadius: "10px", marginTop: "20px"}}
+              style={{ backgroundColor: "#A345F5", borderRadius: "10px", marginBottom: "20%"}}
             >
               Começar Aventura
             </Link>
@@ -122,7 +122,7 @@ export default function Home() {
       </section>
 
       {/* ===== VANTAGENS ===== */}
-      <section className="py-5">
+      <section className="container_aventuras">
         <div className="container text-center">
           <h2 className="mb-5 fw-bold" style={{ color: "#bd83f2" }}>
             Suas aventuras começam aqui
@@ -151,7 +151,7 @@ export default function Home() {
       </section>
 
       {/* ===== TIPOS DE JOGOS ===== */}
-      <section className="py-5">
+      <section className="container_games">
         <div className="container text-center">
           <h2 className="mb-5 fw-bold" style={{ color: "#bd83f2" }}>
             Tipos de jogos Suportados
