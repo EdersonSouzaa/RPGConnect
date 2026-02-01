@@ -2,12 +2,12 @@
    SIGNUP – RPG CONNECT
    =============================== */
 
-
 html, body {
   width: 100%;
-  min-height: 100vh;
-  background-color: #000dfb !important;
-  overflow-y: hidden;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden !important;
 }
 
 .signup-logo {
@@ -17,23 +17,19 @@ html, body {
 }
 
 .h2.mt-3.mb-0.fw-semibold {
-
     position: relative;
     bottom: 30px;
 }
 
 .subtitle_signup{
-
     font-size: 20px;
-
     color: rgba(255, 255, 255, 0.729);
     position: relative;
     bottom: 8px;
 }
 
-
 .signup-page {
-  min-height: 100vh;
+  height: 100vh;
   background-color: #170f38;
   display: flex;
   align-items: center;
@@ -41,41 +37,25 @@ html, body {
   color: #a345f5;
   position: relative;
   top: 1px;
+  overflow: hidden;
 }
 
-.name_label {
+.btn.btn-primary.w-100.py-2 {
 
+  background-color: #a345f5;
+  border: #b056ff;
+}
+
+.name_label, .email_label, .senha_label, .senha_cnf_label {
     color: white;
     font-weight: 600;
-    font-style: bold;
 }
 
-.email_label {
+.email_label, .senha_label, .senha_cnf_label {
     margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
-}
-
-.senha_label {
-    margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
-}
-
-.senha_cnf_label {
-    margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
 }
 
 .btn_register {
-
     margin-top: 25px;
     width: 100%;
     height: 45px;
@@ -83,19 +63,17 @@ html, body {
     background-color: #a345f5;
     color: white;
     font-weight: 600;
-    font-style: bold;
     border: none;
     font-size: 17px;
 }
 
 .card.shadow-sm.border-0 {
-
-    background-color:#311152;
+    background-color:#ffffff;
 }
 
 /* Card central */
 .signup-card {
-  background: linear-gradient(180deg, #1c0f3a, #120826);
+  background: linear-gradient(180deg, #ffffff, #ffffff);
 }
 
 .signup-card:hover {
@@ -147,35 +125,26 @@ html, body {
   margin-bottom: .35rem;
 }
 
-/* Inputs */
-.signup-card .form-control {
-  background-color: #3a3a3a;
+/* ===============================
+   CORREÇÃO DOS INPUTS 
+   =============================== */
+.form-control {
+  background-color: #ffffff !important; /* Fundo branco */
+  color: #ffffff !important;           /* Texto preto */
   border: none;
   border-radius: 6px;
   padding: .65rem .75rem;
-  color: #ffffff;
 }
 
-.signup-card .form-control::placeholder {
-  color: #c9c9d8;
+.form-control::placeholder {
+  color: #6c757d !important;           /* Placeholder cinza legível */
   font-size: .85rem;
 }
 
-.signup-card .form-control:focus {
-  background-color: #3a3a3a;
-  color: #ffffff;
+.form-control:focus {
+  background-color: #ffffff !important;
+  color: #ffffff !important;
   box-shadow: 0 0 0 2px rgba(163,69,245,.4);
-}
-
-.form-control2 {
-  margin-top: 12px;
-  background-color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: .65rem .75rem;
-  color: #ffffff;
-  width: 100%;
-
 }
 
 /* Botão principal */

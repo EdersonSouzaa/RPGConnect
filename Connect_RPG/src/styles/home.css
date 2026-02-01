@@ -190,7 +190,7 @@ height:100%;
 
 
 @media(max-width:992px){
-.features-top{grid-template-columns:1fr}
+.features-top{grid-template-columns:3fr}
 .features-bottom{grid-template-columns:1fr 1fr}
 }
 @media(max-width:576px){
