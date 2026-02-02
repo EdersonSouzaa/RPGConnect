@@ -1,0 +1,81 @@
+/* --- NAVBAR ESTILO REFERÊNCIA --- */
+.app-navbar {
+  background-color: #0d0b1a; /* Fundo escuro sólido da imagem */
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.brand-text {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+/* Quadrado da Logo */
+.brand-icon-box {
+  width: 38px;
+  height: 38px;
+  background-color: #A345F5; /* Roxo vibrante */
+  border-radius: 10px;
+  color: white;
+  font-size: 1.3rem;
+}
+
+/* Item Ativo (Início) - Estilo Pílula Quadrada */
+.nav-link-pill.active {
+  background-color: #A345F5;
+  color: #ffffff !important;
+  padding: 8px 18px !important;
+  border-radius: 8px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+
+/* Links Padrão (Mapa, Chat, Perfil) */
+.nav-link-standard {
+  color: #ffffff !important;
+  text-decoration: none;
+  padding: 8px 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+.nav-link-standard:hover {
+  opacity: 1;
+}
+
+/* Ajuste do Avatar conforme imagem */
+.avatar-wrapper {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- REFORÇO DOS CARDS (Igual ao print) --- */
+.flex-card {
+  background-color: #432275 !important; /* Roxo médio dos cards */
+  border-radius: 4px;
+  border: none;
+}
+
+.user-square, .user-squares, .user-squaress {
+  background-color: #1a0b2e; /* Fundo dos ícones interno aos cards */
+  border-radius: 8px;
+}

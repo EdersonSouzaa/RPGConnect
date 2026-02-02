@@ -1,83 +1,59 @@
-
-
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden !important;
-}
-
-.signup-logo {
-    width: 26%;
-    height: 26%;
-    margin-bottom: 24px;
-}
-
-.h2.mt-3.mb-0.fw-semibold {
-    position: relative;
-    bottom: 30px;
-}
-
-.subtitle_signup{
-    font-size: 20px;
-    color: rgba(255, 255, 255, 0.729);
-    position: relative;
-    bottom: 8px;
-}
+/* ===============================
+   SIGNUP – RPG CONNECT
+   =============================== */
 
 .signup-page {
-  height: 100vh;
+  min-height: 100vh;
   background-color: #170f38;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #a345f5;
+}
+
+/* Logo */
+.signup-page .signup-logo {
+  width: 26%;
+  height: auto;
+  margin-bottom: 24px;
+}
+
+.signup-page .card {
+  background-color: #321154;
+}
+
+
+/* Título */
+.signup-page .signup-title {
   position: relative;
-  top: 1px;
-  overflow: hidden;
+  bottom: 30px;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #030303;
 }
 
-.btn.btn-primary.w-100.py-2 {
-
-  background-color: #a345f5;
-  border: #b056ff;
+/* Subtítulo */
+.signup-page .subtitle_signup {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.73);
+  position: relative;
+  bottom: 8px;
+  text-align: center;
 }
 
-.name_label, .email_label, .senha_label, .senha_cnf_label {
-    color: white;
-    font-weight: 600;
+/* Card */
+.signup-page .signup-card {
+  background: linear-gradient(180deg, #1c0f3a, #120826);
+  transition: transform 0.3s ease;
 }
 
-.email_label, .senha_label, .senha_cnf_label {
-    margin-top: 15px;
-}
-
-.btn_register {
-    margin-top: 25px;
-    width: 100%;
-    height: 45px;
-    border-radius: 10px;
-    background-color: #a345f5;
-    color: white;
-    font-weight: 600;
-    border: none;
-    font-size: 17px;
-}
-
-.card.shadow-sm.border-0 {
-    background-color:#ffffff;
-}
-
-.signup-card {
-  background: linear-gradient(180deg, #ffffff, #ffffff);
-}
-
-.signup-card:hover {
+.signup-page .signup-card:hover {
   transform: scale(1.02);
 }
 
-.signup-icon {
+/* Ícone */
+.signup-page .signup-icon {
   width: 96px;
   height: 96px;
   border-radius: 22px;
@@ -94,92 +70,80 @@ html, body {
     inset 0 0 40px rgba(124,58,237,.2);
 }
 
-.signup-icon img {
+.signup-page .signup-icon img {
   width: 42px;
 }
 
-.signup-title {
-  text-align: center;
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: .25rem;
-  color: #ffffff;
-}
-
-.signup-subtitle {
-  text-align: center;
-  font-size: .95rem;
-  color: #b9b9c8;
-  margin-bottom: 2rem;
-}
-
-.signup-card .form-label {
+/* Labels */
+.signup-page .form-label {
   color: #ffffff;
   font-weight: 500;
-  margin-bottom: .35rem;
+  margin-bottom: 0.35rem;
 }
 
-
-.form-control {
-  background-color: #ffffff !important;
-  color: #000000 !important; 
+/* Inputs */
+.signup-page .form-control {
+  background-color: #ffffff;
+  color: #000000;
   border: none;
   border-radius: 6px;
-  padding: .65rem .75rem;
+  padding: 0.65rem 0.75rem;
 }
 
-.form-control::placeholder {
-  color: #6c757d !important;          
-  font-size: .85rem;
+.signup-page .form-control::placeholder {
+  color: #6c757d;
+  font-size: 0.85rem;
 }
 
-.form-control:focus {
-  background-color: #ffffff !important;
-  color: #000000 !important; 
-  box-shadow: 0 0 0 2px rgba(163,69,245,.4);
+.signup-page .form-control:focus {
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(163, 69, 245, 0.4);
 }
 
-.signup-btn {
+/* Botão */
+.signup-page .signup-btn {
   margin-top: 1.5rem;
   background-color: #a345f5;
   border: none;
   border-radius: 8px;
-  padding: .7rem;
+  padding: 0.7rem;
   font-weight: 600;
-  font-size: .95rem;
+  font-size: 0.95rem;
   color: #ffffff;
-  transition: all .3s ease;
+  transition: all 0.3s ease;
 }
 
-.signup-btn:hover {
+.signup-page .signup-btn:hover {
   background-color: #8b2fe0;
   transform: translateY(-1px);
 }
 
-.signup-footer {
+/* Rodapé */
+.signup-page .signup-footer {
   text-align: center;
   margin-top: 1.5rem;
-  font-size: .85rem;
+  font-size: 0.85rem;
   color: #b9b9c8;
 }
 
-.signup-footer a {
+.signup-page .signup-footer a {
   color: #a345f5;
   text-decoration: none;
   font-weight: 500;
   margin-left: 4px;
 }
 
-.signup-footer a:hover {
+.signup-page .signup-footer a:hover {
   text-decoration: underline;
 }
 
+/* Responsivo */
 @media (max-width: 576px) {
-  .signup-card {
+  .signup-page .signup-card {
     padding: 2rem 1.75rem;
   }
 
-  .signup-title {
+  .signup-page .signup-title {
     font-size: 1.6rem;
   }
 }

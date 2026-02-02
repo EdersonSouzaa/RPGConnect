@@ -1,40 +1,6 @@
 /* ===============================
-   SIGNUP – RPG CONNECT
+   LOGIN – RPG CONNECT
    =============================== */
-
-
-html, body {
-  width: 100%;
-  min-height: 100vh;
-  background-color: #000dfb !important;
-}
-
-.login_logo {
-    width: 26%;
-    height: 26%;
-    margin-bottom: 40px;
-}
-
-.h2.mt-3.mb-0.fw-semibold {
-
-    position: relative;
-    bottom: 45px;
-}
-
-.subtitle_login{
-
-    font-size: 20px;
-
-    color: rgba(255, 255, 255, 0.729);
-    position: relative;
-    bottom: 20px;
-}
-
-.text-center.text-secondary.small.mt-3.mb-0 {
-
-    color: white;
-}
-
 
 .login-page {
   min-height: 100vh;
@@ -43,189 +9,80 @@ html, body {
   align-items: center;
   justify-content: center;
   color: #a345f5;
-  position: relative;
-  bottom: 10px;
 }
 
-.name_label {
-
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-}
-
-.email_label {
-    margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
-}
-
-.senha_label {
-    margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
-}
-
-.senha_cnf_label {
-    margin-top: 15px;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-
-}
-
-.btn_register {
-
-    margin-top: 25px;
-    width: 100%;
-    height: 45px;
-    border-radius: 10px;
-    background-color: #a345f5;
-    color: white;
-    font-weight: 600;
-    font-style: bold;
-    border: none;
-    font-size: 17px;
-}
-
-.card.shadow-sm.border-0 {
-
-    background-color:#311152;
-}
-
-/* Card central */
-.signup-card {
-  background: linear-gradient(180deg, #1c0f3a, #120826);
-}
-
-.signup-card:hover {
-  transform: scale(1.02);
-}
-
-/* Ícone superior */
-.signup-icon {
-  width: 96px;
-  height: 96px;
-  border-radius: 22px;
-  margin: 0 auto 1.5rem;
-  background:
-    radial-gradient(60px 60px at 50% 40%, rgba(124,58,237,.25), transparent 70%),
-    linear-gradient(135deg, rgba(124,58,237,.35), rgba(124,58,237,.15));
-  border: 1px solid rgba(124,58,237,.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 12px 30px rgba(124,58,237,.35),
-    inset 0 0 40px rgba(124,58,237,.2);
-}
-
-.signup-icon img {
-  width: 42px;
+/* Logo */
+.login-page .login_logo {
+  width: 26%;
+  height: auto;
+  margin-bottom: 40px;
 }
 
 /* Título */
-.signup-title {
-  text-align: center;
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: .25rem;
-  color: #ffffff;
+.login-page .login-title {
+  position: relative;
+  bottom: 45px;
 }
 
-.signup-subtitle {
-  text-align: center;
-  font-size: .95rem;
-  color: #b9b9c8;
-  margin-bottom: 2rem;
+/* Subtítulo */
+.login-page .subtitle_login {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.73);
+  position: relative;
+  bottom: 20px;
+}
+
+/* Texto inferior */
+.login-page .text-secondary {
+  color: #ffffff !important;
 }
 
 /* Labels */
-.signup-card .form-label {
+.login-page .email_label,
+.login-page .senha_label {
+  margin-top: 15px;
   color: #ffffff;
-  font-weight: 500;
-  margin-bottom: .35rem;
+  font-weight: 600;
 }
 
 /* Inputs */
-.signup-card .form-control {
-  background-color: #3a3a3a;
-  border: none;
-  border-radius: 6px;
-  padding: .65rem .75rem;
-  color: #ffffff;
-}
-
-.signup-card .form-control::placeholder {
-  color: #c9c9d8;
-  font-size: .85rem;
-}
-
-.signup-card .form-control:focus {
-  background-color: #3a3a3a;
-  color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(163,69,245,.4);
-}
-
-.form-control2 {
-  margin-top: 12px;
+.login-page .form-control {
   background-color: #ffffff;
+  color: #000000;
   border: none;
   border-radius: 6px;
-  padding: .65rem .75rem;
-  color: #ffffff;
+  padding: 0.65rem 0.75rem;
+}
+
+.login-page .form-control::placeholder {
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.login-page .form-control:focus {
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(163, 69, 245, 0.4);
+}
+
+/* Botão */
+.login-page .btn_register {
+  margin-top: 25px;
   width: 100%;
-
-}
-
-/* Botão principal */
-.signup-btn {
-  margin-top: 1.5rem;
+  height: 45px;
+  border-radius: 10px;
   background-color: #a345f5;
-  border: none;
-  border-radius: 8px;
-  padding: .7rem;
-  font-weight: 600;
-  font-size: .95rem;
   color: #ffffff;
-  transition: all .3s ease;
+  font-weight: 600;
+  border: none;
+  font-size: 17px;
+  transition: background-color 0.3s ease;
 }
 
-.signup-btn:hover {
+.login-page .btn_register:hover {
   background-color: #8b2fe0;
-  transform: translateY(-1px);
 }
 
-/* Link inferior */
-.signup-footer {
-  text-align: center;
-  margin-top: 1.5rem;
-  font-size: .85rem;
-  color: #b9b9c8;
-}
-
-.signup-footer a {
-  color: #a345f5;
-  text-decoration: none;
-  font-weight: 500;
-  margin-left: 4px;
-}
-
-.signup-footer a:hover {
-  text-decoration: underline;
-}
-
-/* Responsivo */
-@media (max-width: 576px) {
-  .signup-card {
-    padding: 2rem 1.75rem;
-  }
-
-  .signup-title {
-    font-size: 1.6rem;
-  }
+/* Card */
+.login-page .card.shadow-sm.border-0 {
+  background-color: #311152;
 }
