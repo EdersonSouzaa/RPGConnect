@@ -1,6 +1,4 @@
-/* ===============================
-   SIGNUP – RPG CONNECT
-   =============================== */
+
 
 html, body {
   width: 100%;
@@ -71,7 +69,6 @@ html, body {
     background-color:#ffffff;
 }
 
-/* Card central */
 .signup-card {
   background: linear-gradient(180deg, #ffffff, #ffffff);
 }
@@ -80,7 +77,6 @@ html, body {
   transform: scale(1.02);
 }
 
-/* Ícone superior */
 .signup-icon {
   width: 96px;
   height: 96px;
@@ -102,7 +98,6 @@ html, body {
   width: 42px;
 }
 
-/* Título */
 .signup-title {
   text-align: center;
   font-size: 1.8rem;
@@ -118,36 +113,32 @@ html, body {
   margin-bottom: 2rem;
 }
 
-/* Labels */
 .signup-card .form-label {
   color: #ffffff;
   font-weight: 500;
   margin-bottom: .35rem;
 }
 
-/* ===============================
-   CORREÇÃO DOS INPUTS 
-   =============================== */
+
 .form-control {
-  background-color: #ffffff !important; /* Fundo branco */
-  color: #ffffff !important;           /* Texto preto */
+  background-color: #ffffff !important;
+  color: #000000 !important; 
   border: none;
   border-radius: 6px;
   padding: .65rem .75rem;
 }
 
 .form-control::placeholder {
-  color: #6c757d !important;           /* Placeholder cinza legível */
+  color: #6c757d !important;          
   font-size: .85rem;
 }
 
 .form-control:focus {
   background-color: #ffffff !important;
-  color: #ffffff !important;
+  color: #000000 !important; 
   box-shadow: 0 0 0 2px rgba(163,69,245,.4);
 }
 
-/* Botão principal */
 .signup-btn {
   margin-top: 1.5rem;
   background-color: #a345f5;
@@ -165,7 +156,6 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* Link inferior */
 .signup-footer {
   text-align: center;
   margin-top: 1.5rem;
@@ -184,7 +174,6 @@ html, body {
   text-decoration: underline;
 }
 
-/* Responsivo */
 @media (max-width: 576px) {
   .signup-card {
     padding: 2rem 1.75rem;

@@ -6,10 +6,10 @@ import path from "path";
 dotenv.config({ path: path.resolve(process.cwd(), 'backend', '.env') });
 
 export const db = mysql.createPool({
-  host: process.env.DB_HOST || "xxx",
-  user: process.env.DB_USER || "xxx",
-  password: process.env.DB_PASSWORD || "xxx",
-  database: "xxx",
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "Eder12345678!@",
+  database: "rpg",
   waitForConnections: true,
   connectionLimit: 10
 });
