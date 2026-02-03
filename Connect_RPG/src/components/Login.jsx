@@ -42,7 +42,7 @@ export default function Registro() {
         
         <div className="text-center mb-4">
           <img src={logo} alt="logo" width="100" className="login_logo" />
-          <h1 className="h2 mt-3 mb-0 fw-semibold">Bem vindo(a) de volta</h1>
+          <h1 className="text_login">Bem vindo(a) de volta</h1>
           <p className="subtitle_login">
             Volte a se conectar com a nossa comunidade de RPG
           </p>

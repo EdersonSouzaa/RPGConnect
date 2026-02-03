@@ -72,7 +72,7 @@ export default function Registro() {
         
         <div className="text-center mb-4">
           <img src={logo} alt="logo" width="100" className="signup-logo"/>
-          <h1 className="h2 mt-3 mb-0 fw-semibold">Crie sua conta</h1>
+          <h1 className="text_signup">Crie sua conta</h1>
           <p className="subtitle_signup">
             Encontre jogadores e locais para a sua aventura
           </p>
@@ -136,7 +136,7 @@ export default function Registro() {
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary w-100 py-2">
+              <button type="submit" className="botao_registrar">
                 Registrar
               </button>
             </form>

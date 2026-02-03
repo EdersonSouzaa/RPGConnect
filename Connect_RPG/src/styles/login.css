@@ -29,7 +29,7 @@
   font-size: 20px;
   color: rgba(255, 255, 255, 0.73);
   position: relative;
-  bottom: 20px;
+  bottom: 12px;
 }
 
 /* Texto inferior */
@@ -85,4 +85,11 @@
 /* Card */
 .login-page .card.shadow-sm.border-0 {
   background-color: #311152;
+}
+
+.text_login {
+
+  font-size: 30px;
+  position: relative;
+  bottom: 25px;
 }

@@ -68,14 +68,163 @@
   object-fit: cover;
 }
 
-/* --- REFORÇO DOS CARDS (Igual ao print) --- */
-.flex-card {
-  background-color: #432275 !important; /* Roxo médio dos cards */
-  border-radius: 4px;
+
+
+/* ================================ */
+/*      CARDS - ACESSO RÁPIDO       */
+/* ================================ */
+
+.card-acesso {
+  /* Altera o fundo branco para o roxo solicitado */
+  background-color: #5a2c82 !important; 
+  border-radius: 14px;
+  border: none;
+  min-height: 120px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.card-acesso:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.1); /* Dá um leve brilho ao passar o mouse */
+}
+
+.card-acesso .card-body {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Container do Texto */
+.card-acesso .text-container {
+  flex: 1;
+}
+
+.card-acesso h5 {
+  color: #ffffff; /* Título em Branco */
+  font-size: 1.55rem;
+  position: relative;
+  bottom: 7px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.card-acesso p {
+  color: #e0dae4; /* Descrição em um roxo bem clarinho/lilás */
+  font-size: 0.92rem;
+  line-height: 1.5;
+  font-weight: lighter;
+  margin: 0;
+}
+
+/* O quadrado escuro do ícone (conforme imagem) */
+.card-acesso .icon-box-dark {
+  width: 55px;
+  height: 55px;
+  background-color: #1a0b2e; /* Mantém o fundo bem escuro para o ícone */
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Garantir que o ícone fique branco */
+.card-acesso .icon-box-dark img {
+  width: 28px;
+  filter: brightness(0) invert(1);
+}
+
+/* ================================ */
+/*      CARDS DE CONTEÚDO           */
+/* ================================ */
+
+.card-conteudo {
+  background-color: #6f3aa8; /* Roxo mais claro */
+  border-radius: 16px;
   border: none;
 }
 
-.user-square, .user-squares, .user-squaress {
-  background-color: #1a0b2e; /* Fundo dos ícones interno aos cards */
-  border-radius: 8px;
+.card-conteudo h4,
+.card-conteudo h5 {
+  color: #ffffff;
+}
+
+.card-conteudo p,
+.card-conteudo li {
+  color: #e6dcf3;
+}
+
+/* ================================ */
+/*      CARDS DE ESTATÍSTICA        */
+/* ================================ */
+
+.card-stat {
+  background-color: #7a44b3; /* Roxo claro diferente */
+  border-radius: 14px;
+  border: none;
+}
+
+.stat-label {
+  color: #e4d9f1;
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  color: #ffffff;
+  font-size: 2.2rem;
+}
+
+
+.card_jogo_favorito {
+
+  background-color: #5a2c82;
+  width: 405%;
+}
+
+.container_cards_jogos_classe {
+
+  display: flex;
+  display: inline-block;
+}
+
+.container_classe_rpg {
+
+  position: relative;
+  top: 30px;
+  width: 203%;
+}
+
+.circulo_favoritos {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    145deg,
+    #b44cff,
+    #8a2be2
+  );
+
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+
+  box-shadow:
+    0 0 25px rgba(163, 69, 245, 0.65),
+    0 0 60px rgba(163, 69, 245, 0.35),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.circulo_favoritos i {
+  font-size: 46px;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
 }
