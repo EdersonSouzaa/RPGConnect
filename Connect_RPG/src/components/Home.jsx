@@ -111,7 +111,7 @@ export default function Home() {
 
           <div className="mt-4">
             <Link
-              to="/login"
+              to="/signup"
               className="btn btn-lg text-white px-5"
               style={{ backgroundColor: "#A345F5", borderRadius: "10px", marginBottom: "20%"}}
             >
@@ -187,7 +187,7 @@ export default function Home() {
       </p>
 
       <Link
-        to="/cadastro"
+        to="/signup"
         className="btn btn-lg text-white px-5"
         style={{
           backgroundColor: "#A345F5",

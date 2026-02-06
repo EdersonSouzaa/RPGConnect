@@ -1,7 +1,94 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { FiCheckSquare, FiX } from "react-icons/fi";
+import { AnimatePresence, motion } from "framer-motion";
 import logo from "../assets/icone_logo.png";
 import "../styles/signup.css";
 
+// --- Sub-componentes de Notificação ---
+const NOTIFICATION_TTL = 3000;
+
+const Notification = ({ text, id, removeNotif }) => {
+  useEffect(() => {
+    const timeoutRef = setTimeout(() => {
+      removeNotif(id);
+    }, NOTIFICATION_TTL);
+    return () => clearTimeout(timeoutRef);
+  }, [id, removeNotif]);
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, x: 100, scale: 0.9 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 50, scale: 0.9, transition: { duration: 0.2 } }}
+      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      style={{
+        display: "flex",
+        flexDirection: "column", // Para acomodar a barra de progresso embaixo
+        overflow: "hidden", // Garante que a barra não saia do arredondamento
+        padding: "0", 
+        borderRadius: "12px",
+        fontSize: "14px",
+        fontWeight: "500",
+        background: "linear-gradient(135deg, #a345f5 0%, #8b2cf5 100%)",
+        boxShadow: "0 10px 15px -3px rgba(163, 69, 245, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+        pointerEvents: "auto",
+        marginBottom: "12px",
+        width: "320px",
+        border: "1px solid rgba(255, 255, 255, 0.2)",
+        position: "relative"
+      }}
+    >
+      {/* Conteúdo Principal */}
+      <div style={{ display: "flex", padding: "16px", gap: "12px", alignItems: "center" }}>
+        <div style={{ 
+          backgroundColor: "rgba(255, 255, 255, 0.2)", 
+          padding: "6px", 
+          borderRadius: "8px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center"
+        }}>
+          <FiCheckSquare size={18} color="white" />
+        </div>
+        
+        <span style={{ flexGrow: 1, color: "white", lineHeight: "1.4" }}>{text}</span>
+        
+        <button 
+          onClick={() => removeNotif(id)} 
+          style={{ 
+            background: "rgba(255, 255, 255, 0.1)", 
+            border: "none", 
+            color: "white", 
+            cursor: "pointer", 
+            padding: "4px",
+            borderRadius: "50%",
+            display: "flex",
+            transition: "background 0.2s"
+          }}
+          onMouseEnter={(e) => e.target.style.background = "rgba(255, 255, 255, 0.2)"}
+          onMouseLeave={(e) => e.target.style.background = "rgba(255, 255, 255, 0.1)"}
+        >
+          <FiX size={16} />
+        </button>
+      </div>
+
+      {/* Barra de Progresso Animada */}
+      <motion.div
+        initial={{ width: "100%" }}
+        animate={{ width: "0%" }}
+        transition={{ duration: NOTIFICATION_TTL / 1000, ease: "linear" }}
+        style={{
+          height: "4px",
+          background: "rgba(255, 255, 255, 0.5)",
+          alignSelf: "flex-start"
+        }}
+      />
+    </motion.div>
+  );
+};
+
+// --- Componente Principal ---
 export default function Registro() {
   const [form, setForm] = useState({
     nome: "",
@@ -10,6 +97,17 @@ export default function Registro() {
     confirmacao: "",
   });
 
+  const [notifications, setNotifications] = useState([]);
+
+  const addNotification = (text) => {
+    const newNotif = { id: Math.random(), text };
+    setNotifications((pv) => [newNotif, ...pv]);
+  };
+
+  const removeNotif = (id) => {
+    setNotifications((pv) => pv.filter((n) => n.id !== id));
+  };
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -17,24 +115,20 @@ export default function Registro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validação simples de preenchimento
     if (!form.nome || !form.email || !form.senha) {
-        alert("Por favor, preencha todos os campos.");
-        return;
+      addNotification("⚠️ Preencha todos os campos.");
+      return;
     }
 
     if (form.senha !== form.confirmacao) {
-      alert("As senhas não conferem");
+      addNotification("❌ As senhas não conferem.");
       return;
     }
 
     try {
-      // Certifique-se de que a porta 8080 é a que o seu backend está ouvindo
       const response = await fetch("http://localhost:8080/usuarios/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nome: form.nome,
           email: form.email,
@@ -45,31 +139,44 @@ export default function Registro() {
       const data = await response.json();
 
       if (!response.ok) {
-        // Se o backend retornar erro (ex: 409 email já cadastrado), mostra a mensagem vinda de lá
-        alert(data.message || "Erro ao cadastrar");
+        addNotification(`❌ ${data.message || "Erro ao cadastrar"}`);
         return;
       }
 
-      alert("🎉 Usuário cadastrado com sucesso!");
-
-      // Limpa o formulário após o sucesso
-      setForm({
-        nome: "",
-        email: "",
-        senha: "",
-        confirmacao: "",
-      });
+      addNotification("🎉 Usuário cadastrado com sucesso!");
+      
+      setForm({ nome: "", email: "", senha: "", confirmacao: "" });
 
     } catch (error) {
-      console.error("Erro na requisição:", error);
-      alert("Erro ao conectar com o servidor. Verifique se o backend está ligado.");
+      addNotification("🔌 Erro ao conectar com o servidor.");
     }
   };
 
   return (
-    <main className="signup-page">
-      <div className="container" style={{ maxWidth: "520px" }}>
-        
+    <main className="signup-page" style={{ position: "relative" }}>
+      
+      {/* Container das Notificações - Fixado no topo direito */}
+      <div 
+        className="notif-container"
+        style={{
+          position: "fixed",
+          top: "20px",
+          right: "20px",
+          zIndex: 9999, // Fica acima de tudo
+          pointerEvents: "none", // Permite clicar no que está atrás se não houver notificação
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end"
+        }}
+      >
+        <AnimatePresence>
+          {notifications.map((n) => (
+            <Notification removeNotif={removeNotif} {...n} key={n.id} />
+          ))}
+        </AnimatePresence>
+      </div>
+
+      <div className="container" style={{ maxWidth: "520px", paddingTop: "50px" }}>
         <div className="text-center mb-4">
           <img src={logo} alt="logo" width="100" className="signup-logo"/>
           <h1 className="text_signup">Crie sua conta</h1>
@@ -81,8 +188,7 @@ export default function Registro() {
         <div className="card shadow-sm border-0">
           <div className="card-body p-4">
             <form onSubmit={handleSubmit} noValidate>
-
-              <div className="mb-3"> {/* Usei classes padrão do Bootstrap para espaçamento */}
+              <div className="mb-3">
                 <label className="form-label name_label">Nome</label>
                 <input
                   type="text"

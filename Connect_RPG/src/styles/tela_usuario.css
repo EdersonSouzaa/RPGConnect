@@ -152,31 +152,27 @@
   color: #ffffff;
 }
 
-.card-conteudo p,
-.card-conteudo li {
-  color: #e6dcf3;
+/* ================================ */
+/* AJUSTE DOS CARDS             */
+/* ================================ */
+
+/* Remove a borda branca padrão do Bootstrap e unifica a cor */
+.card.card-conteudo {
+  background-color: #5a2c82 !important; /* Cor igual ao container_teste */
+  border: none !important;              /* Mata a borda branca */
+  overflow: hidden;                     /* Garante que o conteúdo não saia da borda arredondada */
+  box-shadow: none !important;
 }
+
+
+
+/* Ajuste opcional para o título dentro do card */
+
+
 
 /* ================================ */
 /*      CARDS DE ESTATÍSTICA        */
 /* ================================ */
-
-.card-stat {
-  background-color: #7a44b3; /* Roxo claro diferente */
-  border-radius: 14px;
-  border: none;
-}
-
-.stat-label {
-  color: #e4d9f1;
-  font-size: 0.9rem;
-}
-
-.stat-value {
-  color: #ffffff;
-  font-size: 2.2rem;
-}
-
 
 .card_jogo_favorito {
 
@@ -188,6 +184,8 @@
 
   display: flex;
   display: inline-block;
+  margin-top: 20px;
+  width: 49.2%;
 }
 
 .container_classe_rpg {
@@ -195,12 +193,21 @@
   position: relative;
   top: 30px;
   width: 203%;
+  height: 150px;
+  
+}
+
+.container_teste {
+
+  background-color: #5a2c82;
 }
 
 .circulo_favoritos {
   width: 120px;
   height: 120px;
-  margin: 0 auto 18px;
+  margin: 0 auto 1px;
+  position: relative;
+  bottom: 26px;
 
   display: flex;
   align-items: center;
@@ -223,8 +230,75 @@
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+
+.circulo_favoritos:hover {
+  transform: translateY(-5px) scale(1.05);
+
+  background: linear-gradient(
+    145deg,
+    #d18bff9f,
+    #a45bff
+  );
+
+  box-shadow:
+    0 0 30px rgba(186, 115, 255, 0.8),
+    0 0 70px rgba(186, 115, 255, 0.45),
+    0 22px 45px rgba(0, 0, 0, 0.65);
+}
+
+
 .circulo_favoritos i {
-  font-size: 46px;
+  font-size: 90px;
+  margin-bottom: 16px;
   color: #ffffff;
   filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+}
+
+
+.subtext_jogos_favoritos {
+
+  text-align: center;
+  font-size: 26px;
+  margin-bottom: 140px;
+  position: relative;
+  top: 20px;
+}
+
+.subtext_jogos_favoritos2{
+  text-align: center;
+
+  position: relative;
+  bottom: 80px;
+  color: rgb(227, 223, 223);
+}
+
+
+
+.text_classe_rpg {
+
+  margin-top: 30px;
+  position: relative;
+  top: 10px;
+  font-size: 24px;
+  font-style: bold;
+  font-weight: 600;
+}
+
+.text_classe {
+  font-size: 28px;
+  margin-top: 20px;
+  position: relative;
+  left: 12px;
+}
+
+.text_classe_descricao {
+
+  position: relative;
+  left: 30px;
+  color: white;
+  top: 2px;
+  font-size: 18px;
+  font-weight: lighter;
+  font-weight: 600;
+
 }
