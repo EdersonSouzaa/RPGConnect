@@ -114,13 +114,14 @@ const AcessoRapido = () => (
 
 const ConteudoUsuario = () => (
   <div className="container_cards_jogos_classe">
-    <div className="col-md-6">
+    
+    {/* SEÇÃO 1: JOGOS FAVORITOS */}
+    <section>
       <div className="card_jogo_favorito">
         <div className="card-body p-4 text-center">
           <h5 className="subtext_jogos_favoritos">Você ainda não tem jogos favoritos</h5>
           <h5 className="subtext_jogos_favoritos2">clique para adicionar alguns deles</h5>
           <div className="circulo_favoritos">
-            {/* TROCADO: span removido e img adicionada */}
             <img 
               src={plusIcon} 
               alt="Adicionar" 
@@ -129,23 +130,26 @@ const ConteudoUsuario = () => (
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <h4 className="text_classe_rpg">Minha Classe do Dia</h4>
-
-    <div className="container_classe_rpg">
-      <div className="card card-conteudo h-100">
-        <div className="container_teste">
-          <div className="d-flex align-items-center gap-3 mb-3">
-            <div className="user-square"></div>
-            <h5 className="text_classe">Paladino</h5>
+    {/* SEÇÃO 2: CLASSE DO DIA (AGORA EMBAIXO) */}
+    <section>
+      <h4 className="text_classe_rpg mb-3">Minha Classe do Dia</h4>
+      <div className="container_classe_rpg">
+        <div className="card card-conteudo">
+          <div className="container_teste p-4">
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <div className="user-square" style={{width: '40px', height: '40px', backgroundColor: '#A345F5', borderRadius: '8px'}}></div>
+              <h5 className="text_classe mb-0">Paladino</h5>
+            </div>
+            <p className="text_classe_descricao mb-0">
+              Curiosidade: Paladinos são guerreiros movidos por juramentos sagrados.
+            </p>
           </div>
-          <p className="text_classe_descricao">
-            Curiosidade: Paladinos são guerreiros movidos por juramentos sagrados.
-          </p>
         </div>
       </div>
-    </div>
+    </section>
+    
   </div>
 );
 

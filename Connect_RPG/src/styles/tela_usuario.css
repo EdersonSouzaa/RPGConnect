@@ -1,6 +1,39 @@
-/* --- NAVBAR ESTILO REFERÊNCIA --- */
+
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: auto !important;
+  overflow-y: auto !important;
+  background-color: #0d0b1a;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.app-bg::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+/* Para Firefox */
+html, body, .app-bg {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important; /* IE e Edge antigo */
+}
+
+.app-bg {
+  background-color: #0d0b1a;
+  min-height: 100vh;
+  height: auto !important;
+  width: 100%;
+  overflow-x: hidden; 
+  padding-bottom: 50px;
+}
+
+
+
 .app-navbar {
-  background-color: #0d0b1a; /* Fundo escuro sólido da imagem */
+  background-color: #0d0b1a;
   padding: 12px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
@@ -12,17 +45,15 @@
   letter-spacing: -0.5px;
 }
 
-/* Quadrado da Logo */
 .brand-icon-box {
   width: 38px;
   height: 38px;
-  background-color: #A345F5; /* Roxo vibrante */
+  background-color: #A345F5;
   border-radius: 10px;
   color: white;
   font-size: 1.3rem;
 }
 
-/* Item Ativo (Início) - Estilo Pílula Quadrada */
 .nav-link-pill.active {
   background-color: #A345F5;
   color: #ffffff !important;
@@ -36,7 +67,6 @@
   transition: transform 0.2s;
 }
 
-/* Links Padrão (Mapa, Chat, Perfil) */
 .nav-link-standard {
   color: #ffffff !important;
   text-decoration: none;
@@ -53,7 +83,6 @@
   opacity: 1;
 }
 
-/* Ajuste do Avatar conforme imagem */
 .avatar-wrapper {
   width: 70px;
   height: 70px;
@@ -70,12 +99,7 @@
 
 
 
-/* ================================ */
-/*      CARDS - ACESSO RÁPIDO       */
-/* ================================ */
-
 .card-acesso {
-  /* Altera o fundo branco para o roxo solicitado */
   background-color: #5a2c82 !important; 
   border-radius: 14px;
   border: none;
@@ -87,7 +111,7 @@
 .card-acesso:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  filter: brightness(1.1); /* Dá um leve brilho ao passar o mouse */
+  filter: brightness(1.1);
 }
 
 .card-acesso .card-body {
@@ -97,13 +121,8 @@
   justify-content: space-between;
 }
 
-/* Container do Texto */
-.card-acesso .text-container {
-  flex: 1;
-}
-
 .card-acesso h5 {
-  color: #ffffff; /* Título em Branco */
+  color: #ffffff;
   font-size: 1.55rem;
   position: relative;
   bottom: 7px;
@@ -112,18 +131,17 @@
 }
 
 .card-acesso p {
-  color: #e0dae4; /* Descrição em um roxo bem clarinho/lilás */
+  color: #e0dae4;
   font-size: 0.92rem;
   line-height: 1.5;
   font-weight: lighter;
   margin: 0;
 }
 
-/* O quadrado escuro do ícone (conforme imagem) */
 .card-acesso .icon-box-dark {
   width: 55px;
   height: 55px;
-  background-color: #1a0b2e; /* Mantém o fundo bem escuro para o ícone */
+  background-color: #1a0b2e;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -131,174 +149,99 @@
   flex-shrink: 0;
 }
 
-/* Garantir que o ícone fique branco */
 .card-acesso .icon-box-dark img {
   width: 28px;
   filter: brightness(0) invert(1);
 }
 
-/* ================================ */
-/*      CARDS DE CONTEÚDO           */
-/* ================================ */
 
-.card-conteudo {
-  background-color: #6f3aa8; /* Roxo mais claro */
+
+.container_cards_jogos_classe {
+  display: flex;
+  flex-direction: column; 
+  gap: 40px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.card_jogo_favorito {
+  background-color: #5a2c82;
+  width: 100% !important;
   border-radius: 16px;
+  min-height: 300px;
+  padding: 20px;
   border: none;
 }
 
-.card-conteudo h4,
-.card-conteudo h5 {
-  color: #ffffff;
-}
-
-/* ================================ */
-/* AJUSTE DOS CARDS             */
-/* ================================ */
-
-/* Remove a borda branca padrão do Bootstrap e unifica a cor */
 .card.card-conteudo {
-  background-color: #5a2c82 !important; /* Cor igual ao container_teste */
-  border: none !important;              /* Mata a borda branca */
-  overflow: hidden;                     /* Garante que o conteúdo não saia da borda arredondada */
+  background-color: #5a2c82 !important;
+  border: none !important;
+  border-radius: 16px;
+  overflow: hidden;
   box-shadow: none !important;
 }
 
-
-
-/* Ajuste opcional para o título dentro do card */
-
-
-
-/* ================================ */
-/*      CARDS DE ESTATÍSTICA        */
-/* ================================ */
-
-.card_jogo_favorito {
-
-  background-color: #5a2c82;
-  width: 405%;
-}
-
-.container_cards_jogos_classe {
-
-  display: flex;
-  display: inline-block;
-  margin-top: 20px;
-  width: 49.2%;
-}
-
 .container_classe_rpg {
-
-  position: relative;
-  top: 30px;
-  width: 203%;
-  height: 150px;
-  
+  width: 100% !important;
+  height: auto;
+  margin-top: 10px;
 }
 
 .container_teste {
-
   background-color: #5a2c82;
 }
 
-.circulo_favoritos {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 1px;
-  position: relative;
-  bottom: 26px;
 
+
+.circulo_favoritos {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto;
+  position: relative;
+  top: 25px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: linear-gradient(
-    145deg,
-    #b44cff,
-    #8a2be2
-  );
-
+  background: linear-gradient(145deg, #b44cff, #8a2be2);
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-
-  box-shadow:
-    0 0 25px rgba(163, 69, 245, 0.65),
-    0 0 60px rgba(163, 69, 245, 0.35),
-    0 18px 40px rgba(0, 0, 0, 0.6);
-
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 10px 30px rgba(163, 69, 245, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s;
 }
-
 
 .circulo_favoritos:hover {
-  transform: translateY(-5px) scale(1.05);
-
-  background: linear-gradient(
-    145deg,
-    #d18bff9f,
-    #a45bff
-  );
-
-  box-shadow:
-    0 0 30px rgba(186, 115, 255, 0.8),
-    0 0 70px rgba(186, 115, 255, 0.45),
-    0 22px 45px rgba(0, 0, 0, 0.65);
+  transform: scale(1.1);
 }
-
-
-.circulo_favoritos i {
-  font-size: 90px;
-  margin-bottom: 16px;
-  color: #ffffff;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
-}
-
 
 .subtext_jogos_favoritos {
-
   text-align: center;
-  font-size: 26px;
-  margin-bottom: 140px;
-  position: relative;
-  top: 20px;
+  font-size: 24px;
+  color: #ffffff;
+  margin-bottom: 10px;
 }
 
-.subtext_jogos_favoritos2{
+.subtext_jogos_favoritos2 {
   text-align: center;
-
-  position: relative;
-  bottom: 80px;
   color: rgb(227, 223, 223);
+  font-size: 16px;
+  margin-bottom: 30px;
 }
-
-
 
 .text_classe_rpg {
-
-  margin-top: 30px;
-  position: relative;
-  top: 10px;
   font-size: 24px;
-  font-style: bold;
   font-weight: 600;
+  color: white;
+  margin-top: 10px;
 }
 
 .text_classe {
   font-size: 28px;
-  margin-top: 20px;
-  position: relative;
-  left: 12px;
+  color: #ffffff;
 }
 
 .text_classe_descricao {
-
-  position: relative;
-  left: 30px;
-  color: white;
-  top: 2px;
-  font-size: 18px;
-  font-weight: lighter;
-  font-weight: 600;
-
+  color: #e0dae4;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.6;
 }

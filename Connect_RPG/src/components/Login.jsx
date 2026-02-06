@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiLoader, FiCheckCircle, FiAlertTriangle } from "react-icons/fi"; 
 import logo from "../assets/icone_logo.png";
 import "../styles/login.css";
+import { HiCheck } from "react-icons/hi";
+
 
 export default function Login() {
   const navigate = useNavigate();
@@ -156,7 +158,7 @@ export default function Login() {
                       animate={{ opacity: 1 }} 
                       className="d-flex align-items-center gap-2"
                     >
-                      <FiCheckCircle size={22} /> logado com sucesso!
+                      <HiCheck size={28} color="#fff" />
                     </motion.div>
                   ) : (
                     <motion.span 
