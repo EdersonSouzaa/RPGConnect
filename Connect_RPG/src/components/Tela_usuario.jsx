@@ -10,6 +10,8 @@ import iconChat from "../assets/chat_icon.png";
 import iconPerfil from "../assets/icone_perfil.png";
 import iconDices from "../assets/dices_icon.png";
 import plusIcon from "../assets/plus.png"; // Sua imagem importada aqui
+import swordShield from "../assets/sword_shield.png"; // Sua imagem importada aqui
+
 
 const TelaUsuario = () => {
   const navigate = useNavigate();
@@ -112,6 +114,8 @@ const AcessoRapido = () => (
   </>
 );
 
+/* Substitua apenas o componente ConteudoUsuario no seu código */
+
 const ConteudoUsuario = () => (
   <div className="container_cards_jogos_classe">
     
@@ -132,14 +136,30 @@ const ConteudoUsuario = () => (
       </div>
     </section>
 
-    {/* SEÇÃO 2: CLASSE DO DIA (AGORA EMBAIXO) */}
+    {/* SEÇÃO 2: CLASSE DO DIA */}
     <section>
       <h4 className="text_classe_rpg mb-3">Minha Classe do Dia</h4>
       <div className="container_classe_rpg">
         <div className="card card-conteudo">
           <div className="container_teste p-4">
             <div className="d-flex align-items-center gap-3 mb-3">
-              <div className="user-square" style={{width: '40px', height: '40px', backgroundColor: '#A345F5', borderRadius: '8px'}}></div>
+              {/* QUADRADO COM IMAGEM DENTRO */}
+              <div className="user-square" style={{
+                width: '60px', 
+                height: '60px', 
+                backgroundColor: '#A345F5', 
+                borderRadius: '8px',
+                display: 'flex',          // Alinha o conteúdo
+                alignItems: 'center',      // Centraliza verticalmente
+                justifyContent: 'center',  // Centraliza horizontalmente
+                overflow: 'hidden'         // Garante que a imagem não saia do arredondado
+              }}>
+                <img 
+                  src={swordShield} // Substitua pelo link ou variável da imagem
+                  alt="Paladino"
+                  style={{ width: '60%', height: '60%', objectFit: 'contain' }} 
+                />
+              </div>
               <h5 className="text_classe mb-0">Paladino</h5>
             </div>
             <p className="text_classe_descricao mb-0">
@@ -152,7 +172,6 @@ const ConteudoUsuario = () => (
     
   </div>
 );
-
 const CardAcesso = ({ titulo, desc, img }) => (
   <div className="col-md-4">
     <div className="card card-acesso">
