@@ -46,7 +46,7 @@ export default function Mapa() {
                 <Link
                   className="nav-link text-white rounded px-3 d-flex align-items-center gap-2"
                   style={{ backgroundColor: "#A345F5" }}
-                  to="/inicio"
+                  to="/"
                 >
                   <img src={iconInicio} width={20} alt="" /> Início
                 </Link>
