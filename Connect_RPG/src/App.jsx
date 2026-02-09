@@ -4,6 +4,7 @@ import Signup from "./components/Signup";
 import Login from "./components/Login";
 import Tela_usuario from "./components/Tela_usuario";
 import Mapa from "./components/Mapa";
+import Perfil from "./components/Perfil";
 // importe os outros...
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<Tela_usuario />} />
       <Route path="/mapa" element={<Mapa />} />
+      <Route path="/perfil" element={<Perfil />} />
 
     </Routes>
   );
