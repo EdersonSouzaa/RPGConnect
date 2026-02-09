@@ -1,0 +1,151 @@
+/* ===== BASE (REPLICADO DA HOME) ===== */
+.app-bg {
+  background-color: #120a1f !important; /* Cor exata da sua Home */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+}
+
+/* ===== NAVBAR (REPLICADO DA HOME) ===== */
+.app-navbar {
+  background-color: #120a1f;
+  border-bottom: 1px solid #350d58;
+}
+
+/* ===== SEÇÃO DO MAPA ===== */
+.map-section {
+  display: flex;
+  gap: 20px;
+  height: 65vh; /* Altura ideal para ver o mapa e o footer */
+  margin-bottom: 40px;
+}
+
+.side-panel {
+  width: 300px;
+  background-color: #220d3d; /* Cor dos FeatureCards da Home */
+  border-radius: 15px;
+  border: 1px solid #3d1a66;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-box {
+  background-color: #3d1a66;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.btn-sync {
+  background-color: #A345F5;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.btn-sync:hover {
+  background-color: #8a2be2;
+}
+
+/* ===== ESTILIZAÇÃO DO MAPA ===== */
+.map-area {
+  flex: 1;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #3d1a66;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== FOOTER (REPLICADO DA HOME) ===== */
+.footer {
+  background-color: #1a062d;
+  border-top: 1px solid #350d58;
+  padding: 20px 0;
+  text-align: center;
+  color: white;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 991px) {
+  .map-section {
+    flex-direction: column;
+    height: auto;
+  }
+  .side-panel {
+    width: 100%;
+  }
+  .map-area {
+    height: 400px;
+  }
+}
+
+
+
+/* Remove o fundo branco padrão dos ícones customizados do Leaflet */
+.custom-div-icon {
+    background: none !important;
+    border: none !important;
+}
+
+/* Estilização do Balão (Popup) Estilo Dark */
+.leaflet-popup-content-wrapper {
+    background: #220d3d !important;
+    color: #fff !important;
+    border: 1px solid #3d1a66;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.leaflet-popup-tip {
+    background: #220d3d !important;
+}
+
+.leaflet-popup-content {
+    margin: 10px !important;
+    line-height: 1.4;
+}
+
+/* Animação de entrada para o Pin */
+.custom-div-icon i {
+    animation: pinBounce 0.5s ease-out;
+}
+
+@keyframes pinBounce {
+    0% { transform: translateY(-20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+
+/* Força a visibilidade do marcador */
+.marker-rpg {
+  background: none !important;
+  border: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+}
+
+.marker-rpg svg {
+  display: block;
+}
+
+/* Garante que o mapa tenha altura */
+#map {
+  width: 100% !important;
+  height: 500px !important; /* Force uma altura fixa para teste */
+  border-radius: 15px;
+  z-index: 1;
+}

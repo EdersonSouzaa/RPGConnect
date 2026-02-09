@@ -203,7 +203,7 @@ export default function Home() {
 
       {/* ===== FOOTER (RESTAURADO) ===== */}
       <footer
-        className="text-center py-4 mt-5"
+        className="footer"
         style={{
           backgroundColor: "#1a062d",
           borderTop: "1px solid #350d58",

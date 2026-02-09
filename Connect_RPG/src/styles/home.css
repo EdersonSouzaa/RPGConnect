@@ -1,199 +1,301 @@
-
+/* ===============================
+   RESET E BASE
+================================ */
 html, body {
-width: 100%;
-height: auto;
-overflow-x: hidden;
-overflow-y: auto;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
+#root {
+  min-height: 100%;
+}
 
 :root{
---app-bg-1:#0f1024;
---app-bg-2:#1a1336;
---app-primary:#7c3aed;
---app-primary-800:#5b26bd;
---app-nav:#0d0b1a;
---app-text:#f4f5f7;
---app-muted:#b9b9c8;
+  --app-bg-1:#0f1024;
+  --app-bg-2:#1a1336;
+  --app-primary:#7c3aed;
+  --app-primary-800:#5b26bd;
+  --app-nav:#0d0b1a;
+  --app-text:#f4f5f7;
+  --app-muted:#b9b9c8;
 }
 
+/* ===============================
+   CONTAINER PRINCIPAL
+================================ */
 .app-bg{
-min-height: 100vh;
-background: radial-gradient(1200px 600px at 50% -10%, var(--app-bg-2), transparent 60%),
-linear-gradient(180deg, var(--app-bg-1), #0b0b18 70%);
-color: var(--app-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  background:
+    radial-gradient(1200px 600px at 50% -10%, var(--app-bg-2), transparent 60%),
+    linear-gradient(180deg, var(--app-bg-1), #0b0b18 70%);
+  color: var(--app-text);
 }
 
-
+/* ===============================
+   NAVBAR
+================================ */
 .app-navbar{
-background: linear-gradient(180deg, var(--app-nav), rgba(13,11,26,.92));
-border-bottom: 1px solid rgba(255,255,255,.06);
-backdrop-filter: saturate(130%) blur(6px);
+  background: linear-gradient(180deg, var(--app-nav), rgba(13,11,26,.92));
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  backdrop-filter: saturate(130%) blur(6px);
 }
 
 .navbar .nav-link{
-display:flex;
-align-items:center;
-gap:6px;
-padding:.5rem .75rem;
-margin-left:22px;
-border-radius:.75rem;
-color:#dcdcee;
-opacity:.9;
-text-decoration:none;
-transition:all .25s ease;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:.5rem .75rem;
+  margin-left:22px;
+  border-radius:.75rem;
+  color:#dcdcee;
+  opacity:.9;
+  text-decoration:none;
+  transition:all .25s ease;
 }
 
 .navbar .nav-link:hover{
-color:#fff;
-opacity:1;
-background:rgba(255,255,255,.1);
+  color:#fff;
+  opacity:1;
+  background:rgba(255,255,255,.1);
 }
 
 .navbar .nav-link.active{
-background:#A345F5;
-color:#fff;
-font-weight:600;
+  background:#A345F5;
+  color:#fff;
+  font-weight:600;
 }
 
+@media (max-width: 991px) {
+  .navbar .nav-link {
+    margin-left: 0;
+    justify-content: center;
+  }
 
+  .navbar-collapse {
+    background: #120a1f;
+    padding: 1rem;
+    border-radius: 12px;
+  }
+}
+
+/* ===============================
+   HERO
+================================ */
 .hero{
-min-height:125vh;
-margin-bottom: 140px;
-padding:3rem 0;
-display:flex;
-align-items:center;
+  min-height: 100vh;
+  padding: 4rem 1rem;
+  margin-bottom: clamp(60px, 10vw, 120px);
+
+  display:flex;
+  align-items:center;
+  text-align:center;
 }
 
-.logo_site {
-
-  margin-bottom: 90px;
+.logo_site{
+  margin-bottom: 3rem;
 }
 
-.fs-3.fw-semibold.lh-base.mt-3 {
-
-  position: relative;
-  bottom: 70px;
+.fs-3.fw-semibold.lh-base.mt-3{
+  font-size: 1.3rem;
 }
 
-
-.container_aventuras {
-
-
-  margin-bottom: 280px;
+/* ===============================
+   BOTÕES
+================================ */
+.btn.btn-lg.text-white.px-5{
+  margin-top: 1rem;
 }
 
-.container_games {
-  margin-bottom: 180px;
-
+/* ===============================
+   SEÇÕES
+================================ */
+.container_aventuras{
+  margin-bottom: clamp(80px, 12vw, 160px);
 }
 
-.btn.btn-lg.text-white.px-5 {
-  position: relative;
-  top: 15px;
+.container_games{
+  margin-bottom: clamp(60px, 10vw, 140px);
 }
 
-.text-secondary.mb-4.h5 {
-
-  position: relative;
-  top: 8px;
+section.py-5{
+  margin-bottom: clamp(60px, 10vw, 120px);
 }
 
+/* ===============================
+   TEXTOS
+================================ */
+.text-secondary,
+.text-muted{
+  color:var(--app-muted)!important;
+}
 
-.text-secondary,.text-muted{color:var(--app-muted)!important}
-.display-6{text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.display-6{
+  text-shadow:0 1px 0 rgba(0,0,0,.25);
+}
 
+/* ===============================
+   CARDS
+================================ */
+.card{
+  border-radius:12px;
+}
 
-.card{border-radius:12px}
 .card.shadow-sm.border-0{
-background:#321153;
-transition:transform .25s ease;
+  background:#321153;
+  transition:transform .25s ease;
 }
-.card.shadow-sm.border-0:hover{transform:scale(1.02)}
 
+.card.shadow-sm.border-0:hover{
+  transform:scale(1.02);
+}
+
+/* ===============================
+   AVATAR
+================================ */
 .avatar_usuario{
-width:50px;height:50px;border-radius:50%;
-background:#A345F5;color:#fff;
-display:flex;align-items:center;justify-content:center;
-font-weight:bold;user-select:none
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:#A345F5;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  user-select:none;
 }
 
-
+/* ===============================
+   CHAT
+================================ */
 .user-chat-container{
-width:100%;
-max-width:600px;
-margin:50px auto;
-padding:40px;
-background:#0e0a1f;
-border-radius:12px;
+  width:100%;
+  max-width:600px;
+  margin:50px auto;
+  padding:40px;
+  background:#0e0a1f;
+  border-radius:12px;
 }
 
-.chat-card{width:100%;margin-top:20px}
+.chat-card{
+  width:100%;
+  margin-top:20px;
+}
 
 .chat-info,
 .chat-info-secundario,
 .chat-info-terciario{
-width:100%;
-display:flex;
-flex-direction:column;
-gap:6px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
 }
 
 .chat-title,
 .chat-title-secundario,
 .chat-title-terciario{
-font-size:20px;
-font-weight:600;
-color:#fff;
+  font-size:20px;
+  font-weight:600;
+  color:#fff;
 }
 
 .chat-subtitle,
 .chat-subtitle-secundario,
 .chat-subtitle-terciario{
-width:100%;
-max-width:100%;
-background:#fff;
-color:#000;
-border:1px solid #ccc;
-border-radius:6px;
-padding:8px 12px;
-resize:vertical;
-overflow:auto;
+  width:100%;
+  background:#fff;
+  color:#000;
+  border:1px solid #ccc;
+  border-radius:6px;
+  padding:8px 12px;
+  resize:vertical;
 }
 
-
-.section-features{padding:6rem 1rem;text-align:center}
+/* ===============================
+   FEATURES GRID
+================================ */
+.section-features{
+  padding:6rem 1rem;
+  text-align:center;
+}
 
 .features-top{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:3rem;
-max-width:1200px;
-margin:0 auto 4rem;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3rem;
+  max-width:1200px;
+  margin:0 auto 4rem;
 }
 
 .features-bottom{
-display:grid;
-grid-template-columns:repeat(4,1fr);
-gap:3rem;
-max-width:1200px;
-margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:3rem;
+  max-width:1200px;
+  margin:0 auto;
 }
 
 .feature-card{
-background:#220d3d;
-border:1px solid #3d1a66;
-border-radius:15px;
-padding:1.5rem;
-height:100%;
+  background:#220d3d;
+  border:1px solid #3d1a66;
+  border-radius:15px;
+  padding:1.5rem;
+  height:100%;
 }
-
 
 @media(max-width:992px){
-.features-top{grid-template-columns:3fr}
-.features-bottom{grid-template-columns:1fr 1fr}
+  .features-top{
+    grid-template-columns:1fr;
+  }
+
+  .features-bottom{
+    grid-template-columns:1fr 1fr;
+  }
 }
+
 @media(max-width:576px){
-.features-bottom{grid-template-columns:1fr}
-.user-chat-container{padding:24px}
+  .features-bottom{
+    grid-template-columns:1fr;
+  }
+
+  .user-chat-container{
+    padding:24px;
+  }
+}
+
+/* ===============================
+   FOOTER (FINAL, ESTÁVEL)
+================================ */
+.footer{
+  width:100%;
+  padding:2.5rem 1rem;
+  position: relative;
+  top: 55px;
+  margin-top:auto;
+
+  background: linear-gradient(180deg, #2a0f4d, #12051f);
+  border-top:1px solid #350d58;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+
+  text-align:center;
+}
+
+
+.footer p{
+  margin:0;
+  font-size:0.95rem;
+  color:#f4f5f7;
+}
+
+.footer small{
+  font-size:0.8rem;
+  opacity:.5;
 }
