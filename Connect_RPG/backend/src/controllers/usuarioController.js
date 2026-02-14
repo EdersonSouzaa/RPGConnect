@@ -1,53 +1,61 @@
 import { db } from "../config/db.js";
 
-export const criarUsuario = (req, res) => {
+export const registerUsuario = async (req, res) => {
+  console.log("🔥 registerUsuario foi chamada");
+  
   const { nome, email, senha } = req.body;
 
-  if (!nome || !email || !senha) {
-    return res.status(400).json({ msg: "Campos obrigatórios" });
-  }
 
-  const sql = `
-    INSERT INTO usuarios (nome, email, senha)
-    VALUES (?, ?, ?)
-  `;
+  try {
+    const result = await db.query(
+      "INSERT INTO usuarios (nome, email, senha) VALUES ($1, $2, $3) RETURNING id",
+      [nome, email, senha]
+    );
 
-  db.query(sql, [nome, email, senha], (err) => {
-    if (err) {
-      return res.status(500).json(err);
-    }
-    res.status(201).json({ msg: "Usuário criado com sucesso" });
-  });
+    res.status(201).json({
+      message: "Usuário criado com sucesso!",
+      id: result.rows[0].id
+    });
+
+  } catch (error) {
+  console.error("ERRO REAL:", error);
+  res.status(500).json({ error: error.message });
+}
+
+
+  
 };
 
-
-
-export const loginUsuario = (req, res) => {
+export const loginUsuario = async (req, res) => {
   const { email, senha } = req.body;
 
-  // 1. Verifica se os campos foram enviados
-  if (!email || !senha) {
-    return res.status(400).json({ message: "E-mail e senha são obrigatórios" });
-  }
+  try {
+    const result = await db.query(
+      "SELECT id, nome, email FROM usuarios WHERE email = $1 AND senha = $2",
+      [email, senha]
+    );
 
-  // 2. Busca o usuário no banco de dados
-  const sql = "SELECT * FROM usuarios WHERE email = ? AND senha = ?";
-
-  db.query(sql, [email, senha], (err, data) => {
-    if (err) {
-      return res.status(500).json({ message: "Erro no servidor" });
+    if (result.rows.length === 0) {
+      return res.status(401).json({ message: "Credenciais inválidas." });
     }
 
-    // 3. Se o banco retornar vazio, as credenciais estão erradas
-    if (data.length === 0) {
-      return res.status(401).json({ message: "E-mail ou senha incorretos" });
-    }
-
-    // 4. Sucesso: Retorna os dados do usuário (exceto a senha por segurança)
-    const { senha, ...usuario } = data[0];
-    res.status(200).json({
-      message: "Login realizado com sucesso",
-      usuario
+    res.json({
+      message: "Login realizado!",
+      usuario: result.rows[0]
     });
-  });
+
+  } catch (error) {
+    res.status(500).json({ message: "Erro interno." });
+  }
+};
+
+export const listarUsuarios = async (req, res) => {
+  try {
+    const result = await db.query(
+      "SELECT id, nome, email FROM usuarios"
+    );
+    res.json(result.rows);
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao buscar usuários." });
+  }
 };
