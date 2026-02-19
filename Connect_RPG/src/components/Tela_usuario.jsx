@@ -68,7 +68,7 @@ const TelaUsuario = () => {
         <div className="container">
           <Link className="navbar-brand d-flex align-items-center gap-2" to="/inicio">
             <img src={logo} alt="logo" width={50} />
-            <span className="fw-semibold">RPGConnect</span>
+            <span className="fw-semibold">RPGCONNECT</span>
           </Link>
 
           <div className="collapse navbar-collapse">

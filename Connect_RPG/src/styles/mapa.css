@@ -1,16 +1,38 @@
 /* ===== BASE (REPLICADO DA HOME) ===== */
 .app-bg {
-  background-color: #120a1f !important; /* Cor exata da sua Home */
+  background-color: #120a1f !important;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.main-content {
-  flex: 1;
+/* Sidebar layout fixo */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-/* ===== NAVBAR (REPLICADO DA HOME) ===== */
+/* Lista ocupa espaço restante */
+.recomendados-lista {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+/* Botão fixo no final */
+.btn_sincronizacao {
+  height: 60px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #A345F5, #7B2EDC);
+  border: none;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+
+
 .app-navbar {
   background-color: #120a1f;
   border-bottom: 1px solid #350d58;
@@ -20,13 +42,13 @@
 .map-section {
   display: flex;
   gap: 20px;
-  height: 65vh; /* Altura ideal para ver o mapa e o footer */
+  height: 70vh;
   margin-bottom: 40px;
 }
 
 .side-panel {
-  width: 300px;
-  background-color: #220d3d; /* Cor dos FeatureCards da Home */
+  width: 380px;
+  background-color: #1a1236;
   border-radius: 15px;
   border: 1px solid #3d1a66;
   display: flex;
@@ -34,118 +56,85 @@
 }
 
 .search-box {
-  background-color: #3d1a66;
+  background-color: #2a2550;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
 }
 
-.btn-sync {
-  background-color: #A345F5;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 10px;
-  font-weight: 600;
-  transition: 0.3s;
+/* ===== CORREÇÃO MARCADORES (REMOVER BOLINHAS BRANCAS) ===== */
+/* ===== MARCADOR GOOGLE STYLE ===== */
+
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
 }
 
-.btn-sync:hover {
-  background-color: #8a2be2;
+.marker-rpg {
+  width: 36px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
+
+.marker-rpg svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  transition: transform 0.18s ease;
+}
+
+.marker-rpg:hover svg {
+  transform: translateY(-6px) scale(1.05);
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.45));
+}
+
 
 /* ===== ESTILIZAÇÃO DO MAPA ===== */
 .map-area {
   flex: 1;
-  border-radius: 15px;
+  border-radius: 20px;
   overflow: hidden;
-  border: 1px solid #3d1a66;
+  border: 2px solid #2a2550;
 }
 
 #map {
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1;
 }
 
-/* ===== FOOTER (REPLICADO DA HOME) ===== */
-.footer {
-  background-color: #1a062d;
-  border-top: 1px solid #350d58;
-  padding: 20px 0;
-  text-align: center;
-  color: white;
-}
-
-/* ===== RESPONSIVIDADE ===== */
-@media (max-width: 991px) {
-  .map-section {
-    flex-direction: column;
-    height: auto;
-  }
-  .side-panel {
-    width: 100%;
-  }
-  .map-area {
-    height: 400px;
-  }
-}
-
-
-
-/* Remove o fundo branco padrão dos ícones customizados do Leaflet */
-.custom-div-icon {
-    background: none !important;
-    border: none !important;
-}
-
-/* Estilização do Balão (Popup) Estilo Dark */
+/* ===== BALÕES (POPUPS) ESTILO DARK ===== */
 .leaflet-popup-content-wrapper {
-    background: #220d3d !important;
-    color: #fff !important;
-    border: 1px solid #3d1a66;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  background: #220d3d !important;
+  color: #fff !important;
+  border: 1px solid #A345F5;
+  border-radius: 12px !important;
 }
 
 .leaflet-popup-tip {
-    background: #220d3d !important;
+  background: #220d3d !important;
 }
 
-.leaflet-popup-content {
-    margin: 10px !important;
-    line-height: 1.4;
+/* Rota e Instruções */
+.leaflet-routing-container {
+  display: none !important; /* Esconde o painel branco de texto */
 }
 
-/* Animação de entrada para o Pin */
-.custom-div-icon i {
-    animation: pinBounce 0.5s ease-out;
+path.leaflet-interactive {
+  stroke-linejoin: round;
+  cursor: pointer;
 }
 
-@keyframes pinBounce {
-    0% { transform: translateY(-20px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
+/* Custom Scrollbar para a lista lateral */
+.recomendados-lista::-webkit-scrollbar {
+  width: 5px;
 }
-
-
-/* Força a visibilidade do marcador */
-.marker-rpg {
-  background: none !important;
-  border: none !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
-}
-
-.marker-rpg svg {
-  display: block;
-}
-
-/* Garante que o mapa tenha altura */
-#map {
-  width: 100% !important;
-  height: 500px !important; /* Force uma altura fixa para teste */
-  border-radius: 15px;
-  z-index: 1;
+.recomendados-lista::-webkit-scrollbar-thumb {
+  background: #A345F5;
+  border-radius: 10px;
 }

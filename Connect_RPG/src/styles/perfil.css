@@ -4,15 +4,32 @@
 .perfil-page-bg {
     background: #0d0514 !important;
     color: #ffffff;
-    font-family: 'Poppins', sans-serif; /* Atualizado para Poppins */
+    font-family: 'Poppins', sans-serif;
 }
 
-/* NAVBAR - Restaurando proporção total */
+/* ================= NAVBAR - SINCRONIZADA COM CHAT ================= */
 .app-navbar {
     background: #13071f !important;
     border-bottom: 1px solid rgba(163, 69, 245, 0.2);
-    padding: 0.7rem 0;
+    padding: 0.8rem 0; /* Ajustado para bater com o chat */
     width: 100%;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+/* RPGCONNECT: Grossura e Tamanho replicados do Chat */
+.navbar-brand span {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800 !important; /* Mesma grossura pedida */
+    font-size: 1.6rem;           /* Mesmo tamanho do chat */
+    letter-spacing: -0.5px;      /* Estilo compacto */
+    color: #ffffff;
+    text-transform: none;
 }
 
 .nav-link {
@@ -21,6 +38,12 @@
     font-weight: 400;
     opacity: 0.8;
     transition: 0.3s;
+    color: #ffffff;
+}
+
+.nav-link:hover {
+    color: #bd83f2;
+    opacity: 1;
 }
 
 .nav-link-active {
@@ -30,7 +53,7 @@
     box-shadow: 0 4px 12px rgba(163, 69, 245, 0.3);
 }
 
-/* CONTAINER DO PERFIL - Tamanho Médio (650px) */
+/* ================= CONTAINER DO PERFIL ================= */
 .user-profile-glass.medium-size {
     max-width: 650px;
     margin: 0 auto;
@@ -66,7 +89,7 @@
 .user-name-title {
     font-family: 'Poppins', sans-serif;
     font-size: 1.7rem;
-    font-weight: 700; /* Peso forte mas limpo */
+    font-weight: 700;
     margin: 0;
     background: linear-gradient(to right, #fff, #A345F5);
     -webkit-background-clip: text;
@@ -93,7 +116,7 @@
     font-family: 'Poppins', sans-serif;
     color: #A345F5;
     font-size: 0.75rem;
-    font-weight: 700; /* Labels em negrito suave */
+    font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     margin-bottom: 5px;

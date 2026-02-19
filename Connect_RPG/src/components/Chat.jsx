@@ -6,8 +6,10 @@ import "../styles/chat.css";
 import logo from "../assets/icone_logo.png";
 import iconInicio from "../assets/icone_botao_inicio.png";
 import iconMapa from "../assets/icone_mapa.png";
-import iconChat from "../assets/chat_icon.png";
 import iconPerfil from "../assets/icone_perfil.png";
+
+/* ===== ATIVOS ESPECÍFICOS DO CHAT ===== */
+import iconChat from "../assets/chat_icon.png";
 import chatImg from "../assets/imgchat.png";
 import groupMembers from "../assets/group_members.png";
 import searchIcon from "../assets/icon_search.png";
@@ -19,19 +21,10 @@ export default function ChatPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMembers, setSelectedMembers] = useState([]);
 
-  // MOCK de usuários (depois você liga na API)
+  // MOCK de usuários
   const users = [
-    "Aragorn",
-    "Legolas",
-    "Gandalf",
-    "Frodo",
-    "Sauron",
-    "Geralt",
-    "Yennefer",
-    "Kratos",
-    "Atreus",
-    "Zelda",
-    "Link",
+    "Aragorn", "Legolas", "Gandalf", "Frodo", "Sauron", 
+    "Geralt", "Yennefer", "Kratos", "Atreus", "Zelda", "Link"
   ];
 
   const MIN_MEMBERS = 2;
@@ -48,17 +41,14 @@ export default function ChatPage() {
 
   function handleCreateGroup(e) {
     e.preventDefault();
-
     if (!groupName.trim()) {
       alert("Digite um nome para o grupo.");
       return;
     }
-
     if (selectedMembers.length < MIN_MEMBERS) {
       alert(`O grupo precisa ter pelo menos ${MIN_MEMBERS} membros.`);
       return;
     }
-
     alert("Grupo criado com sucesso!");
     setGroupName("");
     setSelectedMembers([]);
@@ -71,41 +61,40 @@ export default function ChatPage() {
   );
 
   return (
-    <>
-      {/* ===== NAVBAR ===== */}
-      <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
-        <div className="container">
+    <div className="min-vh-100 bg-chat-global">
+      {/* ===== NAVBAR PADRÃO (100% LARGURA) ===== */}
+      <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top w-100">
+        <div className="container-fluid px-lg-5">
           <Link className="navbar-brand d-flex align-items-center gap-2" to="/inicio">
             <img src={logo} alt="logo" width={50} />
-            <span className="fw-semibold">RPGConnect</span>
+            <span className="fw-semibold text-white">RPGCONNECT</span>
           </Link>
 
-          <div className="collapse navbar-collapse show">
-            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNav">
+            <span className="navbar-toggler-icon"></span>
+          </button>
+
+          <div className="collapse navbar-collapse" id="appNav">
+            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
               <li className="nav-item">
-                <Link
-                  className="nav-link text-white rounded px-3 d-flex align-items-center gap-2 nav-active"
+                <Link 
+                  className="nav-link nav-link-active rounded px-3 d-flex align-items-center gap-2" 
                   to="/"
+                  style={{ backgroundColor: "#A345F5", color: "white" }}
                 >
-                  <img src={iconInicio} width={20} alt="" /> Início
+                  <img src={iconInicio} alt="Início" width="20" /> Início
                 </Link>
               </li>
 
               <li className="nav-item">
                 <Link className="nav-link d-flex align-items-center gap-2" to="/mapa">
-                  <img src={iconMapa} width={22} alt="" /> Mapa
-                </Link>
-              </li>
-
-              <li className="nav-item">
-                <Link className="nav-link d-flex align-items-center gap-2" to="/chat">
-                  <img src={iconChat} width={22} alt="" /> Chat
+                  <img src={iconMapa} width={22} alt="Mapa" /> Mapa
                 </Link>
               </li>
 
               <li className="nav-item">
                 <Link className="nav-link d-flex align-items-center gap-2" to="/perfil">
-                  <img src={iconPerfil} width={22} alt="" /> Perfil
+                  <img src={iconPerfil} width={22} alt="Perfil" /> Perfil
                 </Link>
               </li>
             </ul>
@@ -113,14 +102,11 @@ export default function ChatPage() {
         </div>
       </nav>
 
-      {/* ===== LAYOUT ===== */}
+      {/* ===== LAYOUT DO CHAT ===== */}
       <section className="chat-layout">
         <aside className="sidebar">
           <div className="mb-3 d-grid">
-            <button
-              className="botao_criar_grupo"
-              onClick={() => setShowModal(true)}
-            >
+            <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>
               ＋ Criar grupo
             </button>
           </div>
@@ -155,12 +141,11 @@ export default function ChatPage() {
         </main>
       </section>
 
-      {/* ===== MODAL ===== */}
+      {/* ===== MODAL DE GRUPO ===== */}
       {showModal && (
         <div className="modal-overlay">
           <div className="modal-box">
             <h3>Criar Novo Grupo</h3>
-
             <form onSubmit={handleCreateGroup}>
               <input
                 type="text"
@@ -168,8 +153,6 @@ export default function ChatPage() {
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
               />
-
-              {/* BUSCA MEMBROS */}
               <input
                 type="text"
                 placeholder="Buscar membros..."
@@ -177,51 +160,35 @@ export default function ChatPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="search-input"
               />
-
               <div className="dropdown-users">
                 {filteredUsers.map((user) => (
                   <div
                     key={user}
-                    className={`dropdown-item ${
-                      selectedMembers.includes(user) ? "selected" : ""
-                    }`}
+                    className={`dropdown-item ${selectedMembers.includes(user) ? "selected" : ""}`}
                     onClick={() => toggleMember(user)}
                   >
                     {user}
                   </div>
                 ))}
               </div>
-
-              {/* SELECIONADOS */}
               <div className="selected-members">
                 {selectedMembers.map((member) => (
-                  <span key={member} className="member-tag">
-                    {member}
-                  </span>
+                  <span key={member} className="member-tag">{member}</span>
                 ))}
               </div>
-
               <p className="member-count">
                 {selectedMembers.length} / {MAX_MEMBERS} membros
               </p>
-
               <div className="modal-actions">
-                <button
-                  type="button"
-                  className="btn-cancel"
-                  onClick={() => setShowModal(false)}
-                >
+                <button type="button" className="btn-cancel" onClick={() => setShowModal(false)}>
                   Cancelar
                 </button>
-
-                <button type="submit" className="btn-create">
-                  Criar
-                </button>
+                <button type="submit" className="btn-create">Criar</button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

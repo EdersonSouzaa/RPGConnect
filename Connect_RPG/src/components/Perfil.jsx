@@ -73,7 +73,7 @@ export default function Perfil() {
         <div className="container-fluid px-lg-5"> {/* container-fluid para manter a largura total */}
           <Link className="navbar-brand d-flex align-items-center gap-2" to="/inicio">
             <img src={logo} alt="logo" width="50" />
-            <span className="fw-semibold text-white">RPGConnect</span>
+            <span className="fw-semibold text-white">RPGCONNECT</span>
           </Link>
           <div className="collapse navbar-collapse" id="appNav">
             <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
