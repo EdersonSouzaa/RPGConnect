@@ -104,16 +104,16 @@ export default function Home() {
       <section className="hero py-5 d-flex align-items-center text-center">
         <div className="container">
           <img src={logo} width={180} className="logo_site"/>
-          <h2 className="fs-3 fw-semibold lh-base mt-3">
+          <h2 className="texts_site">
             Conecte-se com jogadores, descubra locais incríveis
             <br className="d-none d-md-inline" /> e embarque em novas aventuras
           </h2>
 
-          <div className="mt-4">
+          <div className="btn_comecar_aventura">
             <Link
               to="/signup"
-              className="btn btn-lg text-white px-5"
-              style={{ backgroundColor: "#A345F5", borderRadius: "10px", marginBottom: "20%"}}
+              
+             className="text_btn_aventura"
             >
               Começar Aventura
             </Link>

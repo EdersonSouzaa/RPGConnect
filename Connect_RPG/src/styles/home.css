@@ -96,18 +96,37 @@ html, body {
 }
 
 .logo_site{
-  margin-bottom: 3rem;
+  margin-bottom: 3%;
 }
 
-.fs-3.fw-semibold.lh-base.mt-3{
-  font-size: 1.3rem;
+.texts_site {
+
+  font-size: 30px;
+  margin-bottom: 120px;
 }
 
 /* ===============================
    BOTÕES
 ================================ */
-.btn.btn-lg.text-white.px-5{
-  margin-top: 1rem;
+.btn_comecar_aventura{
+  margin-bottom: 30%;
+  height: 60px;
+  width: 190px;
+  background-color: #A345F5;
+  margin: auto;
+  padding-top: 16px;
+  border-radius: 10px;
+
+}
+
+.text_btn_aventura {
+
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 18px;
+    
+
 }
 
 /* ===============================
