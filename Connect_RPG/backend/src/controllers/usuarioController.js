@@ -26,6 +26,9 @@ export const registerUsuario = async (req, res) => {
   
 };
 
+
+
+
 export const loginUsuario = async (req, res) => {
   const { email, senha } = req.body;
 
@@ -39,15 +42,26 @@ export const loginUsuario = async (req, res) => {
       return res.status(401).json({ message: "Credenciais inválidas." });
     }
 
+    const usuario = result.rows[0];
+
+    // 🔥 MARCA COMO ONLINE
+    await db.query(
+      "UPDATE usuarios SET online = TRUE WHERE id = $1",
+      [usuario.id]
+    );
+
     res.json({
       message: "Login realizado!",
-      usuario: result.rows[0]
+      usuario
     });
 
   } catch (error) {
     res.status(500).json({ message: "Erro interno." });
   }
 };
+
+
+
 
 export const listarUsuarios = async (req, res) => {
   try {
@@ -57,5 +71,24 @@ export const listarUsuarios = async (req, res) => {
     res.json(result.rows);
   } catch (error) {
     res.status(500).json({ message: "Erro ao buscar usuários." });
+  }
+};
+
+export const listarUsuariosOnline = async (req, res) => {
+  try {
+    const usuarioId = Number(req.query.usuarioId);
+
+    console.log("UsuarioId recebido:", usuarioId);
+
+    const result = await db.query(
+      "SELECT id, nome, email FROM usuarios WHERE online = TRUE AND id != $1",
+      [usuarioId]
+    );
+
+    res.json(result.rows);
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erro ao buscar usuários online" });
   }
 };

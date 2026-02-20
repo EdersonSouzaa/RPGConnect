@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect  } from "react";
 import { Link } from "react-router-dom";
 import "../styles/chat.css";
 
@@ -20,6 +20,31 @@ export default function ChatPage() {
   const [groupName, setGroupName] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMembers, setSelectedMembers] = useState([]);
+
+  const [usuariosOnline, setUsuariosOnline] = useState([]);
+  const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+ useEffect(() => {
+  const fetchOnlineUsers = async () => {
+    try {
+      const res = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioLogado.id}`);
+
+      if (!res.ok) {
+        throw new Error("Erro ao buscar usuários online");
+      }
+
+      const data = await res.json();
+      setUsuariosOnline(data);
+    } catch (err) {
+      console.error("Erro:", err);
+    }
+  };
+
+  fetchOnlineUsers();
+  const interval = setInterval(fetchOnlineUsers, 3000);
+
+  return () => clearInterval(interval);
+}, []);
 
   // MOCK de usuários
   const users = [
@@ -126,6 +151,36 @@ export default function ChatPage() {
               <img src={searchIcon} width={19} alt="" /> Buscar
             </button>
           </div>
+
+
+          <div className="usuarios-online">
+  {usuariosOnline.length === 0 ? (
+    <p className="no-users">Nenhum usuário online</p>
+  ) : (
+    usuariosOnline.map((user) => (
+      <div key={user.id} className="chat-item">
+        <div className="chat-avatar">
+          <img
+            src={`https://ui-avatars.com/api/?name=${user.nome}&background=random`}
+            alt={user.nome}
+          />
+          <span className="online-dot"></span>
+        </div>
+
+        <div className="chat-info">
+                  <div className="chat-header">
+                    <h6>{user.nome}</h6>
+                    <span className="chat-time">08:00</span>
+                  </div>
+                        <p className="chat-last-message">
+                          Clique para iniciar conversa...
+                        </p>
+                    </div>
+                 </div>
+               ))
+             )}
+        </div>
+
         </aside>
 
         <main className="content">
