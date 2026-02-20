@@ -154,14 +154,21 @@ body {
 
 /* ================= CONTENT & EMPTY STATE ================= */
 .content {
-  background: #0f0a26;
-  padding: 40px;
+   background: #0f0a26;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  padding: 0; /* remove centralização */
+}
+
+.content-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .empty-state {
+   margin: auto;
   background: var(--panel-2);
   border: 1px solid var(--divider);
   border-radius: 24px;
@@ -185,6 +192,134 @@ body {
 .hero-icon img {
   width: 50px;
   filter: brightness(0) invert(1);
+}
+
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-header-top {
+  height: 72px;
+  min-height: 72px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--divider);
+  background: linear-gradient(90deg, #140a34, #1b1147);
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* BALÕES */
+.message {
+  max-width: 60%;
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.message.received {
+  background: var(--panel-2);
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+}
+
+.message.sent {
+  background: linear-gradient(135deg, var(--violet-500), var(--violet-600));
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+}
+
+
+/* ================= INPUT FIXO ================= */
+.chat-input-area {
+  height: 75px;
+  min-height: 75px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--divider);
+  background: var(--panel);
+}
+
+.chat-input {
+  flex: 1;
+  height: 48px;
+  border-radius: 30px;
+  border: none;
+  padding: 0 20px;
+  font-size: 14px;
+  background: var(--panel-2);
+  color: white;
+  outline: none;
+}
+
+.chat-input::placeholder {
+  color: var(--muted);
+}
+
+.send-btn {
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 30px;
+  border: none;
+  background: linear-gradient(135deg, var(--violet-500), var(--violet-600));
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.send-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4);
+}
+
+
+/* ===== AVATAR ===== */
+.chat-header-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+  color: #0f0a26;
+  text-transform: uppercase;
+}
+
+/* ===== INFO ===== */
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chat-header-info h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.chat-status {
+  font-size: 13px;
+  color: #22c55e;
 }
 
 /* ================= MODAL ================= */
@@ -285,6 +420,18 @@ body {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 /* ===== LISTA DE CONVERSAS ESTILO WHATSAPP ===== */
 
 .chat-item {
@@ -356,6 +503,10 @@ body {
 }
 
 .usuarios-online {
-
   margin-top: 18px;
 }
+
+
+
+
+

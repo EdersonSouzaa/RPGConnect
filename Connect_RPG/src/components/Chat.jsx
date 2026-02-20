@@ -20,6 +20,8 @@ export default function ChatPage() {
   const [groupName, setGroupName] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMembers, setSelectedMembers] = useState([]);
+  const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
+  const [mensagem, setMensagem] = useState("");
 
   const [usuariosOnline, setUsuariosOnline] = useState([]);
   const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
@@ -86,7 +88,7 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="min-vh-100 bg-chat-global">
+    <div className="chat-app-container">
       {/* ===== NAVBAR PADRÃO (100% LARGURA) ===== */}
       <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top w-100">
         <div className="container-fluid px-lg-5">
@@ -158,7 +160,12 @@ export default function ChatPage() {
     <p className="no-users">Nenhum usuário online</p>
   ) : (
     usuariosOnline.map((user) => (
-      <div key={user.id} className="chat-item">
+        <div 
+            key={user.id} 
+            className="chat-item"
+            onClick={() => setUsuarioSelecionado(user)}
+            style={{ cursor: "pointer" }}
+        >
         <div className="chat-avatar">
           <img
             src={`https://ui-avatars.com/api/?name=${user.nome}&background=random`}
@@ -184,16 +191,63 @@ export default function ChatPage() {
         </aside>
 
         <main className="content">
-          <div className="content-inner">
-            <div className="empty-state">
-              <div className="hero-icon">
-                <img src={chatImg} alt="ícone" />
-              </div>
-              <h2>Selecione uma conversa</h2>
-              <p>Escolha uma conversa ou busque novos usuários</p>
-            </div>
+  <div className="content-inner">
+
+    {!usuarioSelecionado ? (
+      <div className="empty-state">
+        <div className="hero-icon">
+          <img src={chatImg} alt="ícone" />
+        </div>
+        <h2>Selecione uma conversa</h2>
+        <p>Escolha uma conversa ou busque novos usuários</p>
+      </div>
+    ) : (
+      <div className="chat-window">
+
+        {/* HEADER */}
+       {/* HEADER */}
+<div className="chat-header-top">
+  <div className="chat-header-avatar">
+    {usuarioSelecionado.nome
+      .split(" ")
+      .map(n => n[0])
+      .slice(0, 2)
+      .join("")
+    }
+  </div>
+
+  <div className="chat-header-info">
+    <h5>{usuarioSelecionado.nome}</h5>
+    <span className="chat-status">Online</span>
+  </div>
+</div>
+
+        {/* ÁREA DE MENSAGENS */}
+        <div className="chat-messages">
+          <div className="message received">
+            Inicie a conversa 👋
           </div>
-        </main>
+        </div>
+
+        {/* INPUT */}
+        <div className="chat-input-area">
+          <input
+            type="text"
+            placeholder="Digite sua mensagem..."
+            value={mensagem}
+            onChange={(e) => setMensagem(e.target.value)}
+            className="chat-input"
+          />
+          <button className="send-btn">
+            Enviar
+          </button>
+        </div>
+
+      </div>
+    )}
+
+  </div>
+</main>
       </section>
 
       {/* ===== MODAL DE GRUPO ===== */}
