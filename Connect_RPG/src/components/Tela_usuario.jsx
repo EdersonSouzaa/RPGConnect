@@ -13,6 +13,8 @@ import iconDices from "../assets/dices_icon.png";
 import plusIcon from "../assets/plus.png";
 import swordShield from "../assets/sword_shield.png";
 import logoutIcon from "../assets/logout.png";
+import iconeNotificacao from "../assets/notificacao.png";
+
 
 // Popup
 import {
@@ -108,89 +110,75 @@ const TelaUsuario = () => {
   return (
     <div className="app-bg min-vh-100 pb-5">
       <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
-        <div className="container">
-          <Link
-            className="navbar-brand d-flex align-items-center gap-2"
-            to="/inicio"
-          >
-            <img src={logo} alt="logo" width={50} />
-            <span className="fw-semibold">RPGCONNECT</span>
-          </Link>
+  <div className="container-fluid px-4">
+    
+    {/* LOGO */}
+    <Link
+      className="navbar-brand d-flex align-items-center gap-2"
+      to="/inicio"
+    >
+      <img src={logo} alt="logo" width={50} />
+      <span className="fw-semibold">RPGCONNECT</span>
+    </Link>
 
-          <div className="collapse navbar-collapse">
-            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-              <NavItem to="/" icon={iconInicio} label="Início" active />
-              <NavItem to="/mapa" icon={iconMapa} label="Mapa" protectedRoute />
-              <NavItem to="/chat" icon={iconChat} label="Chat" protectedRoute />
-              <NavItem
-                to="/perfil"
-                icon={iconPerfil}
-                label="Perfil"
-                protectedRoute
-              />
+    {/* MENU DIREITA TOTAL */}
+    <div className="collapse navbar-collapse justify-content-end">
+      <ul className="navbar-nav align-items-lg-center gap-lg-3">
 
-              {/* LOGOUT */}
-              <li className="nav-item">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      className="nav-link d-flex align-items-center gap-2 btn_deslogar"
-                      style={{
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        outline: "none",
-                      }}
-                    >
-                      <img src={logoutIcon} width={20} alt="" />
-                      Logout
-                    </button>
-                  </AlertDialogTrigger>
+        <NavItem to="/" icon={iconInicio} label="Início" active />
+        <NavItem to="/mapa" icon={iconMapa} label="Mapa" protectedRoute />
+        <NavItem to="/chat" icon={iconChat} label="Chat" protectedRoute />
+        <NavItem to="/perfil" icon={iconPerfil} label="Perfil" protectedRoute />
 
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Sair da Aventura?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Sua jornada será pausada. Tem certeza que deseja
-                        deslogar?
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel
-                        style={{
-                          backgroundColor: "#444",
-                          color: "white",
-                          border: "none",
-                          padding: "8px 16px",
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Voltar
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleLogout}
-                        style={{
-                          backgroundColor: "#A345F5",
-                          color: "white",
-                          border: "none",
-                          padding: "8px 16px",
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Sair
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+        <NavItem
+          to="/notificacao"
+          icon={iconeNotificacao}
+          protectedRoute
+          width={25}
+          height={25}
+        />
+
+        {/* LOGOUT */}
+        <li className="nav-item">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                className="nav-link d-flex align-items-center gap-2 btn_deslogar"
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  outline: "none",
+                }}
+              >
+                <img src={logoutIcon} width={20} alt="" />
+                Logout
+              </button>
+            </AlertDialogTrigger>
+
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Sair da Aventura?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Sua jornada será pausada. Tem certeza que deseja deslogar?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Voltar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleLogout}>
+                  Sair
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
 
       <main className="container mt-5 pt-3">
         <HeaderUsuario nome={nomeParaExibir} />
@@ -225,6 +213,8 @@ const NavItem = ({
   protectedRoute,
   className = "",
   onClick,
+  width = 20,
+  height = 20,
 }) => (
   <li className="nav-item">
     <Link
@@ -236,7 +226,13 @@ const NavItem = ({
       } ${className}`}
       style={active ? { backgroundColor: "#A345F5" } : {}}
     >
-      <img src={icon} width={20} alt="" />
+      <img
+        src={icon}
+        width={width}
+        height={height}
+        style={{ objectFit: "contain" }}
+        alt=""
+      />
       {label}
     </Link>
   </li>
