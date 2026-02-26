@@ -238,10 +238,6 @@ export function criarRota(destinoCoords) {
 
 
 
-// ==============================
-// POPUPS VISUAIS
-// ==============================
-
 function mostrarPopupSucesso(mensagem) {
   criarPopup(mensagem, "#28a745");
 }
