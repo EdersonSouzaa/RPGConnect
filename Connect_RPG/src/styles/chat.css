@@ -510,3 +510,186 @@ body {
 
 
 
+
+
+
+/* Container da busca na sidebar */
+.sidebar-search-container {
+    position: relative;
+    margin-bottom: 12px;
+    animation: slideDownChat 0.3s ease-out;
+}
+
+.sidebar-search-field {
+    width: 100%;
+    padding: 10px 40px 10px 15px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(163, 69, 245, 0.4); /* Roxo do seu tema */
+    border-radius: 10px;
+    color: white;
+    font-size: 0.9rem;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.sidebar-search-field:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #A345F5;
+    box-shadow: 0 0 10px rgba(163, 69, 245, 0.2);
+}
+
+.sidebar-search-icon-inside {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Animação suave para surgir */
+@keyframes slideDownChat {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ajuste opcional para a lista não pular */
+.usuarios-online {
+    transition: all 0.3s ease;
+}
+
+
+
+
+/* Container principal do conteúdo da sidebar para permitir scroll independente */
+.sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+/* Estilo da Seção de Busca */
+.sidebar-search-container {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: transparent;
+    margin-bottom: 20px;
+    padding: 2px;
+}
+
+.sidebar-search-field {
+    width: 100%;
+    padding: 12px 40px 12px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(163, 69, 245, 0.2);
+    border-radius: 12px;
+    color: white;
+    outline: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-search-field:focus {
+    border-color: #A345F5;
+    background: rgba(163, 69, 245, 0.1);
+    box-shadow: 0 0 15px rgba(163, 69, 245, 0.3);
+}
+
+.sidebar-search-icon-inside {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    opacity: 0.7;
+}
+
+/* Texto de ajuda quando não há nada digitado */
+.search-hint {
+    text-align: center;
+    color: #888;
+    font-size: 0.9rem;
+    margin-top: 30px;
+    padding: 0 20px;
+}
+
+/* Animação de entrada para os resultados */
+.search-results .chat-item {
+    animation: fadeIn 0.4s ease forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+.sidebar-content {
+    margin-top: 20px; /* Dá espaço abaixo dos botões */
+    flex: 1;
+    overflow-y: auto;
+}
+
+.search-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 40px;
+    opacity: 0.7;
+}
+
+/* Garante que a barra de busca anime ao surgir */
+.sidebar-search-container {
+    animation: slideDownChat 0.3s ease-out;
+    margin-bottom: 15px;
+}
+
+
+
+/* Mensagem de Usuário Não Encontrado */
+.user-not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 10px;
+    text-align: center;
+    animation: fadeInChat 0.4s ease-out;
+}
+
+.not-found-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 8px rgba(163, 69, 245, 0.4));
+}
+
+.user-not-found h6 {
+    color: #fff;
+    font-size: 1rem;
+    margin-bottom: 5px;
+}
+
+.user-not-found p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    max-width: 180px;
+    line-height: 1.3;
+}
+
+@keyframes fadeInChat {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Destaque para chat ativo na aba conversas */
+.active-chat {
+    background: rgba(163, 69, 245, 0.1);
+    border-left: 3px solid #A345F5;
+}
