@@ -20,6 +20,20 @@
   margin-bottom: 15px;
 }
 
+.main-header {
+  background: #120a1f;
+  backdrop-filter: blur(10px);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+
 /* Botão fixo no final */
 .btn_sincronizacao {
   height: 60px;

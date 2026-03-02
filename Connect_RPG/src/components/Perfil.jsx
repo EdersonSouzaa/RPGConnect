@@ -69,27 +69,36 @@ export default function Perfil() {
   return (
     <div className="perfil-page-bg min-vh-100">
       {/* NAVBAR - OCUPANDO 100% DA LARGURA */}
-      <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top w-100">
-        <div className="container-fluid px-lg-5"> {/* container-fluid para manter a largura total */}
-          <Link className="navbar-brand d-flex align-items-center gap-2" to="/inicio">
-            <img src={logo} alt="logo" width="50" />
-            <span className="fw-semibold text-white">RPGCONNECT</span>
-          </Link>
-          <div className="collapse navbar-collapse" id="appNav">
-            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-              <li className="nav-item">
-                <Link className="nav-link nav-link-active rounded px-3 d-flex align-items-center gap-2" to="/">
-                  <img src={iconInicio} alt="Início" width="20" /> Início
+          <header className="main-header">
+            <div className="container header-container">
+              {/* LADO ESQUERDO: LOGO */}
+              <div className="header-left">
+                <Link className="brand" to="/">
+                  <img src={logo} alt="Logo" className="nav-logo-img" />
+                  <span className="brand-text">RPG CONNECT</span>
                 </Link>
-              </li>
-              <li className="nav-item"><Link className="nav-link" to="/dashboard"><img src={iconDashboard} width="22" alt="" /> Dashboard</Link></li>
-              <li className="nav-item"><Link className="nav-link" to="/mapa"><img src={iconMapa} width="22" alt="" /> Mapa</Link></li>
-              <li className="nav-item"><Link className="nav-link" to="/chat"><img src={iconChat} width="22" alt="" /> Chat</Link></li>
-              <li className="nav-item"><Link className="nav-link" to="/perfil"><img src={iconPerfil} width="22" alt="" /> Perfil</Link></li>
-            </ul>
+              </div>
+          
+              {/* LADO DIREITO: BOTÃO PRIMEIRO E ÍCONES DEPOIS */}
+              <div className="header-right">
+            {/* Botão Laranja vindo primeiro */}
+            <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
+                  <button className="btn-join">Inicio</button>
+            </Link>
+            
+            {/* Ícones separados e sem fundo de grupo */}
+             <Link to="/dashboard" className="nav-icon-link" data-protected="true" title="Mapa">
+            <img src={iconDashboard} alt="Dashboard" /> Dashboard
+          </Link>
+         <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
+            <img src={iconMapa} alt="Mapa" /> Mapa
+          </Link>
+            <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
+              <img src={iconChat} alt="Chat" /> Chat
+            </Link>
           </div>
-        </div>
-      </nav>
+            </div>
+          </header>
 
       <main className="container py-5">
         {alerta.visivel && (

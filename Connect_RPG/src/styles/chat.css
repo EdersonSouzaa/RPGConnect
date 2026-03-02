@@ -683,6 +683,19 @@ body {
     line-height: 1.3;
 }
 
+.main-header {
+  background: #120a1f;
+  backdrop-filter: blur(10px);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+
 @keyframes fadeInChat {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }

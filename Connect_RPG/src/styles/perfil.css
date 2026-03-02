@@ -46,6 +46,19 @@
     opacity: 1;
 }
 
+.main-header {
+  background: #120a1f;
+  backdrop-filter: blur(10px);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+
 .nav-link-active {
     background-color: #A345F5 !important;
     color: white !important;

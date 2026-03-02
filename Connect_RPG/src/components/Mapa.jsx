@@ -20,6 +20,8 @@ import logoImg from "../assets/icone_logo.png";
 import iconInicio from "../assets/icone_botao_inicio.png";
 import iconChat from "../assets/chat_icon.png";
 import iconPerfil from "../assets/icone_perfil.png";
+import logo from "../assets/icone_logo.png";
+
 
 export default function Mapa() {
   const [busca, setBusca] = useState("");
@@ -57,57 +59,34 @@ export default function Mapa() {
   return (
     <div className="app-bg text-light min-vh-100">
       {/* NAVBAR */}
-      <nav className="navbar navbar-expand-lg navbar-dark app-navbar sticky-top w-100">
-        <div className="container-fluid px-lg-5">
-          <Link
-            className="navbar-brand d-flex align-items-center gap-2"
-            to="/inicio"
-          >
-            <img src={logoImg} alt="logo" width="50" />
-            <span
-              className="brand-text"
-              style={{ fontSize: "1.6rem", fontWeight: 800 }}
-            >
-              RPGCONNECT
-            </span>
-          </Link>
-
-          <div className="collapse navbar-collapse" id="appNav">
-            <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-              <li className="nav-item">
-                <Link
-                  className="nav-link nav-link-active rounded px-3 d-flex align-items-center gap-2"
-                  to="/inicio"
-                  style={{ backgroundColor: "#A345F5", color: "white" }}
-                >
-                  <img src={iconInicio} alt="Início" width="20" />
-                  Início
-                </Link>
-              </li>
-
-              <li className="nav-item">
-                <Link
-                  className="nav-link d-flex align-items-center gap-2"
-                  to="/chat"
-                >
-                  <img src={iconChat} width="22" alt="Chat" />
-                  Chat
-                </Link>
-              </li>
-
-              <li className="nav-item">
-                <Link
-                  className="nav-link d-flex align-items-center gap-2"
-                  to="/perfil"
-                >
-                  <img src={iconPerfil} width="22" alt="Perfil" />
-                  Perfil
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+         <header className="main-header">
+       <div className="container header-container">
+         {/* LADO ESQUERDO: LOGO */}
+         <div className="header-left">
+           <Link className="brand" to="/">
+             <img src={logo} alt="Logo" className="nav-logo-img" />
+             <span className="brand-text">RPG CONNECT</span>
+           </Link>
+         </div>
+     
+         {/* LADO DIREITO: BOTÃO PRIMEIRO E ÍCONES DEPOIS */}
+         <div className="header-right">
+       {/* Botão Laranja vindo primeiro */}
+       <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
+       <button className="btn-join">Inicio</button>
+       </Link>
+       
+       {/* Ícones separados e sem fundo de grupo */}
+   
+       <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
+         <img src={iconChat} alt="Chat" /> Chat
+       </Link>
+       <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
+         <img src={iconPerfil} alt="Perfil" /> Perfil
+       </Link>
+     </div>
+       </div>
+     </header>
 
       {/* CONTEÚDO */}
       <main className="main-content container-fluid p-4">

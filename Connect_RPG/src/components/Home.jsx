@@ -51,7 +51,9 @@ export default function Home() {
     {/* LADO DIREITO: BOTÃO PRIMEIRO E ÍCONES DEPOIS */}
     <div className="header-right">
   {/* Botão Laranja vindo primeiro */}
+  <Link to="/login" className="nav-icon-link" data-protected="true" title="Mapa">
   <button className="btn-join">Entrar na aventura</button>
+  </Link>
   
   {/* Ícones separados e sem fundo de grupo */}
   <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
