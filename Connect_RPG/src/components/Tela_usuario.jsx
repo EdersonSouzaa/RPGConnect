@@ -120,8 +120,8 @@ const TelaUsuario = () => {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Voltar</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleLogout}>Sair</AlertDialogAction>
+                  <AlertDialogCancel className="voltar_btn">Voltar</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleLogout} className="sair_btn">Sair</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

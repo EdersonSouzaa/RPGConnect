@@ -274,3 +274,22 @@ html, body, .app-bg {
   background-color: #f3394b !important;
   transform: scale(1.05);
 }
+
+.sair_btn {
+  background-color: #f3394b;
+  width: 88px;
+  height: 35px;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.voltar_btn {
+  width: 86px;
+  height: 35px;
+  border: none;
+  border-radius: 5px;
+
+}
