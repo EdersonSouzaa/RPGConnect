@@ -54,9 +54,6 @@ export default function Home() {
   <button className="btn-join">Entrar na aventura</button>
   
   {/* Ícones separados e sem fundo de grupo */}
-  <Link to="/inicio" className="nav-icon-link" title="Início">
-    <img src={iconInicio} alt="Início" /> Inicio
-  </Link>
   <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
     <img src={iconMapa} alt="Mapa" /> Mapa
   </Link>
@@ -166,7 +163,7 @@ export default function Home() {
     <div className="chronicles-content">
       <h2 className="editorial-title">
         Community <br />
-        <span className="accent-orange">Chronicles</span>
+        <span className="accent-purple">Chronicles</span>
       </h2>
       
       <div className="article-list">
@@ -230,37 +227,35 @@ export default function Home() {
 
       {/* ===== FOOTER MASSIVO ===== */}
       <footer className="massive-footer">
-        <div className="container">
-          <div className="footer-grid">
-            <div className="footer-brand-col">
-              <div className="brand mb-4">
-                <img src={logo} className="nav-icon-small" />
-                <span>RPG CONNECT</span>
-              </div>
-              <p>O hub definitivo para jogadores de mesa encontrarem seu grupo e compartilharem suas histórias.</p>
-            </div>
-            <div>
-              <h4>A TABERNA</h4>
-              <ul>
-                <li><Link to="/mapa">Encontrar Campanha</Link></li>
-                <li><Link to="/mapa">Locais Próximos</Link></li>
-                <li><Link to="/perfil">Matching de Jogadores</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4>RECURSOS</h4>
-              <ul>
-                <li>Codex de Lore</li>
-                <li>Guia do Mestre</li>
-                <li>Ferramentas de Worldbuilding</li>
-              </ul>
-            </div>
+  <div className="container footer-container">
+    <div className="footer-grid">
+      
+      {/* COLUNA BRAND (LOGO + DESCRIÇÃO) */}
+      <div className="footer-brand-col">
+        <div className="footer-logo-wrapper">
+          <div className="logo-icon-box">
+            <img src={logo} className="footer-logo-img" alt="RPG Connect" />
           </div>
-          <div className="footer-bottom">
-            <p>© 2026 RPG Connect — Criado por aventureiros para aventureiros.</p>
-          </div>
+          <span className="footer-brand-name">RPG CONNECT</span>
         </div>
-      </footer>
+        <p className="footer-description">
+          O hub definitivo para jogadores de RPG de mesa encontrarem seu grupo, compartilharem suas histórias e explorarem o multiverso infinito dos jogos.
+        </p>
+        <p className="footer-description">
+          Descubra novos cenários, domine sistemas clássicos e encontre os melhores locais físicos para suas sessões presenciais."
+        </p>
+      </div>
+
+      {/* COLUNA THE TAVERN */}
+      
+
+    </div>
+
+    <div className="footer-bottom">
+      <p>© 2026 RPG Connect — Criado por aventureiros para aventureiros.</p>
+    </div>
+  </div>
+</footer>
     </div>
   );
 }

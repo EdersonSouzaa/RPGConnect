@@ -93,17 +93,15 @@ body {
   height: 24px;
   display: block; /* Remove o espaço extra de elementos inline */
   filter: brightness(0) invert(1);
+ 
 }
 
 /* Efeito Hover */
 .nav-icon-link:hover {
-  color: #a345f5; /* O texto muda para o roxo no hover */
+  color: white; /* O texto muda para o roxo no hover */
   transform: translateY(-2px);
 }
 
-.nav-icon-link:hover img {
-  filter: drop-shadow(0 0 5px #a345f5);
-}
 /* Botão Join the Tavern */
 .btn-join {
   background: #a345f5;
@@ -116,13 +114,14 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   transition: 0.3s;
-  box-shadow: 0 4px 15px rgba(236, 91, 19, 0.3);
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important; /* Aumenta o brilho roxo */
 }
 
 .btn-join:hover {
   background: #aa54f5;
   transform: scale(1.05);
-  box-shadow: 0 5px 15px rgba(236, 91, 19, 0.4);
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important; /* Aumenta o brilho roxo */
+
 }
 
 .header-icons-group a:hover img {
@@ -392,18 +391,131 @@ body {
 
 /* ===== FOOTER ===== */
 .massive-footer {
-  background: #1a062d;
-  color: white;
+  background-color: #120a1f; /* Marrom escuro da imagem */
+  color: #a0a0a0;
   padding: 100px 0 50px 0;
-  position: relative;
-  overflow: hidden;
+  width: 100%;
 }
+
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 50px;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  gap: 60px;
   margin-bottom: 80px;
+}
+
+.footer-logo-img {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0) invert(1); /* Deixa os dados brancos dentro do roxo */
+}
+
+/* Texto RPG CONNECT mais grosso */
+.footer-brand-name {
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 900; /* Super grosso como pedido */
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+
+.footer-logo-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.brand-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.footer-logo-img {
+  width: 32px;
+  height: 32px;
+  filter: saturate(1.5) contrast(1.2);
+}
+
+.brand-text {
+  color: white;
+  font-weight: 900;
+  letter-spacing: 1px;
+  font-size: 1.2rem;
+}
+
+.footer-description {
+  font-size: 17px;
+  color: #ffffff;
+  width: 300%;
+  margin: 0;
+}
+
+/* Estilo das Colunas e Títulos */
+.footer-title {
+  color: #d35400; /* Laranja queimado da imagem de referência */
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 25px;
+  text-transform: uppercase;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 12px;
+}
+
+.footer-links a {
+  color: #e0e0e0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: #d35400; /* Laranja no hover */
+}
+
+/* Rodapé Final */
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 30px;
+  text-align: left;
+  color: #ffffff;
+}
+
+.footer-bottom p {
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.footer-section-title {
+  color: #d35400; /* Laranja queimado */
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 35px;
+  text-transform: uppercase;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand-col {
+    grid-column: span 2;
+    margin-bottom: 20px;
+  }
 }
 
 .footer-brand-col p { opacity: 0.6; line-height: 1.6; }
@@ -441,8 +553,8 @@ body {
   margin-bottom: 50px;
 }
 
-.accent-orange {
-  color: var(--primary-orange);
+.accent-purple {
+  color: #a345f5;
 }
 
 /* LISTA DE ARTIGOS */
