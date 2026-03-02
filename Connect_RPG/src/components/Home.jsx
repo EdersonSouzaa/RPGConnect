@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/home.css";
 
-/* ===== SEUS IMPORTS DE ASSETS ===== */
 import logo from "../assets/icone_logo.png";
 import iconInicio from "../assets/icone_botao_inicio.png";
 import iconMapa from "../assets/icone_mapa.png";
@@ -37,10 +36,8 @@ export default function Home() {
 
   return (
     <div className="mystical-portal">
-      {/* ===== NAVBAR MINIMALISTA ===== */}
       <header className="main-header">
   <div className="container header-container">
-    {/* LADO ESQUERDO: LOGO */}
     <div className="header-left">
       <Link className="brand" to="/">
         <img src={logo} alt="Logo" className="nav-logo-img" />
@@ -48,14 +45,11 @@ export default function Home() {
       </Link>
     </div>
 
-    {/* LADO DIREITO: BOTÃO PRIMEIRO E ÍCONES DEPOIS */}
     <div className="header-right">
-  {/* Botão Laranja vindo primeiro */}
   <Link to="/login" className="nav-icon-link" data-protected="true" title="Mapa">
   <button className="btn-join">Entrar na aventura</button>
   </Link>
   
-  {/* Ícones separados e sem fundo de grupo */}
   <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
     <img src={iconMapa} alt="Mapa" /> Mapa
   </Link>
@@ -70,7 +64,6 @@ export default function Home() {
 </header>
 
       <main>
-        {/* ===== HERO SECTION ===== */}
         <section className="hero-section">
           <div className="hero-overlay"></div>
           <div className="container hero-inner">
@@ -91,8 +84,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ===== TILTED MARQUEE ===== */}
-        <div className="marquee-wrapper"> {/* Nova div de proteção */}
+        <div className="marquee-wrapper"> 
   <div className="tilted-marquee">
     <div className="marquee-content">
       ROLE DE INICIATIVA • ENCONTRE SEU GRUPO • ENTRE NA TAVERNA • ENTRE NA AVENTURA • 
@@ -101,7 +93,6 @@ export default function Home() {
   </div>
 </div>
 
-        {/* ===== FEATURES / VANTAGENS (DARK) ===== */}
         <section className="features-dark">
           <div className="container grid-3">
             <div className="f-card">
@@ -110,30 +101,26 @@ export default function Home() {
               </div>
               <h3>Descubra Locais</h3>
               <p>Encontre cafés, lojas e espaços para jogar RPG e board games perto de você.</p>
-              <Link to="/mapa" className="btn-light">Explorar Mapa</Link>
             </div>
             <div className="f-card">
               <div className="f-icon-wrapper">
                 <img src={iconGrupos} alt="Grupos" />
               </div>
-              <h3>Conecte-se</h3>
-              <p>Conheça jogadores com os mesmos interesses e forme o seu grupo ideal.</p>
-              <button className="btn-light">Procurar Jogadores</button>
+              <h3>Sua Jornada</h3>
+              <p>Customize seu perfil e defina suas classes favoritas.</p>
             </div>
             <div className="f-card">
               <div className="f-icon-wrapper">
                 <img src={iconChat} alt="Chat" />
               </div>
               <h3>Chat Integrado</h3>
-              <p>Converse em tempo real, organize sessões e compartilhe lore com sua party.</p>
-              <Link to="/chat" className="btn-light">Abrir Chat</Link>
+              <p>Conheça jogadores com os mesmos interesses e forme o seu grupo ideal.</p>
             </div>
           </div>
         </section>
 
-        {/* ===== TIPOS DE JOGOS (SISTEMAS) ===== */}
      <section className="games-supported"> 
-  <div className="container"> {/* O container agora envolve apenas o conteúdo */}
+  <div className="container"> 
     <h2 className="serif-title text-center">Sistemas & Reinos Suportados</h2>
     <div className="games-grid">
       <div className="game-item">
@@ -157,11 +144,9 @@ export default function Home() {
 </section>
 
 
-        {/* ===== COMMUNITY CHRONICLES ===== */}
 <section className="community-chronicles">
   <div className="container chronicles-wrapper">
     
-    {/* Coluna de Texto */}
     <div className="chronicles-content">
       <h2 className="editorial-title">
         Community <br />
@@ -192,7 +177,6 @@ export default function Home() {
       </div>
     </div>
 
-    {/* Coluna da Imagem */}
     <div className="chronicles-visual">
       <div className="image-frame">
         <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB82dgP0xvhbc9vUCVzxhvEy5rJVllqSMd9v3qSjyAlntnNJz7yJtLEwVAjsLXPCzLEUTnmMLTTkNrytL_kjmv1CLvK2bQ9lZ1aQknVc1rZiBnDUWVUj5P2Nj5fIC5b3EBdi4rSJKr1PGRz3vORfWJNK6LxBWKlMmsaCBOSj4YguTMzPGGsMdZ0Mctcq7I3ORdOulRUUt8xZ4PMR8VfMKZNrBWRA8zmOSZJZYZjteLsAPj6mmOkmbOrESneL_ii53elS5D_a2iQEw" alt="Players" />
@@ -207,7 +191,6 @@ export default function Home() {
 </section>
 
 
-{/* ===== READY TO ROLL SECTION (CALL TO ACTION) ===== */}
 <section 
         className="cta-ready-to-roll" 
         style={{ backgroundImage: `url(${imgMountains})` }}
@@ -227,12 +210,10 @@ export default function Home() {
 
       </main>
 
-      {/* ===== FOOTER MASSIVO ===== */}
       <footer className="massive-footer">
   <div className="container footer-container">
     <div className="footer-grid">
       
-      {/* COLUNA BRAND (LOGO + DESCRIÇÃO) */}
       <div className="footer-brand-col">
         <div className="footer-logo-wrapper">
           <div className="logo-icon-box">
@@ -242,13 +223,10 @@ export default function Home() {
         </div>
         <p className="footer-description">
           O hub definitivo para jogadores de RPG de mesa encontrarem seu grupo, compartilharem suas histórias e explorarem o multiverso infinito dos jogos.
-        </p>
-        <p className="footer-description">
           Descubra novos cenários, domine sistemas clássicos e encontre os melhores locais físicos para suas sessões presenciais."
         </p>
       </div>
 
-      {/* COLUNA THE TAVERN */}
       
 
     </div>

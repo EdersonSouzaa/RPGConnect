@@ -1,32 +1,27 @@
-/* Importação das fontes de alta qualidade */
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@300;400;600;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,700&family=Public+Sans:wght@400;700;900&display=swap');
+
 :root {
-  --primary: #ec5b13; /* O Laranja vibrante da referência */
+  --primary: #ec5b13; 
   --bg-light: #f8f6f6;
   --bg-dark: #120a1f;
   --text-dark: #2e1a1a;
   --text-gray: #64748b;
   --transition: all 0.3s ease;
+  --font-main: 'Poppins', sans-serif; 
 }
 
-/* Reset e Estrutura Base */
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Public Sans', sans-serif;
+  font-family: var(--font-main); 
   background-color: var(--bg-light);
   color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
 }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
 
-/* ===== NAVBAR ===== */
+
 .main-header {
   background: #120a1f;
   backdrop-filter: blur(10px);
@@ -43,24 +38,22 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /* Troque a largura máxima ou use 95% para chegar bem perto do canto */
   max-width: 95% !important; 
   width: 100%;
   margin: 0 auto;
-  padding: 0 20px; /* Pequeno respiro para não colar 100% no vidro */
+  padding: 0 20px; 
 }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 35px; /* Espaço entre os itens */
-  /* Remove qualquer margem que possa estar segurando o bloco */
+  gap: 35px; 
   margin-right: 0; 
 }
 
 .header-icons-group {
   display: flex;
   gap: 15px;
-  background: rgba(255, 255, 255, 0.05); /* Um fundo bem discreto */
+  background: rgba(255, 255, 255, 0.05); 
   padding: 8px 15px;
   border-radius: 50px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -68,41 +61,39 @@ body {
 
 .header-icons-group img {
   width: 20px;
-  filter: brightness(0) invert(1); /* Deixa os ícones brancos */
+  filter: brightness(0) invert(1);
   opacity: 0.7;
   transition: 0.3s ease;
 }
 
 .nav-icon-link {
   display: flex;
-  align-items: center; /* Centraliza verticalmente o ícone e o texto */
+  align-items: center; 
   justify-content: center;
-  gap: 12px; /* Espaço entre ícone e texto */
+  gap: 12px;
   text-decoration: none;
   color: #ffffff;
   font-family: 'Public Sans', sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 1; /* Remove alturas de linha extras que empurram o texto */
-  padding-top: 2px; /* Ajusta milimetricamente se o texto parecer subir */
+  line-height: 1; 
+  padding-top: 2px;
 }
 
 .nav-icon-link img {
   width: 24px;
   height: 24px;
-  display: block; /* Remove o espaço extra de elementos inline */
+  display: block; 
   filter: brightness(0) invert(1);
  
 }
 
-/* Efeito Hover */
 .nav-icon-link:hover {
-  color: white; /* O texto muda para o roxo no hover */
+  color: white; 
   transform: translateY(-2px);
 }
 
-/* Botão Join the Tavern */
 .btn-join {
   background: #a345f5;
   color: white;
@@ -114,13 +105,13 @@ body {
   text-transform: uppercase;
   cursor: pointer;
   transition: 0.3s;
-  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important; /* Aumenta o brilho roxo */
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important;
 }
 
 .btn-join:hover {
   background: #aa54f5;
   transform: scale(1.05);
-  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important; /* Aumenta o brilho roxo */
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important;
 
 }
 
@@ -176,7 +167,6 @@ body {
 
 .btn-join:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(236, 91, 19, 0.3); }
 
-/* ===== HERO SECTION ===== */
 .hero-section {
   padding: 100px 0;
   background: linear-gradient(rgba(248, 246, 246, 0.8), rgba(248, 246, 246, 0.8)), 
@@ -227,16 +217,15 @@ body {
 }
 
 .btn-explore:hover {
-  background: #a359df; /* Cor levemente mais clara */
-  transform: translateY(-5px); /* Eleva o botão */
-  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5); /* Aumenta o brilho roxo */
+  background: #a359df; 
+  transform: translateY(-5px); 
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5); 
 }
 
-/* ===== MARQUEE (A FAIXA INCLINADA) ===== */
 
 .marquee-wrapper {
-  background-color: #191226; /* A cor do fundo que você deseja (ex: preto escuro) */
-  overflow: hidden; /* Importante: esconde a faixa se ela vazar para os lados */
+  background-color: #191226; 
+  overflow: hidden; 
   width: 100%;
   position: relative;
 }
@@ -263,7 +252,6 @@ body {
   to { transform: translateX(-50%); }
 }
 
-/* ===== FEATURES (DARK SECTION) ===== */
 .features-dark {
   background: var(--bg-dark);
   padding: 100px 0;
@@ -285,21 +273,21 @@ body {
 }
 
 .f-card:hover {
-  border-color: #a345f5; /* A cor roxa que você solicitou */
-  background: rgba(163, 69, 245, 0.05); /* Um leve brilho roxo no fundo do card */
-  transform: translateY(-10px); /* O card sobe levemente, igual ao template premium */
-  box-shadow: 0 10px 30px rgba(163, 69, 245, 0.2); /* Sombra suave acompanhando a cor da borda */
+  border-color: #a345f5; 
+  background: rgba(163, 69, 245, 0.05); 
+  transform: translateY(-10px); 
+  box-shadow: 0 10px 30px rgba(163, 69, 245, 0.2); 
 }
 
 .f-card:hover .f-icon-wrapper {
   transform: scale(1.1);
-  background-color: #a345f5; /* Opcional: o fundo do ícone fica mais vivo */
+  background-color: #a345f5; 
   transition: transform 0.3s ease;
 }
 .f-icon-wrapper {
   width: 60px;
   height: 60px;
-  background: #A345F5; /* Cor roxa original do seu ícone */
+  background: #A345F5; 
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -321,7 +309,6 @@ body {
   display: inline-block;
 }
 
-/* ===== GAMES GRID ===== */
 .games-supported { padding: 100px 0; }
 .serif-title { font-family: 'Lora', serif; font-size: 3rem; margin-bottom: 50px; }
 .games-grid {
@@ -331,20 +318,18 @@ body {
 }
 
 .games-supported {
-  background-color: #191226; /* Use o preto exato do seu design */
+  background-color: #191226; 
   width: 100%;
-  padding: 80px 0; /* Espaçamento interno em cima e embaixo */
+  padding: 80px 0; 
   display: block;
 }
 
-/* Garanta que o container centralize o conteúdo */
 .games-supported .container {
-  max-width: 1200px; /* Ou a largura que você definiu para o site */
+  max-width: 1200px; 
   margin: 0 auto;
   padding: 0 20px;
 }
 
-/* Estilo dos itens para ficarem brancos e destacados */
 .games-grid {
   display: flex;
   justify-content: space-around;
@@ -359,9 +344,9 @@ body {
 }
 
 .game-item img {
-  width: 50px; /* Ajuste conforme necessário */
+  width: 50px; 
   margin-bottom: 15px;
-  filter: brightness(0) invert(1); /* Deixa os ícones brancos se forem pretos */
+  filter: brightness(0) invert(1); 
 }
 
 .game-item {
@@ -375,23 +360,21 @@ body {
 }
 
 .game-item {
-  /* ... seus estilos atuais ... */
-  border-bottom: 0px solid transparent; /* Começa sem borda */
-  transition: all 0.3s ease; /* Suaviza a animação */
-  padding-bottom: 10px; /* Espaço entre o texto e a barra */
+  border-bottom: 0px solid transparent; 
+  transition: all 0.3s ease;
+  padding-bottom: 10px; 
 }
 
 .game-item:hover {
-  border-bottom: 4px solid #A345F5; /* Aqui você define a grossura (ex: 4px) */
-  transform: translateY(-5px); /* Leve subida para combinar com o estilo gamer */
+  border-bottom: 4px solid #A345F5; 
+  transform: translateY(-5px); 
 }
 
 .game-item img { width: 50px; }
 .game-item span { font-weight: 800; font-size: 0.7rem; letter-spacing: 2px; }
 
-/* ===== FOOTER ===== */
 .massive-footer {
-  background-color: #120a1f; /* Marrom escuro da imagem */
+  background-color: #120a1f; 
   color: #a0a0a0;
   padding: 100px 0 50px 0;
   width: 100%;
@@ -408,14 +391,15 @@ body {
 .footer-logo-img {
   width: 24px;
   height: 24px;
-  filter: brightness(0) invert(1); /* Deixa os dados brancos dentro do roxo */
+  filter: brightness(0) invert(1);
+  background-color: #a345f5;
+  border-radius: 8px; 
 }
 
-/* Texto RPG CONNECT mais grosso */
 .footer-brand-name {
   color: #ffffff;
   font-size: 1.8rem;
-  font-weight: 900; /* Super grosso como pedido */
+  font-weight: 900; 
   letter-spacing: -0.5px;
   text-transform: uppercase;
 }
@@ -454,9 +438,8 @@ body {
   margin: 0;
 }
 
-/* Estilo das Colunas e Títulos */
 .footer-title {
-  color: #d35400; /* Laranja queimado da imagem de referência */
+  color: #d35400; 
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -482,10 +465,9 @@ body {
 }
 
 .footer-links a:hover {
-  color: #d35400; /* Laranja no hover */
+  color: #d35400; 
 }
 
-/* Rodapé Final */
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   padding-top: 30px;
@@ -499,7 +481,7 @@ body {
 }
 
 .footer-section-title {
-  color: #d35400; /* Laranja queimado */
+  color: #d35400; 
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 2px;
@@ -507,7 +489,6 @@ body {
   text-transform: uppercase;
 }
 
-/* Responsividade */
 @media (max-width: 768px) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;
@@ -541,10 +522,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 80px; /* Espaço entre texto e imagem */
+  gap: 80px; 
 }
 
-/* TÍTULO EDITORIAL */
 .editorial-title {
   font-family: 'Lora', serif;
   font-size: 4.5rem;
@@ -557,7 +537,6 @@ body {
   color: #a345f5;
 }
 
-/* LISTA DE ARTIGOS */
 .article-list {
   display: flex;
   flex-direction: column;
@@ -580,7 +559,7 @@ body {
   font-family: 'Public Sans', sans-serif;
   font-weight: 900;
   font-size: 1.8rem;
-  color: #e0e0e0; /* Número em cinza claro igual na imagem */
+  color: #e0e0e0; 
   line-height: 1;
 }
 
@@ -599,7 +578,6 @@ body {
   margin: 0;
 }
 
-/* COMPOSIÇÃO DA IMAGEM */
 .chronicles-visual {
   flex: 1;
   position: relative;
@@ -613,11 +591,10 @@ body {
 
 .image-frame img {
   width: 100%;
-  border-radius: 60px; /* Bordas ultra arredondadas da referência */
+  border-radius: 60px; 
   display: block;
 }
 
-/* BADGE LARANJA FLUTUANTE */
 .stat-badge {
   position: absolute;
   bottom: -30px;
@@ -626,10 +603,10 @@ body {
   color: white;
   padding: 25px 35px;
   border-radius: 25px;
-  box-shadow: 0 15px 35px rgba(236, 91, 19, 0.4);
   display: flex;
   flex-direction: column;
   line-height: 1;
+  box-shadow: 0 15px 40px rgba(152, 20, 235, 0.6);
 }
 
 .stat-number {
@@ -645,7 +622,6 @@ body {
   opacity: 0.9;
 }
 
-/* RESPONSIVIDADE */
 @media (max-width: 1024px) {
   .chronicles-wrapper {
     flex-direction: column;
@@ -663,24 +639,20 @@ body {
 }
 
 
-/* ===== READY TO ROLL SECTION ===== */
 .cta-ready-to-roll {
   position: relative;
-  /* Aumentando a altura da seção conforme solicitado */
-  height: 600px; /* Ajuste este valor conforme necessário */
+  height: 600px; 
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   overflow: hidden;
-  /* Adicionando a imagem de fundo fornecida */
   background: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCrvKKpV3QqDssJGBqiBfAqyPcxYRH9ERZ29fLWsfQBJr2jJjS8mcVd_C8PgByr4TqaOY5bW7fSUPCCEhrcoWJVqFpF72uQ5mIkC6v9ki4mzqfmyXqD7vb5YDb9brnpHjrwso739m2znP701pjdGCkMWQ8UlPZlhpoThIciMJX5untFVqJMMjywgJtr6p_ZvT83VyREIq5Wi7LgInN1-ko_Vxuy_lFE_BB5rW7WdztORZEHq6bk08nL7xKdKX3VhQo2oW-cKJ2WzQ') no-repeat center center;
   background-size: cover;
   
-  /* Melhora a renderização da imagem em navegadores modernos */
   image-rendering: -webkit-optimize-contrast; 
   image-rendering: crisp-edges;
-  background-attachment: fixed; /* Efeito Parallax que ajuda a disfarçar imperfeições */
+  background-attachment: fixed; 
 }
 
 .cta-overlay {
@@ -689,19 +661,18 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5); /* Ajuste a opacidade conforme necessário */
+  background: rgba(0, 0, 0, 0.5); 
   z-index: 1;
 }
 
-/* Conteúdo da seção */
 .cta-content {
   position: relative;
-  z-index: 2; /* Garante que o texto fique acima da camada escura */
+  z-index: 2; 
   color: white;
 }
 
 .cta-title {
-  font-family: 'Serif', Georgia, serif; /* Ou a fonte serifada do seu projeto */
+  font-family: 'Serif', Georgia, serif; 
   font-size: 4rem;
   font-weight: 900;
   letter-spacing: 4px;
@@ -713,15 +684,14 @@ body {
   font-size: 1.2rem;
   margin-bottom: 40px;
   line-height: 1.6;
-  max-width: 800px; /* Limita a largura do texto para melhor leitura */
+  max-width: 800px; 
   margin-left: auto;
   margin-right: auto;
 }
 
-/* Botão Estilo Guilda */
 .btn-join-guild {
   display: inline-block;
-  background: #A345F5; /* Cor laranja da marca */
+  background: #A345F5; 
   color: white;
   text-decoration: none;
   padding: 18px 45px;
@@ -739,8 +709,229 @@ body {
   box-shadow: 0 15px 40px rgba(152, 20, 235, 0.6);
 }
 
-/* Responsividade */
 @media (max-width: 768px) {
   .cta-title { font-size: 2.5rem; }
-  .cta-ready-to-roll { height: 400px; } /* Altura menor em telas pequenas */
+  .cta-ready-to-roll { height: 400px; } 
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+
+.main-header {
+  background: #120a1f;
+  backdrop-filter: blur(10px);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 95% !important; 
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-icon-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #ffffff;
+  font-family: var(--font-main); 
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.nav-icon-link img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+.btn-join {
+  background: #a345f5;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-family: var(--font-main);
+  font-weight: 800; 
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 8px 25px rgba(163, 69, 245, 0.5) !important;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 900;
+  color: var(--text-dark);
+  font-size: 1.2rem;
+  letter-spacing: -0.5px;
+  font-family: var(--font-main);
+}
+
+.hero-section {
+  padding: 100px 0;
+  background: linear-gradient(rgba(248, 246, 246, 0.8), rgba(248, 246, 246, 0.8)), 
+              url('https://images.unsplash.com/photo-1519074063261-bb8367024c33?q=80&w=1920');
+  background-size: cover;
+  background-position: center;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-title {
+  font-family: var(--font-main); 
+  font-size: clamp(4rem, 10vw, 8rem);
+  line-height: 0.9;
+  margin: 20px 0;
+  font-weight: 900; 
+  letter-spacing: -2px;
+}
+
+.hero-description {
+  font-family: var(--font-main);
+  max-width: 500px;
+  font-size: 1.2rem;
+  color: rgb(67, 64, 64);
+  margin-top: 50px;
+}
+
+.marquee-content {
+  display: inline-block;
+  font-family: var(--font-main);
+  font-weight: 900;
+  font-size: 1.2rem;
+  animation: marquee 10s linear infinite;
+}
+
+.f-card h3 {
+  font-family: var(--font-main);
+  font-weight: 700;
+}
+
+.f-card p {
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+}
+
+.serif-title { 
+  font-family: var(--font-main); 
+  font-weight: 800; 
+  font-size: 3rem; 
+  margin-bottom: 50px; 
+}
+
+.game-item span { 
+  font-family: var(--font-main);
+  font-weight: 800; 
+  font-size: 0.7rem; 
+  letter-spacing: 2px; 
+}
+
+.footer-brand-name {
+  font-family: var(--font-main);
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+
+.footer-description {
+  font-family: var(--font-main);
+  font-size: 17px;
+  color: #ffffff;
+  width: 300%;
+  margin: 0;
+}
+
+.footer-title, .footer-section-title {
+  font-family: var(--font-main);
+  color: #d35400;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.editorial-title {
+  font-family: var(--font-main); 
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 0.9;
+  color: white;
+  margin-bottom: 50px;
+}
+
+.entry-number {
+  font-family: var(--font-main); 
+  font-weight: 900;
+  font-size: 1.8rem;
+}
+
+.entry-text h4 {
+  font-family: var(--font-main);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.entry-text p {
+  font-family: var(--font-main);
+}
+
+.cta-title {
+  font-family: var(--font-main); 
+  font-size: 4rem;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.cta-description {
+  font-family: var(--font-main);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.btn-join-guild {
+  font-family: var(--font-main);
+  display: inline-block;
+  background: #A345F5;
+  color: white;
+  text-decoration: none;
+  padding: 18px 45px;
+  border-radius: 50px;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 2px;
 }
