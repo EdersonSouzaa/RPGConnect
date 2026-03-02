@@ -1,29 +1,54 @@
 import express from "express";
 import cors from "cors";
+import http from "http"; // 1. Importe o módulo HTTP nativo
+import { Server } from "socket.io"; // 2. Importe o Server do Socket.io
 import userRoutes from "./routes/usuarioRoutes.js";
 
 const app = express();
 
-// Configuração essencial para o React conseguir "falar" com o Node
+// Configuração do CORS
 app.use(cors({
-  origin: "http://localhost:5173", // URL do seu Vite
+  origin: "http://localhost:5173", 
   methods: ["GET", "POST"],
   credentials: true
 }));
 
-app.use(express.json()); // Permite ler o corpo (body) da requisição
+app.use(express.json());
 
+// 3. CRIE O SERVIDOR HTTP ENVOLVENDO O APP EXPRESS
+const server = http.createServer(app);
+
+// 4. CONFIGURE O SOCKET.IO VINCULADO AO SERVIDOR
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST"]
+  }
+});
+
+// Lógica básica do Socket
+io.on("connection", (socket) => {
+  console.log(`Usuário conectado: ${socket.id}`);
+  
+  socket.on("join", (userId) => {
+    socket.join(String(userId));
+    console.log(`Usuário ${userId} entrou na sala.`);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("Usuário desconectado");
+  });
+});
+
+// Rotas
 app.use("/usuarios", userRoutes);
 
 app.get("/sou-eu", (req, res) => res.send("Sim, estou rodando o código novo!"));
-
-// Rota de teste
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 const PORT = 8080;
-app.listen(PORT, '0.0.0.0', () => {
+
+// 5. AGORA O server.listen VAI FUNCIONAR!
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 SERVIDOR RODANDO NA PORTA ${PORT}`);
 });
-
-// Adicione isso apenas para testar se o problema é o arquivo de rotas
-app.get("/testar", (req, res) => res.json({ message: "Rota direta funcionando!" }));

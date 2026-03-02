@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { io } from "socket.io-client"; // Mudança aqui para estabilidade
 import "../styles/chat.css";
 
 /* ===== IMAGENS NAVBAR ===== */
@@ -13,6 +14,11 @@ import chatImg from "../assets/imgchat.png";
 import groupMembers from "../assets/group_members.png";
 import searchIcon from "../assets/icon_search.png";
 
+// Correção para o erro "global is not defined" em ambientes Vite/Webpack
+if (typeof window !== "undefined" && typeof global === "undefined") {
+  window.global = window;
+}
+
 export default function ChatPage() {
   const [activeTab, setActiveTab] = useState("conversas");
   const [showModal, setShowModal] = useState(false);
@@ -21,19 +27,71 @@ export default function ChatPage() {
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [mensagem, setMensagem] = useState("");
-
+  
+  // Novos estados para o funcionamento do chat
+  const [mensagens, setMensagens] = useState([]); 
   const [usuariosOnline, setUsuariosOnline] = useState([]);
-  const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+  
+  // Garantia de que usuarioLogado não seja null para evitar erros de leitura
+  // No ChatPage.jsx
+  const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado")) || {};
+  const socket = useRef(null); // Agora usamos Socket.io
+  const scrollRef = useRef(null);
 
+  // === CONFIGURAÇÃO DO CHAT (SOCKET.IO) ===
   useEffect(() => {
+    if (!usuarioLogado.id) return;
+
+    // Conecta ao servidor Node.js
+    socket.current = io("http://localhost:8080", {
+      transports: ["websocket"], 
+      autoConnect: true
+    });
+
+    // Entra na "sala" do usuário logado usando STRING para evitar erro de sala
+    socket.current.emit("join", String(usuarioLogado.id));
+
+    // Escuta quando uma nova mensagem chega
+    socket.current.on("receber_mensagem", (novaMsg) => {
+      console.log("Chegou mensagem nova via Socket:", novaMsg);
+
+      setMensagens((prev) => {
+        // 1. Evita duplicados (caso a mensagem venha pelo Socket e pelo handleSendMessage ao mesmo tempo)
+        const jaExiste = prev.some(m => 
+          m.timestamp === novaMsg.timestamp && 
+          m.conteudo === novaMsg.conteudo &&
+          m.remetenteId === novaMsg.remetenteId
+        );
+        
+        if (jaExiste) return prev;
+
+        // 2. Adiciona a mensagem na lista
+        // Nota: Removi o filtro de 'usuarioSelecionado' aqui para garantir que a mensagem 
+        // seja processada. O histórico se encarrega de limpar a tela ao trocar de chat.
+        return [...prev, novaMsg];
+      });
+    });
+
+    return () => {
+      if (socket.current) {
+        socket.current.disconnect();
+      }
+    };
+    // Removido usuarioSelecionado?.id daqui para o socket ficar estável
+  }, [usuarioLogado.id]);
+
+  // === BUSCA DE USUÁRIOS ONLINE ===
+  useEffect(() => {
+    if (!usuarioLogado.id) return;
+
     const fetchOnlineUsers = async () => {
       try {
         const res = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioLogado.id}`);
         if (!res.ok) throw new Error("Erro ao buscar usuários");
         const data = await res.json();
         setUsuariosOnline(data);
-      } catch (err) {
-        console.error("Erro:", err);
+      } catch (err) { 
+        console.error("Erro ao buscar usuários online:", err); 
       }
     };
 
@@ -42,9 +100,56 @@ export default function ChatPage() {
     return () => clearInterval(interval);
   }, [usuarioLogado.id]);
 
+  // Scroll automático para a última mensagem
+  useEffect(() => {
+    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [mensagens]);
+
+  // === CARREGAR HISTÓRICO ===
+  useEffect(() => {
+    if (usuarioSelecionado && usuarioLogado.id) {
+      fetch(`http://localhost:8080/usuarios/historico/${usuarioLogado.id}/${usuarioSelecionado.id}`)
+        .then(res => {
+          if (!res.ok) throw new Error("Rota não encontrada no servidor");
+          return res.json();
+        })
+        .then(dados => setMensagens(Array.isArray(dados) ? dados : []))
+        .catch(err => {
+          console.warn("Sem histórico ou erro de conexão:", err.message);
+          setMensagens([]); 
+        });
+    }
+  }, [usuarioSelecionado, usuarioLogado.id]);
+
+  // === FUNÇÃO DE ENVIAR MENSAGEM ===
+  const handleSendMessage = (e) => {
+  if (e) e.preventDefault();
+  
+  if (mensagem.trim() && usuarioSelecionado && socket.current?.connected) {
+    const chatMessage = {
+      remetenteId: Number(usuarioLogado.id), // Força ser número
+      destinatarioId: Number(usuarioSelecionado.id), // Força ser número
+      conteudo: mensagem,
+      timestamp: new Date().toISOString()
+    };
+
+    console.log("Enviando para o servidor:", chatMessage);
+    socket.current.emit("enviar_mensagem", chatMessage);
+    
+    // Adiciona na tela local
+    setMensagens((prev) => [...prev, chatMessage]); 
+    setMensagem("");
+  } else {
+    console.error("Socket desconectado ou falta de dados!", {
+      socket: socket.current?.connected,
+      user: usuarioSelecionado
+    });
+  }
+};
+
   const handleCreateGroup = (e) => {
     e.preventDefault();
-    alert("Grupo criado com sucesso!");
+    alert(`Grupo "${groupName}" criado com sucesso!`);
     setShowModal(false);
   };
 
@@ -60,7 +165,7 @@ export default function ChatPage() {
           <div className="collapse navbar-collapse" id="appNav">
             <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-3">
               <li className="nav-item">
-                <Link className="nav-link nav-link-active rounded px-3 d-flex align-items-center gap-2" to="/" style={{ backgroundColor: "#A345F5", color: "white" }}>
+                <Link className="nav-link nav-link-active rounded px-3 d-flex align-items-center gap-2" to="/inicio" style={{ backgroundColor: "#A345F5", color: "white" }}>
                   <img src={iconInicio} alt="Início" width="20" /> Início
                 </Link>
               </li>
@@ -80,7 +185,6 @@ export default function ChatPage() {
       </nav>
 
       <section className="chat-layout">
-        {/* ===== SIDEBAR ===== */}
         <aside className="sidebar">
           <div className="mb-3 d-grid">
             <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>
@@ -88,7 +192,6 @@ export default function ChatPage() {
             </button>
           </div>
 
-          {/* BARRA DE BUSCA (Aparece apenas na aba Buscar) */}
           {activeTab === "buscar" && (
             <div className="sidebar-search-container">
               <input
@@ -120,7 +223,6 @@ export default function ChatPage() {
 
           <div className="sidebar-content">
             {activeTab === "conversas" ? (
-              /* ABA CONVERSAS: Mostra apenas quem você está conversando no momento */
               <div className="usuarios-online">
                 {usuarioSelecionado ? (
                   <div className="chat-item active-chat" onClick={() => setUsuarioSelecionado(usuarioSelecionado)}>
@@ -141,7 +243,6 @@ export default function ChatPage() {
                 )}
               </div>
             ) : (
-              /* ABA BUSCAR: Toda a lista da API fica aqui */
               <div className="usuarios-online">
                 {(() => {
                   const filtered = usuariosOnline.filter(u => 
@@ -162,7 +263,7 @@ export default function ChatPage() {
                     <div 
                       key={user.id} 
                       className="chat-item" 
-                      onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); }}
+                      onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); setMensagens([]); }}
                     >
                       <div className="chat-avatar">
                         <img src={`https://ui-avatars.com/api/?name=${user.nome}&background=random`} alt={user.nome} />
@@ -180,7 +281,6 @@ export default function ChatPage() {
           </div>
         </aside>
 
-        {/* ===== CONTEÚDO DO CHAT ===== */}
         <main className="content">
           <div className="content-inner">
             {!usuarioSelecionado ? (
@@ -193,17 +293,27 @@ export default function ChatPage() {
               <div className="chat-window">
                 <div className="chat-header-top">
                   <div className="chat-header-avatar">
-                    {usuarioSelecionado.nome.split(" ").map(n => n[0]).slice(0, 2).join("")}
+                    {usuarioSelecionado.nome?.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase()}
                   </div>
                   <div className="chat-header-info">
                     <h5>{usuarioSelecionado.nome}</h5>
                     <span className="chat-status">Online</span>
                   </div>
                 </div>
+
                 <div className="chat-messages">
-                  <div className="message received">Inicie sua jornada com {usuarioSelecionado.nome} 👋</div>
+                  {mensagens.map((msg, index) => (
+                    <div 
+                      key={index} 
+                      className={`message ${msg.remetenteId === usuarioLogado.id ? "sent" : "received"}`}
+                    >
+                      {msg.conteudo}
+                    </div>
+                  ))}
+                  <div ref={scrollRef} />
                 </div>
-                <div className="chat-input-area">
+
+                <form className="chat-input-area" onSubmit={handleSendMessage}>
                   <input
                     type="text"
                     placeholder="Digite sua mensagem..."
@@ -211,15 +321,31 @@ export default function ChatPage() {
                     onChange={(e) => setMensagem(e.target.value)}
                     className="chat-input"
                   />
-                  <button className="send-btn">Enviar</button>
-                </div>
+                  <button type="submit" className="send-btn">Enviar</button>
+                </form>
               </div>
             )}
           </div>
         </main>
       </section>
-      
-      {/* ... Modal (mantido conforme seu original) ... */}
+
+      {showModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>Criar novo grupo</h3>
+            <input 
+              type="text" 
+              placeholder="Nome do grupo" 
+              value={groupName} 
+              onChange={(e) => setGroupName(e.target.value)} 
+            />
+            <div className="modal-buttons">
+              <button onClick={handleCreateGroup}>Criar</button>
+              <button onClick={() => setShowModal(false)}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
