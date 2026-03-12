@@ -27,7 +27,7 @@ const Notification = ({ text, id, removeNotif }) => {
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        padding: "0", 
+        padding: "0",
         borderRadius: "12px",
         fontSize: "14px",
         fontWeight: "500",
@@ -42,9 +42,9 @@ const Notification = ({ text, id, removeNotif }) => {
     >
       {/* Conteúdo Principal */}
       <div style={{ display: "flex", padding: "16px", gap: "12px", alignItems: "center" }}>
-        <div style={{ 
-          backgroundColor: "rgba(255, 255, 255, 0.2)", 
-          padding: "6px", 
+        <div style={{
+          backgroundColor: "rgba(255, 255, 255, 0.2)",
+          padding: "6px",
           borderRadius: "8px",
           display: "flex",
           alignItems: "center",
@@ -52,16 +52,16 @@ const Notification = ({ text, id, removeNotif }) => {
         }}>
           <FiCheckSquare size={18} color="white" />
         </div>
-        
+
         <span style={{ flexGrow: 1, color: "white", lineHeight: "1.4" }}>{text}</span>
-        
-        <button 
-          onClick={() => removeNotif(id)} 
-          style={{ 
-            background: "rgba(255, 255, 255, 0.1)", 
-            border: "none", 
-            color: "white", 
-            cursor: "pointer", 
+
+        <button
+          onClick={() => removeNotif(id)}
+          style={{
+            background: "rgba(255, 255, 255, 0.1)",
+            border: "none",
+            color: "white",
+            cursor: "pointer",
             padding: "4px",
             borderRadius: "50%",
             display: "flex",
@@ -160,9 +160,9 @@ export default function Registro() {
 
   return (
     <main className="signup-page" style={{ position: "relative" }}>
-      
+
       {/* Container das Notificações - Fixado no topo direito */}
-      <div 
+      <div
         className="notif-container"
         style={{
           position: "fixed",
@@ -182,9 +182,9 @@ export default function Registro() {
         </AnimatePresence>
       </div>
 
-      <div className="container" style={{ maxWidth: "520px", paddingTop: "50px" }}>
+      <div className="container" style={{ maxWidth: "520px" }}>
         <div className="text-center mb-4">
-          <img src={logo} alt="logo" width="100" className="signup-logo"/>
+          <img src={logo} alt="logo" width="100" className="signup-logo" />
           <h1 className="text_signup">Crie sua conta</h1>
           <p className="subtitle_signup">
             Encontre jogadores e locais para a sua aventura
@@ -192,9 +192,9 @@ export default function Registro() {
         </div>
 
         <div className="card shadow-sm border-0">
-          <div className="card-body p-4">
+          <div className="card-body p-3">
             <form onSubmit={handleSubmit} noValidate>
-              <div className="mb-3">
+              <div className="mb-2">
                 <label className="form-label name_label">Nome</label>
                 <input
                   type="text"
@@ -207,7 +207,7 @@ export default function Registro() {
                 />
               </div>
 
-              <div className="mb-3">
+              <div className="mb-2">
                 <label className="form-label name_label">Email</label>
                 <input
                   type="email"
@@ -220,7 +220,7 @@ export default function Registro() {
                 />
               </div>
 
-              <div className="row g-3 mb-4">
+              <div className="row g-2 mb-3">
                 <div className="col-sm-6">
                   <label className="form-label name_label">Senha</label>
                   <input
