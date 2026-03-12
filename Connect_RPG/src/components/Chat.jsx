@@ -3,118 +3,280 @@ import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
 import "../styles/chat.css";
 
-/* ===== ATIVOS NAVBAR ===== */
+/* ===== ATIVOS ===== */
 import logo from "../assets/icone_logo.png";
-import iconChat from "../assets/chat_icon.png"; // Verifique se o nome do arquivo está correto
 import iconPerfil from "../assets/icone_perfil.png";
-import iconMapa from "../assets/icone_mapa.png"; // Mantido caso queira adicionar na nova navbar
-
-/* ===== ATIVOS ESPECÍFICOS DO CHAT ===== */
+import iconMapa from "../assets/icone_mapa.png";
 import chatImg from "../assets/imgchat.png";
 import groupMembers from "../assets/group_members.png";
 import searchIcon from "../assets/icon_search.png";
-
-if (typeof window !== "undefined" && typeof global === "undefined") {
-  window.global = window;
-}
 
 export default function ChatPage() {
   const [activeTab, setActiveTab] = useState("conversas");
   const [showModal, setShowModal] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedMembers, setSelectedMembers] = useState([]);
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [mensagem, setMensagem] = useState("");
-  
   const [mensagens, setMensagens] = useState([]); 
   const [usuariosOnline, setUsuariosOnline] = useState([]);
+  const [usuarioDigitando, setUsuarioDigitando] = useState(false);
+  const typingTimeoutRef = useRef(null);
   
   const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado")) || {};
   const socket = useRef(null); 
   const scrollRef = useRef(null);
+  const fetchOnlineUsersRef = useRef(null); // Ref para invocar recarregamento da lista de usuários fora do escopo
+  // Ref para guardar o usuário selecionado DENTRO do handler do socket (evita closure stale)
+  const usuarioSelecionadoRef = useRef(null);
 
+  // Mantém a ref sincronizada com o state
   useEffect(() => {
-    if (!usuarioLogado.id) return;
+    usuarioSelecionadoRef.current = usuarioSelecionado;
+  }, [usuarioSelecionado]);
 
-    socket.current = io("http://localhost:8080", {
-      transports: ["websocket"], 
-      autoConnect: true
+  // 1. GERENCIAMENTO DO SOCKET (Conexão e Recebimento)
+  useEffect(() => {
+    if (!usuarioLogado?.id) return;
+
+    const s = io("http://localhost:8080", {
+      withCredentials: true,
+      transports: ["polling", "websocket"]
     });
 
-    socket.current.emit("join", String(usuarioLogado.id));
+    socket.current = s;
 
-    socket.current.on("receber_mensagem", (novaMsg) => {
+    s.on("connect", () => {
+      console.log("✅ Socket Conectado! ID:", s.id);
+      s.emit("join", String(usuarioLogado.id));
+    });
+
+    s.on("connect_error", (err) => {
+      console.error("❌ Erro de conexão socket:", err.message);
+    });
+
+    s.on("receber_mensagem", (novaMsg) => {
+      console.log("📩 Chegou mensagem:", novaMsg);
+      
+      const conversaAberta = usuarioSelecionadoRef.current;
+      
+      // Só adiciona se a mensagem for da conversa aberta no momento
+      const meuId = Number(usuarioLogado.id);
+      const remetenteId = Number(novaMsg.remetenteId);
+      const destinatarioId = Number(novaMsg.destinatarioId);
+      const outroId = conversaAberta ? Number(conversaAberta.id) : null;
+
+      const ehDessaConversa = outroId && (
+        (remetenteId === outroId && destinatarioId === meuId) ||
+        (remetenteId === meuId && destinatarioId === outroId)
+      );
+
+      if (!ehDessaConversa) {
+        console.log("💬 Mensagem de outra conversa ignorada.");
+        return;
+      }
+
       setMensagens((prev) => {
-        const jaExiste = prev.some(m => 
-          m.timestamp === novaMsg.timestamp && 
-          m.conteudo === novaMsg.conteudo &&
-          m.remetenteId === novaMsg.remetenteId
-        );
-        if (jaExiste) return prev;
+        // Usa apenas o ID da mensagem para evitar duplicatas, ao invés de substrings de tempo que podem falhar por atraso de rede
+        if (novaMsg.id) {
+          const jaExiste = prev.some(m => m.id === novaMsg.id);
+          if (jaExiste) return prev;
+        }
         return [...prev, novaMsg];
+      });
+
+      // Atualiza a sidebar na aba Conversas para subir o usuário pro topo
+      setUsuariosOnline((prev) => {
+        // Se eu mandei a msg (meuId), o contato que deve subir é o destinatarioId. 
+        // Se eu recebi (outro mandou), o contato que deve subir é o remetenteId.
+        const userIdParaAtualizar = Number(remetenteId) === Number(meuId) ? Number(destinatarioId) : Number(remetenteId);
+        const index = prev.findIndex((u) => Number(u.id) === userIdParaAtualizar);
+
+        if (index !== -1) {
+          const usuarioAtualizado = { 
+            ...prev[index], 
+            ultima_mensagem: novaMsg.conteudo,
+            ultimo_horario: novaMsg.timestamp
+          };
+          const novaLista = [...prev];
+          novaLista.splice(index, 1);
+          return [usuarioAtualizado, ...novaLista];
+        } else if (Number(remetenteId) !== Number(meuId)) {
+          // Se for uma msg de alguém que não estava na lista, mas recebemos a mensagem (como se fosse um novo chat)
+          // Isso recarregará a lista em seguida ou podemos criar um item provisório (Idealmente recarregar)
+          fetchOnlineUsersRef.current && fetchOnlineUsersRef.current();
+        }
+        return prev;
       });
     });
 
+    // 🔔 Quando um novo usuário se cadastra, adiciona à lista em tempo real
+    s.on("novo_usuario", (novoUser) => {
+      console.log("🆕 Novo usuário detectado:", novoUser.nome);
+      const meuId = Number(usuarioLogado.id);
+      
+      // Filtro rigoroso para não se ver duas vezes
+      if (Number(novoUser.id) === meuId) return; 
+      if ((novoUser.nome || "").toLowerCase().trim() === (usuarioLogado.nome || "").toLowerCase().trim()) return;
+
+      setUsuariosOnline((prev) => {
+        const isDuplicateName = prev.some(u => (u.nome || "").toLowerCase().trim() === (novoUser.nome || "").toLowerCase().trim());
+        if (prev.some(u => Number(u.id) === Number(novoUser.id)) || isDuplicateName) return prev; // Sem duplicata de ID ou Nome
+        return [novoUser, ...prev]; // Adiciona ao topo provisoriamente
+      });
+    });
+
+    s.on("usuario_digitando", (id) => {
+      if (usuarioSelecionadoRef.current && Number(id) === Number(usuarioSelecionadoRef.current.id)) {
+        setUsuarioDigitando(true);
+      }
+    });
+
+    s.on("usuario_parou_digitar", (id) => {
+      if (usuarioSelecionadoRef.current && Number(id) === Number(usuarioSelecionadoRef.current.id)) {
+        setUsuarioDigitando(false);
+      }
+    });
+
     return () => {
-      if (socket.current) socket.current.disconnect();
+      s.off("connect");
+      s.off("connect_error");
+      s.off("receber_mensagem");
+      s.off("novo_usuario");
+      s.off("usuario_digitando");
+      s.off("usuario_parou_digitar");
+      s.disconnect();
     };
   }, [usuarioLogado.id]);
 
+  // 2. BUSCA DE USUÁRIOS ONLINE
   useEffect(() => {
-    if (!usuarioLogado.id) return;
+    if (!usuarioLogado?.id) return;
+
     const fetchOnlineUsers = async () => {
       try {
         const res = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioLogado.id}`);
-        if (!res.ok) throw new Error("Erro ao buscar usuários");
+        if (!res.ok) throw new Error("Erro na requisição");
         const data = await res.json();
-        setUsuariosOnline(data);
+        
+        const filtered = [];
+        const seenNames = new Set();
+        const meuNomeLower = (usuarioLogado.nome || "").toLowerCase().trim();
+        data.forEach(u => {
+          const nomeLower = (u.nome || "").toLowerCase().trim();
+          
+          // Se for o próprio usuário pelo ID ou pelo NOME, ignora 100%
+          if (Number(u.id) === Number(usuarioLogado.id)) return;
+          if (nomeLower === meuNomeLower) return;
+          
+          if (!seenNames.has(nomeLower)) {
+            seenNames.add(nomeLower);
+            filtered.push(u);
+          }
+        });
+        
+        console.log("Usuários carregados:", filtered);
+        setUsuariosOnline(filtered);
       } catch (err) { 
-        console.error("Erro ao buscar usuários online:", err); 
+        console.error("Erro ao buscar usuários:", err); 
       }
     };
+
+    fetchOnlineUsersRef.current = fetchOnlineUsers; // Guarda a ref pra usar no evento socket
     fetchOnlineUsers();
-    const interval = setInterval(fetchOnlineUsers, 3000);
+    const interval = setInterval(fetchOnlineUsers, 5000);
     return () => clearInterval(interval);
   }, [usuarioLogado.id]);
 
+  // 3. CARREGAR HISTÓRICO AO TROCAR DE USUÁRIO E LIMPAR DIGITANDO
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [mensagens]);
-
-  useEffect(() => {
+    setUsuarioDigitando(false); // reseta status ao trocar
     if (usuarioSelecionado && usuarioLogado.id) {
       fetch(`http://localhost:8080/usuarios/historico/${usuarioLogado.id}/${usuarioSelecionado.id}`)
         .then(res => res.json())
         .then(dados => setMensagens(Array.isArray(dados) ? dados : []))
         .catch(() => setMensagens([]));
+    } else {
+      setMensagens([]); // Limpa ao desselecionar
     }
-  }, [usuarioSelecionado, usuarioLogado.id]);
+  }, [usuarioSelecionado]);
+
+  // 4. AUTO-SCROLL
+  useEffect(() => {
+    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [mensagens]);
+
+  const formatarHora = (dataString) => {
+    if (!dataString) return "";
+    const dt = new Date(dataString);
+    if(isNaN(dt)) return "";
+    return dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  };
 
   const handleSendMessage = (e) => {
     if (e) e.preventDefault();
-    if (mensagem.trim() && usuarioSelecionado && socket.current?.connected) {
-      const chatMessage = {
-        remetenteId: Number(usuarioLogado.id),
-        destinatarioId: Number(usuarioSelecionado.id),
-        conteudo: mensagem,
-        timestamp: new Date().toISOString()
-      };
-      socket.current.emit("enviar_mensagem", chatMessage);
-      setMensagens((prev) => [...prev, chatMessage]); 
-      setMensagem("");
+    if (!mensagem.trim() || !usuarioSelecionado) return;
+    if (!socket.current?.connected) {
+      console.warn("⚠️ Socket desconectado, não é possível enviar.");
+      return;
+    }
+
+    const idUnico = self.crypto ? self.crypto.randomUUID() : Date.now().toString();
+
+    const chatMessage = {
+      id: idUnico,
+      remetenteId: Number(usuarioLogado.id),
+      destinatarioId: Number(usuarioSelecionado.id),
+      conteudo: mensagem.trim(),
+      timestamp: new Date().toISOString()
+    };
+    
+    socket.current.emit("enviar_mensagem", chatMessage);
+    // Adiciona localmente (otimista) para resposta imediata
+    setMensagens((prev) => [...prev, chatMessage]); 
+
+    // Atualiza a sidebar localmente também
+    setUsuariosOnline((prev) => {
+      const index = prev.findIndex((u) => Number(u.id) === Number(usuarioSelecionado.id));
+      if (index !== -1) {
+        const usuarioAtualizado = { 
+          ...prev[index], 
+          ultima_mensagem: chatMessage.conteudo,
+          ultimo_horario: chatMessage.timestamp
+        };
+        const novaLista = [...prev];
+        novaLista.splice(index, 1);
+        return [usuarioAtualizado, ...novaLista];
+      }
+      return prev;
+    });
+
+    setMensagem("");
+    
+    // Para de digitar
+    socket.current.emit("parou_digitar", { remetenteId: usuarioLogado.id, destinatarioId: usuarioSelecionado.id });
+    if(typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+  };
+
+  const handleChangeInput = (e) => {
+    setMensagem(e.target.value);
+    if(usuarioSelecionado && socket.current?.connected) {
+      socket.current.emit("digitando", { remetenteId: usuarioLogado.id, destinatarioId: usuarioSelecionado.id });
+      if(typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = setTimeout(() => {
+        socket.current.emit("parou_digitar", { remetenteId: usuarioLogado.id, destinatarioId: usuarioSelecionado.id });
+      }, 2000);
     }
   };
 
   const handleCreateGroup = (e) => {
     e.preventDefault();
-    alert(`Grupo "${groupName}" criado com sucesso!`);
+    alert(`Grupo "${groupName}" criado!`);
     setShowModal(false);
   };
 
   return (
     <div className="chat-app-container">
-      {/* ===== NOVA NAVBAR (HEADER) ===== */}
       <header className="main-header">
         <div className="container header-container">
           <div className="header-left">
@@ -123,17 +285,10 @@ export default function ChatPage() {
               <span className="brand-text">RPG CONNECT</span>
             </Link>
           </div>
-
           <div className="header-right">
-             <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
-                <button className="btn-join">Inicio</button>
-             </Link>
-             <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
-                <img src={iconMapa} alt="Mapa" /> Mapa
-              </Link>
-            <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
-              <img src={iconPerfil} alt="Perfil" /> Perfil
-            </Link>
+             <Link to="/" className="nav-icon-link"> <button className="btn-join">Inicio</button> </Link>
+             <Link to="/mapa" className="nav-icon-link"> <img src={iconMapa} alt="" /> Mapa </Link>
+             <Link to="/perfil" className="nav-icon-link"> <img src={iconPerfil} alt="" /> Perfil </Link>
           </div>
         </div>
       </header>
@@ -141,22 +296,14 @@ export default function ChatPage() {
       <section className="chat-layout">
         <aside className="sidebar">
           <div className="mb-3 d-grid">
-            <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>
-              ＋ Criar grupo
-            </button>
+            <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>＋ Criar grupo</button>
           </div>
 
           <div className="tabs">
-            <button
-              className={`tab-btn ${activeTab === "conversas" ? "active" : ""}`}
-              onClick={() => { setActiveTab("conversas"); setSearchTerm(""); }}
-            >
+            <button className={`tab-btn ${activeTab === "conversas" ? "active" : ""}`} onClick={() => setActiveTab("conversas")}>
               <img src={groupMembers} width={22} alt="" /> Conversas
             </button>
-            <button
-              className={`tab-btn ${activeTab === "buscar" ? "active" : ""}`}
-              onClick={() => setActiveTab("buscar")}
-            >
+            <button className={`tab-btn ${activeTab === "buscar" ? "active" : ""}`} onClick={() => setActiveTab("buscar")}>
               <img src={searchIcon} width={19} alt="" /> Buscar
             </button>
           </div>
@@ -164,100 +311,116 @@ export default function ChatPage() {
           <div className="sidebar-content">
             {activeTab === "conversas" ? (
               <div className="usuarios-online">
-                {usuarioSelecionado ? (
-                  <div className="chat-item active-chat">
-                    <div className="chat-avatar">
-                      <img src={`https://ui-avatars.com/api/?name=${usuarioSelecionado.nome}&background=random`} alt="" />
-                      <span className="online-dot"></span>
-                    </div>
-                    <div className="chat-info">
-                      <div className="chat-header">
-                        <h6>{usuarioSelecionado.nome}</h6>
+                {usuariosOnline.filter(u => u.ultima_mensagem).length > 0 ? (
+                  usuariosOnline.filter(u => u.ultima_mensagem).map((user) => (
+                    <div 
+                      key={user.id} 
+                      className={`chat-item ${usuarioSelecionado?.id === user.id ? 'active-chat' : ''}`} 
+                      onClick={() => setUsuarioSelecionado(user)}
+                    >
+                      <div className="chat-avatar">
+                        <img src={`https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} alt="" />
+                        <span className="online-dot"></span>
                       </div>
-                      <p className="chat-last-message">Conversa ativa</p>
+                      <div className="chat-info">
+                        <h6>{user.nome || "Usuário"}</h6>
+                        {usuarioSelecionado?.id === user.id ? (
+                          <p className="chat-last-message" style={{ color: '#A345F5', fontWeight: 600 }}>Conversa ativa</p>
+                        ) : (
+                          <p className="chat-last-message">
+                            {user.ultima_mensagem || "Nenhuma mensagem ainda"}
+                          </p>
+                        )}
+                      </div>
+                      {user.ultimo_horario && (
+                        <div className="chat-time" style={{ fontSize: '11px', color: '#888', marginLeft: 'auto', alignSelf: 'flex-start' }}>
+                          {formatarHora(user.ultimo_horario)}
+                        </div>
+                      )}
                     </div>
-                  </div>
+                  ))
                 ) : (
-                  <p className="no-users">Nenhuma conversa aberta.</p>
+                  <p className="no-users">Nenhuma conversa recente.</p>
                 )}
               </div>
             ) : (
               <div className="usuarios-online">
-                <div className="sidebar-search-container px-2 mb-2">
-                  <input
-                    type="text"
-                    placeholder="Pesquisar..."
-                    className="sidebar-search-field w-100"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </div>
-                {usuariosOnline
-                  .filter(u => u.nome.toLowerCase().includes(searchTerm.toLowerCase()))
-                  .map((user) => (
-                    <div key={user.id} className="chat-item" onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); }}>
-                      <div className="chat-avatar">
-                        <img src={`https://ui-avatars.com/api/?name=${user.nome}&background=random`} alt="" />
-                        <span className="online-dot"></span>
-                      </div>
-                      <div className="chat-info"><h6>{user.nome}</h6></div>
+                <input type="text" placeholder="Pesquisar..." className="sidebar-search-field" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                {usuariosOnline.filter(u => (u.nome || "").toLowerCase().includes((searchTerm || "").toLowerCase())).map((user) => (
+                  <div key={user.id} className="chat-item" onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); }}>
+                    <div className="chat-avatar">
+                      <img src={`https://ui-avatars.com/api/?name=${user.nome || "User"}&background=random`} alt="" />
+                      <span className="online-dot"></span>
                     </div>
-                  ))}
+                    <div className="chat-info"><h6>{user.nome || "Usuário"}</h6></div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
         </aside>
 
         <main className="content">
-          <div className="content-inner">
             {!usuarioSelecionado ? (
               <div className="empty-state">
-                <div className="hero-icon"><img src={chatImg} alt="ícone" /></div>
+                <img src={chatImg} alt="" />
                 <h2>Selecione uma conversa</h2>
-                <p>Busque aventureiros para iniciar o chat.</p>
               </div>
             ) : (
               <div className="chat-window">
                 <div className="chat-header-top">
+                  <div className="chat-header-avatar">
+                     {usuarioSelecionado.nome.charAt(0)}
+                  </div>
                   <div className="chat-header-info">
                     <h5>{usuarioSelecionado.nome}</h5>
-                    <span className="chat-status">Online</span>
+                    <span className="chat-status">• Online</span>
                   </div>
                 </div>
-
                 <div className="chat-messages">
                   {mensagens.map((msg, index) => (
-                    <div key={index} className={`message ${msg.remetenteId === Number(usuarioLogado.id) ? "sent" : "received"}`}>
-                      {msg.conteudo}
+                    <div key={msg.id || index} className={`message ${Number(msg.remetenteId) === Number(usuarioLogado.id) ? "sent" : "received"}`}>
+                      <div className="msg-content">{msg.conteudo}</div>
+                      <div className="msg-time">{formatarHora(msg.timestamp)}</div>
                     </div>
                   ))}
-                  <div ref={scrollRef} />
+                  <div ref={scrollRef} style={{ float:"left", clear: "both" }} />
                 </div>
+                
+                {usuarioDigitando && (
+                  <div className="typing-indicator">
+                     <span></span><span></span><span></span>
+                     <div style={{marginLeft: '8px'}}>{usuarioSelecionado.nome} está digitando...</div>
+                  </div>
+                )}
 
                 <form className="chat-input-area" onSubmit={handleSendMessage}>
-                  <input
-                    type="text"
-                    placeholder="Digite sua mensagem..."
-                    value={mensagem}
-                    onChange={(e) => setMensagem(e.target.value)}
-                    className="chat-input"
+                  <input 
+                    type="text" 
+                    placeholder="Escreva uma mensagem..." 
+                    value={mensagem} 
+                    onChange={handleChangeInput} 
+                    className="chat-input" 
                   />
-                  <button type="submit" className="send-btn">Enviar</button>
+                  <button type="submit" className="send-btn" title="Enviar">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                  </button>
                 </form>
               </div>
             )}
-          </div>
         </main>
       </section>
 
+      {/* MODAL ÚNICO E CORRIGIDO */}
       {showModal && (
         <div className="modal-overlay">
-          <div className="modal-content">
-            <h3>Criar novo grupo</h3>
-            <input type="text" placeholder="Nome do grupo" value={groupName} onChange={(e) => setGroupName(e.target.value)} />
+          <div className="modal-content" role="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+            <h3 id="dialog-title">Criar novo grupo</h3>
+            <p id="dialog-description" style={{ fontSize: '0.8rem', color: '#666' }}>Inicie uma nova aventura com amigos.</p>
+            <input type="text" placeholder="Nome do grupo" value={groupName} onChange={(e) => setGroupName(e.target.value)} autoFocus />
             <div className="modal-buttons">
-              <button onClick={handleCreateGroup}>Criar</button>
-              <button onClick={() => setShowModal(false)}>Cancelar</button>
+              <button className="btn-create" onClick={handleCreateGroup}>Criar</button>
+              <button className="btn-cancel" onClick={() => setShowModal(false)}>Cancelar</button>
             </div>
           </div>
         </div>

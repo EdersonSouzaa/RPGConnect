@@ -16,4 +16,9 @@ export default defineConfig({
   define: {
     global: 'window',
   },
+  // ADICIONE ESTE BLOCO ABAIXO:
+  server: {
+    port: 5173,
+    strictPort: true, 
+  },
 })

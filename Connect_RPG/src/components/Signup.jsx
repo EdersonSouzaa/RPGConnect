@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiCheckSquare, FiX } from "react-icons/fi";
 import { AnimatePresence, motion } from "framer-motion";
 import logo from "../assets/icone_logo.png";
@@ -24,8 +25,8 @@ const Notification = ({ text, id, removeNotif }) => {
       transition={{ type: "spring", stiffness: 300, damping: 25 }}
       style={{
         display: "flex",
-        flexDirection: "column", // Para acomodar a barra de progresso embaixo
-        overflow: "hidden", // Garante que a barra não saia do arredondamento
+        flexDirection: "column",
+        overflow: "hidden",
         padding: "0", 
         borderRadius: "12px",
         fontSize: "14px",
@@ -90,6 +91,7 @@ const Notification = ({ text, id, removeNotif }) => {
 
 // --- Componente Principal ---
 export default function Registro() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     nome: "",
     email: "",
@@ -126,7 +128,7 @@ export default function Registro() {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/usuarios/register", {
+      const response = await fetch("http://localhost:8080/usuarios/cadastro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -139,13 +141,17 @@ export default function Registro() {
       const data = await response.json();
 
       if (!response.ok) {
-        addNotification(`❌ ${data.message || "Erro ao cadastrar"}`);
+        addNotification(`❌ ${data.error || "Erro ao cadastrar. E-mail pode já existir."}`);
         return;
       }
 
-      addNotification("🎉 Usuário cadastrado com sucesso!");
-      
+      addNotification("🎉 Conta criada com sucesso! Redirecionando...");
       setForm({ nome: "", email: "", senha: "", confirmacao: "" });
+
+      // Redireciona para login após 2 segundos
+      setTimeout(() => {
+        navigate("/login");
+      }, 2000);
 
     } catch (error) {
       addNotification("🔌 Erro ao conectar com o servidor.");
