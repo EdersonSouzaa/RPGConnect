@@ -27,6 +27,7 @@ export default function Home() {
   const [chroniclesVisible, setchroniclesVisible] = useState(false);
 
   const [authAlert, setAuthAlert] = useState({ visible: false, message: "" });
+  const usuario = localStorage.getItem("usuarioLogado") || localStorage.getItem("token");
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -56,7 +57,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const usuario = localStorage.getItem("usuarioLogado") || localStorage.getItem("token");
     const linksProtegidos = document.querySelectorAll('[data-protected="true"]');
 
     const handleClick = (e) => {
@@ -96,9 +96,11 @@ export default function Home() {
           </button>
 
           <div className={`header-right ${isMobileMenuOpen ? "active" : ""}`}>
-            <Link to="/login" className="nav-icon-link" title="Jogar">
-              <button className="btn-join">Entrar <span className="btn-text-hide">na aventura</span></button>
-            </Link>
+            {!usuario && (
+              <Link to="/login" className="nav-icon-link" title="Jogar">
+                <button className="btn-join">Entrar <span className="btn-text-hide">na aventura</span></button>
+              </Link>
+            )}
 
             <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
               <img src={iconMapa} alt="Mapa" /> <span className="nav-link-text">Mapa</span>
