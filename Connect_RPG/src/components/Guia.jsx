@@ -12,7 +12,7 @@ import rpgPhoto from "../assets/rpg_photo.png";
 import bookIcon from "../assets/book.png";
 import magicChar from "../assets/magic_character_photo.png";
 import treasureChest from "../assets/treasure_chest_photo.png";
-import guiaNew from "../assets/Guia_RPG_Content.md";
+import guiaPdf from "../assets/Guia_RPG_Content.pdf";
 
 const Guia = () => {
   // Prevent drag and drop
@@ -29,8 +29,8 @@ const Guia = () => {
 
   const baixarGuia = () => {
     const link = document.createElement("a");
-    link.href = guiaNew;
-    link.download = "Guia_Supremo_Aventureiro_2026.md";
+    link.href = guiaPdf;
+    link.download = "Guia_Supremo_Aventureiro_2026.pdf";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
