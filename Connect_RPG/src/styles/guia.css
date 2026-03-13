@@ -1,0 +1,126 @@
+/* src/styles/guia.css */
+
+.guia-page-body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: #0f0c1c;
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Navbar fixa herdada ou customizada conforme snippet */
+
+/* ======= CONTEÚDO PRINCIPAL ======= */
+.guia-main {
+  text-align: center;
+  padding: 80px 20px;
+  background: #170f38;
+  backdrop-filter: blur(4px);
+}
+
+.titulo-guia {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  margin-bottom: 20px;
+}
+
+.subtitulo-guia {
+  font-size: 1.2rem;
+  max-width: 750px;
+  margin: 0 auto 50px;
+  color: #f5eaff;
+  line-height: 1.6;
+}
+
+/* ======= ILUSTRAÇÕES ======= */
+.galeria-guia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 25px;
+  justify-content: center;
+  margin-bottom: 50px;
+  padding: 0 20px;
+}
+
+.card-ilustracao {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card-ilustracao:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.card-ilustracao img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 20px;
+  filter: brightness(0.95);
+}
+
+.card-ilustracao p {
+  padding: 15px;
+  color: #e8dbff;
+  font-weight: 500;
+}
+
+/* ======= BOTÃO DE DOWNLOAD ======= */
+.botao-download {
+  background-color: #7d199b;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 14px 35px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3);
+}
+
+.botao-download:hover {
+  background-color: #8d24ad;
+  transform: scale(1.06);
+}
+
+@media (max-width: 768px) {
+  .titulo-guia {
+    font-size: 2.2rem;
+  }
+  .subtitulo-guia {
+    font-size: 1rem;
+  }
+}
+
+.guia-footer {
+  background-color: #350d58;
+  text-align: center;
+  padding: 30px 0;
+  color: #c8b6ea;
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.guia-footer a {
+  color: #A345F5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.guia-footer a:hover {
+  color: #d696ff;
+}
+
+.text_footer_guia {
+  margin-top: 20px;
+  opacity: 0.7;
+}

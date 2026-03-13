@@ -6,8 +6,7 @@ import Tela_usuario from "./components/Tela_usuario";
 import Mapa from "./components/Mapa";
 import Perfil from "./components/Perfil";
 import Chat from "./components/Chat";
-
-// importe os outros...
+import Guia from "./components/Guia";
 
 function App() {
   return (
@@ -19,7 +18,7 @@ function App() {
       <Route path="/mapa" element={<Mapa />} />
       <Route path="/chat" element={<Chat />} />
       <Route path="/perfil" element={<Perfil />} />
-
+      <Route path="/guia" element={<Guia />} />
     </Routes>
   );
 }

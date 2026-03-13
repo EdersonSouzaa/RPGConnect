@@ -19,12 +19,14 @@ import imgMountains from "../assets/mountains_rpg.png";
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
-  
+
   const featuresRef = useRef(null);
   const [featuresVisible, setFeaturesVisible] = useState(false);
 
   const chroniclesRef = useRef(null);
   const [chroniclesVisible, setchroniclesVisible] = useState(false);
+
+  const [authAlert, setAuthAlert] = useState({ visible: false, message: "" });
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -60,7 +62,15 @@ export default function Home() {
     const handleClick = (e) => {
       if (!usuario) {
         e.preventDefault();
-        navigate("/inicio");
+        setAuthAlert({ 
+          visible: true, 
+          message: "Cadastre-se ou faça login para acessar os recursos da guilda!" 
+        });
+        
+        // Esconder após 3 segundos
+        setTimeout(() => {
+          setAuthAlert(prev => ({ ...prev, visible: false }));
+        }, 3000);
       }
     };
 
@@ -86,7 +96,7 @@ export default function Home() {
           </button>
 
           <div className={`header-right ${isMobileMenuOpen ? "active" : ""}`}>
-            <Link to="/login" className="nav-icon-link" data-protected="true" title="Jogar">
+            <Link to="/login" className="nav-icon-link" title="Jogar">
               <button className="btn-join">Entrar <span className="btn-text-hide">na aventura</span></button>
             </Link>
 
@@ -103,18 +113,31 @@ export default function Home() {
         </div>
       </header>
 
+      {/* ALERTA DE AUTENTICAÇÃO */}
+      {authAlert.visible && (
+        <div className="auth-custom-alert">
+          <div className="alert-content">
+            <span className="material-symbols-outlined alert-icon">lock</span>
+            <span className="alert-message">{authAlert.message}</span>
+          </div>
+          <div className="alert-progress"></div>
+        </div>
+      )}
+
       <main>
         <section className="hero-section">
           <div className="hero-overlay"></div>
           <div className="container hero-inner">
             <div className="hero-content">
               <h1 className="hero-title">
-                A <span className="italic-text">Saga</span>
+                A <span className="italic-text">Jornada</span>
               </h1>
               <div className="hero-footer">
                 <p className="hero-description">
-                  Conecte-se com jogadores, descubra locais incríveis e embarque em novas aventuras através do maior portal de RPG.
+                  Conecte-se com jogadores, descubra locais incríveis e embarque
                 </p>
+                <p className="hero-description2">em novas aventuras através do maior portal de RPG. </p>
+
                 <Link to="/signup" className="btn-explore">
                   Começar Aventura
                   <span className="material-symbols-outlined">arrow_forward</span>

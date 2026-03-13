@@ -42,7 +42,7 @@ const TelaUsuario = () => {
   const handleLogout = () => {
     localStorage.removeItem("usuarioLogado");
     localStorage.removeItem("token");
-    navigate("/login");
+    navigate("/");
   };
 
   const dadosStored = localStorage.getItem("usuarioLogado");
