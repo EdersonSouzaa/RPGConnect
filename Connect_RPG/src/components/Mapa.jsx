@@ -13,6 +13,7 @@ import {
   calcularStatusReal,
   criarRota
 } from "../js/mapa";
+import { addXP } from "../js/xp";
 
 import "../styles/mapa.css";
 
@@ -31,6 +32,12 @@ export default function Mapa() {
   // Inicializa o mapa apenas uma vez
   useEffect(() => {
     initMapa();
+    
+    // Cleanup ao sair da tela de mapa
+    return () => {
+      const infoRota = document.getElementById("info-rota");
+      if (infoRota) infoRota.remove();
+    };
   }, []);
 
   // Filtro de busca + status
@@ -54,6 +61,11 @@ export default function Mapa() {
     });
 
     setLocaisFiltrados(filtrados);
+    
+    // Ganhar XP ao realizar uma busca com sucesso
+    if (busca.length > 2 && filtrados.length > 0) {
+      addXP(10);
+    }
   }, [busca, filtroStatus]);
 
   return (
@@ -164,6 +176,7 @@ export default function Mapa() {
                     onClick={() => {
                       focarLocal(local.coords);
                       criarRota(local.coords);
+                      addXP(10); // XP por explorar local
                     }}
                     style={{
                       background: "#2a2550",

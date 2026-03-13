@@ -7,10 +7,13 @@ import Mapa from "./components/Mapa";
 import Perfil from "./components/Perfil";
 import Chat from "./components/Chat";
 import Guia from "./components/Guia";
+import GlobalNotification from "./components/GlobalNotification";
 
 function App() {
   return (
-    <Routes>
+    <>
+      <GlobalNotification />
+      <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
@@ -20,6 +23,7 @@ function App() {
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/guia" element={<Guia />} />
     </Routes>
+    </>
   );
 }
 export default App;

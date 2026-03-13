@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
+import { addXP } from "../js/xp";
 import "../styles/chat.css";
 
 /* ===== ATIVOS ===== */
@@ -24,6 +25,15 @@ export default function ChatPage() {
   const typingTimeoutRef = useRef(null);
   
   const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado")) || {};
+  
+  // Identificador Único Digital (ID + Email) para isolamento total
+  const getParticipantKey = (u) => {
+    if (!u) return "null";
+    return `${u.id}_${(u.email || "").split("@")[0]}`;
+  };
+
+  const meuIdUnico = getParticipantKey(usuarioLogado);
+  
   const socket = useRef(null); 
   const scrollRef = useRef(null);
   const fetchOnlineUsersRef = useRef(null); // Ref para invocar recarregamento da lista de usuários fora do escopo
@@ -77,12 +87,22 @@ export default function ChatPage() {
       }
 
       setMensagens((prev) => {
-        // Usa apenas o ID da mensagem para evitar duplicatas, ao invés de substrings de tempo que podem falhar por atraso de rede
-        if (novaMsg.id) {
-          const jaExiste = prev.some(m => m.id === novaMsg.id);
-          if (jaExiste) return prev;
-        }
-        return [...prev, novaMsg];
+        // De-duplicação robusta: Verifica ID ou combinação de Conteúdo + Timestamp
+        const jaExiste = prev.some(m => 
+          (novaMsg.id && m.id === novaMsg.id) || 
+          (m.conteudo === novaMsg.conteudo && m.timestamp === novaMsg.timestamp)
+        );
+        
+        if (jaExiste) return prev;
+        
+        const novaLista = [...prev, novaMsg];
+        
+        // Persiste no histórico isolado local ao receber
+        const outroIdUnico = getParticipantKey(conversaAberta);
+        const chaveHistorico = `chat_history_${meuIdUnico}_${outroIdUnico}`;
+        localStorage.setItem(chaveHistorico, JSON.stringify(novaLista));
+        
+        return novaLista;
       });
 
       // Atualiza a sidebar na aba Conversas para subir o usuário pro topo
@@ -190,16 +210,51 @@ export default function ChatPage() {
 
   // 3. CARREGAR HISTÓRICO AO TROCAR DE USUÁRIO E LIMPAR DIGITANDO
   useEffect(() => {
-    setUsuarioDigitando(false); // reseta status ao trocar
+    setUsuarioDigitando(false);
     if (usuarioSelecionado && usuarioLogado.id) {
+      const outroIdUnico = getParticipantKey(usuarioSelecionado);
+      const chaveHistorico = `chat_history_${meuIdUnico}_${outroIdUnico}`;
+      
+      // Tenta carregar do local primeiro para isolamento total instantâneo
+      const localHistory = localStorage.getItem(chaveHistorico);
+      if (localHistory) {
+        setMensagens(JSON.parse(localHistory));
+      } else {
+        setMensagens([]);
+      }
+
+      // Sincroniza com o backend como um "backup" ou base histórica
       fetch(`http://localhost:8080/usuarios/historico/${usuarioLogado.id}/${usuarioSelecionado.id}`)
         .then(res => res.json())
-        .then(dados => setMensagens(Array.isArray(dados) ? dados : []))
-        .catch(() => setMensagens([]));
+        .then(dados => {
+          if (Array.isArray(dados) && dados.length > 0) {
+            // Unimos o que veio do banco com o que temos localmente (evitando duplicatas)
+            setMensagens(prev => {
+              const combined = [...dados, ...prev];
+              const unique = [];
+              const seenSignatures = new Set();
+
+              combined.forEach(m => {
+                const signature = m.id || `${m.conteudo}_${m.timestamp}`;
+                if (!seenSignatures.has(signature)) {
+                  seenSignatures.add(signature);
+                  unique.push(m);
+                }
+              });
+
+              // Ordenação cronológica para garantir integridade visual
+              unique.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+              localStorage.setItem(chaveHistorico, JSON.stringify(unique));
+              return unique;
+            });
+          }
+        })
+        .catch(() => console.log("Backend offline ou sem histórico."));
     } else {
-      setMensagens([]); // Limpa ao desselecionar
+      setMensagens([]); 
     }
-  }, [usuarioSelecionado]);
+  }, [usuarioSelecionado, meuIdUnico]);
 
   // 4. AUTO-SCROLL
   useEffect(() => {
@@ -231,9 +286,20 @@ export default function ChatPage() {
       timestamp: new Date().toISOString()
     };
     
+    // Salvar no Histórico Isolado Local
+    const outroIdUnico = getParticipantKey(usuarioSelecionado);
+    const chaveHistorico = `chat_history_${meuIdUnico}_${outroIdUnico}`;
+    setMensagens((prev) => {
+      const novaLista = [...prev, chatMessage];
+      localStorage.setItem(chaveHistorico, JSON.stringify(novaLista));
+      return novaLista;
+    });
+
+    // Enviar via Socket
     socket.current.emit("enviar_mensagem", chatMessage);
-    // Adiciona localmente (otimista) para resposta imediata
-    setMensagens((prev) => [...prev, chatMessage]); 
+
+    // Ganhar XP por mensagem
+    addXP(5);
 
     // Atualiza a sidebar localmente também
     setUsuariosOnline((prev) => {
