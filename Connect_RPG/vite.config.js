@@ -19,6 +19,5 @@ export default defineConfig({
   // ADICIONE ESTE BLOCO ABAIXO:
   server: {
     port: 5173,
-    strictPort: true, 
   },
 })
