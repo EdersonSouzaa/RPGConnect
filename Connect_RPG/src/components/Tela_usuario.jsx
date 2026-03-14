@@ -195,6 +195,14 @@ const TelaUsuario = () => {
     }
   }
 
+  const [levelInfo, setLevelInfo] = useState(getLevelInfo());
+
+  useEffect(() => {
+    const handleXP = () => setLevelInfo(getLevelInfo());
+    window.addEventListener("xpUpdated", handleXP);
+    return () => window.removeEventListener("xpUpdated", handleXP);
+  }, []);
+
   useEffect(() => {
     const usuario = localStorage.getItem("usuarioLogado") || localStorage.getItem("token");
     const linksProtegidos = document.querySelectorAll('[data-protected="true"]');
@@ -260,16 +268,16 @@ const TelaUsuario = () => {
         </div>
       </header>
       <main className="container mt-5 pt-3">
-        <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} />
+        <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} levelInfo={levelInfo} />
         <AcessoRapido />
-        <ConteudoUsuario />
+        <ConteudoUsuario levelInfo={levelInfo} />
       </main>
     </div>
   );
 };
 
-const HeaderUsuario = ({ nome, avatar }) => (
-  <header className="d-flex align-items-center mb-5">
+const HeaderUsuario = ({ nome, avatar, levelInfo }) => (
+  <header className="d-flex align-items-center mb-5 header-dashboard-rpg">
     <div className="avatar-wrapper">
       {avatar ? (
         <img src={avatar} alt="User" style={{ objectFit: 'cover' }} />
@@ -277,8 +285,14 @@ const HeaderUsuario = ({ nome, avatar }) => (
         <img src="https://i.imgur.com/8Km9tLL.png" alt="User" />
       )}
     </div>
-    <div className="ms-3">
-      <h1 className="h2 mb-0 text-white fw-bold">Olá, {nome}</h1>
+    <div className="ms-3 d-flex flex-column">
+      <div className="d-flex align-items-center gap-3">
+        <h1 className="h2 mb-0 text-white fw-bold">Olá, {nome}</h1>
+        <div className="header-level-badge">
+          <span className="lvl-text">LVL</span>
+          <span className="lvl-num">{levelInfo.level}</span>
+        </div>
+      </div>
       <p className="texto_user mb-0">Pronto pra jogar?</p>
     </div>
   </header>
@@ -296,11 +310,10 @@ const AcessoRapido = () => (
   </>
 );
 
-const ConteudoUsuario = () => {
+const ConteudoUsuario = ({ levelInfo }) => {
   const [classe, setClasse] = useState(null);
   const [jogosFavoritos, setJogosFavoritos] = useState([]);
   const [modalAberto, setModalAberto] = useState(false);
-  const [levelInfo, setLevelInfo] = useState(getLevelInfo());
 
   useEffect(() => {
     const dadosStored = localStorage.getItem("usuarioLogado");
@@ -342,8 +355,6 @@ const ConteudoUsuario = () => {
       if (favs.length === 3) {
         claimUniqueBonus("favorites_full", 50);
       }
-      
-      setLevelInfo(getLevelInfo());
     } catch (error) {
       console.error("Erro ao carregar dados:", error);
     }
@@ -378,11 +389,6 @@ const ConteudoUsuario = () => {
     }
   };
 
-  useEffect(() => {
-    const handleXP = () => setLevelInfo(getLevelInfo());
-    window.addEventListener("xpUpdated", handleXP);
-    return () => window.removeEventListener("xpUpdated", handleXP);
-  }, []);
 
   if (!classe) return <div className="loading-rpg">Carregando aventura...</div>;
 
@@ -458,21 +464,6 @@ const ConteudoUsuario = () => {
                     <img src={classe.imagem} alt={classe.nome} />
                   </div>
                   <h2 className="class-name-title mb-2">{classe.nome}</h2>
-                  <div className="class-badge">Nível {levelInfo.level}</div>
-                  <div className="xp-container mt-3 mx-auto" style={{ maxWidth: '180px' }}>
-                    <div className="d-flex justify-content-between small opacity-75 mb-1" style={{ fontSize: '10px' }}>
-                      <span>XP: {levelInfo.xp}</span>
-                      <span>Next: {levelInfo.level * 100}</span>
-                    </div>
-                    <div className="xp-bar-bg" style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px', overflow: 'hidden' }}>
-                      <div className="xp-bar-fill" style={{ 
-                        width: `${levelInfo.progress}%`, 
-                        height: '100%', 
-                        background: 'linear-gradient(90deg, #a345f5, #d0b3ff)',
-                        boxShadow: '0 0 10px rgba(163, 69, 245, 0.5)'
-                      }}></div>
-                    </div>
-                  </div>
                 </div>
                 <div className="col-lg-4 px-lg-4 border-end-custom">
                    <div className="h-100 d-flex flex-column justify-content-center">

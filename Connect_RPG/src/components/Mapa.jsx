@@ -69,158 +69,93 @@ export default function Mapa() {
   }, [busca, filtroStatus]);
 
   return (
-    <div className="app-bg text-light min-vh-100">
-      {/* NAVBAR */}
-         <header className="main-header">
-       <div className="container header-container">
-         {/* LADO ESQUERDO: LOGO */}
-         <div className="header-left">
-           <Link className="brand" to="/">
-             <img src={logo} alt="Logo" className="nav-logo-img" />
-             <span className="brand-text">RPG CONNECT</span>
-           </Link>
-         </div>
-     
-         {/* LADO DIREITO: BOTÃO PRIMEIRO E ÍCONES DEPOIS */}
-         <div className="header-right">
-       {/* Botão Laranja vindo primeiro */}
-       <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
-       <button className="btn-join">Inicio</button>
-       </Link>
-       
-       {/* Ícones separados e sem fundo de grupo */}
-   
-       <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
-         <img src={iconChat} alt="Chat" /> Chat
-       </Link>
-       <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
-         <img src={iconPerfil} alt="Perfil" /> Perfil
-       </Link>
-     </div>
-       </div>
-     </header>
-
-      {/* CONTEÚDO */}
-      <main className="main-content container-fluid p-4">
-        <div className="container mb-3 text-start">
-          <h2 className="fw-bold" style={{ color: "#bd83f2" }}>
-            Explorar Locais
-          </h2>
-          <p className="subtitle opacity-75">
-            Descubra lugares tranquilos para suas sessões
-          </p>
+    <div className="map-page-wrapper">
+      <header className="main-header">
+        <div className="container header-container">
+          <div className="header-left">
+            <Link className="brand" to="/inicio">
+              <img src={logo} alt="Logo" className="nav-logo-img" />
+              <span className="brand-text">RPG CONNECT</span>
+            </Link>
+          </div>
+          <div className="header-right">
+            <Link to="/inicio" className="nav-icon-link">
+              <button className="btn-join">Painel Geral</button>
+            </Link>
+            <Link to="/chat" className="nav-icon-link">
+              <img src={iconChat} alt="Chat" /> Chat
+            </Link>
+            <Link to="/perfil" className="nav-icon-link">
+              <img src={iconPerfil} alt="Perfil" /> Perfil
+            </Link>
+          </div>
         </div>
+      </header>
 
-        <div className="container map-section d-flex gap-4">
-          {/* SIDEBAR */}
-          <aside className="side-panel p-4">
-            <div className="search-box mb-3">
+      <main className="map-dashboard">
+        <div className="sidebar-rpg">
+          <div className="sidebar-header-rpg">
+            <h2 className="rpg-title-gold">Explorador de Reinos</h2>
+            <p className="rpg-subtitle">Onde a sua próxima aventura começa</p>
+          </div>
+
+          <div className="rpg-search-container">
+            <div className="rpg-search-input">
               <input
                 type="text"
-                placeholder="Buscar locais..."
-                className="bg-transparent border-0 text-white w-100"
+                placeholder="Nome da taverna, guilda..."
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                style={{ outline: "none" }}
               />
+              <span className="search-glow"></span>
             </div>
+          </div>
 
-            {/* FILTROS */}
-            <div className="d-flex gap-2 mb-4">
-              <button
-                onClick={() => setFiltroStatus("todos")}
-                className={`btn flex-grow-1 ${
-                  filtroStatus === "todos"
-                    ? "btn-primary"
-                    : "btn-outline-secondary text-white"
-                }`}
-              >
-                Todos
-              </button>
+          <div className="rpg-filter-pills">
+            <button onClick={() => setFiltroStatus("todos")} className={filtroStatus === "todos" ? "active" : ""}>Todos</button>
+            <button onClick={() => setFiltroStatus("aberto")} className={filtroStatus === "aberto" ? "active" : ""}>Abertos</button>
+            <button onClick={() => setFiltroStatus("fechado")} className={filtroStatus === "fechado" ? "active" : ""}>Fechados</button>
+          </div>
 
-              <button
-                onClick={() => setFiltroStatus("aberto")}
-                className={`btn flex-grow-1 ${
-                  filtroStatus === "aberto"
-                    ? "btn-success"
-                    : "btn-outline-secondary text-white"
-                }`}
-              >
-                Abertos
-              </button>
-
-              <button
-                onClick={() => setFiltroStatus("fechado")}
-                className={`btn flex-grow-1 ${
-                  filtroStatus === "fechado"
-                    ? "btn-danger"
-                    : "btn-outline-secondary text-white"
-                }`}
-              >
-                Fechados
-              </button>
-            </div>
-
-            {/* LISTA DE LOCAIS */}
-            <div
-              className="recomendados-lista"
-              style={{ maxHeight: "480px", overflowY: "auto" }}
-            >
-              {locaisFiltrados.map((local, index) => {
+          <div className="locais-scroll-area">
+            {locaisFiltrados.length > 0 ? (
+              locaisFiltrados.map((local, index) => {
                 const status = calcularStatusReal(local);
-
                 return (
                   <div
                     key={index}
-                    className="card-local mb-2 p-3"
+                    className={`rpg-location-card ${status.aberto ? 'status-open' : 'status-closed'}`}
                     onClick={() => {
                       focarLocal(local.coords);
                       criarRota(local.coords);
-                      addXP(10); // XP por explorar local
-                    }}
-                    style={{
-                      background: "#2a2550",
-                      borderRadius: "12px",
-                      cursor: "pointer",
-                      borderLeft: `5px solid ${
-                        status.aberto ? "#28a745" : "#dc3545"
-                      }`
+                      addXP(15);
                     }}
                   >
-                    <div className="d-flex justify-content-between align-items-start">
-                      <strong style={{ fontSize: "14px" }}>
-                        {local.nome}
-                      </strong>
-
-                      <span
-                        style={{
-                          fontSize: "11px",
-                          color: status.aberto
-                            ? "#28a745"
-                            : "#dc3545"
-                        }}
-                      >
-                        ● {status.aberto ? "Aberto" : "Fechado"}
-                      </span>
+                    <div className="card-top">
+                      <span className="category-tag">{local.categoria}</span>
+                      <span className={`status-dot ${status.aberto ? 'online' : 'offline'}`}></span>
+                    </div>
+                    <h3 className="location-name">{local.nome}</h3>
+                    <div className="card-footer">
+                      <span className="status-label">{status.aberto ? "Portões Abertos" : "Caminho Bloqueado"}</span>
+                      <span className="explore-hint">Zarpas para cá →</span>
                     </div>
                   </div>
                 );
-              })}
-            </div>
-
-            {/* BOTÃO LOCALIZAÇÃO */}
-            <button
-              className="btn_sincronizacao"
-              onClick={sincronizarUsuario}
-            >
-              Minha Localização
-            </button>
-          </aside>
-
-          {/* MAPA */}
-          <div className="map-area">
-            <div id="map"></div>
+              })
+            ) : (
+              <div className="empty-state-rpg">Nenhum local encontrado nos mapas...</div>
+            )}
           </div>
+
+          <button className="btn-gps-rpg" onClick={sincronizarUsuario}>
+            <span className="gps-icon">📍</span> Sincronizar Bússola
+          </button>
+        </div>
+
+        <div className="map-viewer-container">
+          <div id="map" className="rpg-map-frame"></div>
+          <div className="map-overlay-vignette"></div>
         </div>
       </main>
     </div>
