@@ -803,3 +803,73 @@ body {
   background: rgba(163, 69, 245, 0.1);
   border-left: 3px solid #A345F5;
 }
+/* ================= USER SELF IDENTITY IN SIDEBAR ================= */
+.user-self-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: rgba(163, 69, 245, 0.08);
+  border: 1px solid rgba(163, 69, 245, 0.15);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  transition: transform 0.2s ease;
+}
+
+.user-self-profile:hover {
+  background: rgba(163, 69, 245, 0.12);
+  transform: translateX(2px);
+}
+
+.user-self-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--violet-500);
+  object-fit: cover;
+  box-shadow: 0 0 10px rgba(163, 69, 245, 0.3);
+}
+
+.user-self-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-self-info h6 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.user-self-grimorio {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #e5d5ff; /* Lilás mais claro e visível */
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CLASSES PARA O GRIMÓRIO NA SIDEBAR E HEADER */
+.user-grimorio-sidebar {
+  font-size: 13px; 
+  color: #e5d5ff; 
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-style: italic;
+  margin: 0 0 4px;
+}
+
+.user-grimorio-header {
+  font-size: 14px;
+  color: #e5d5ff;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-style: italic;
+  margin: 0;
+}
+

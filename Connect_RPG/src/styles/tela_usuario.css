@@ -691,3 +691,67 @@ html, body, .app-bg {
 .level-up-content { display: flex; flex-direction: column; }
 .level-up-title { font-weight: 900; color: #a345f5; letter-spacing: 2px; font-size: 1.2rem; }
 .level-up-msg { color: #fff; font-weight: 600; font-size: 0.9rem; }
+
+
+/* ================= PREMIUM CURIOSITY CARD ================= */
+.premium-curiosity-card {
+  position: relative;
+  background: #413363; /* Cor solicitada: #413363 */
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.premium-curiosity-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(189, 131, 242, 0.4);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.curiosidade-fato-text {
+  color: #dbd2e5;
+  font-size: 1.35rem;
+  line-height: 1.7;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 15px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.decor-line {
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(90deg, #bd83f2, transparent);
+  border-radius: 2px;
+}
+
+/* Page Indicator inside Premium Card */
+.premium-curiosity-card .page-indicator {
+  display: flex;
+  gap: 8px;
+}
+
+.premium-curiosity-card .page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+}
+
+.premium-curiosity-card .page-dot.active {
+  background: #bd83f2;
+  width: 24px;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(189, 131, 242, 0.6);
+}
+
+@media (max-width: 991px) {
+  .curiosidade-fato-text {
+    font-size: 1.15rem;
+    text-align: center;
+  }
+}
+

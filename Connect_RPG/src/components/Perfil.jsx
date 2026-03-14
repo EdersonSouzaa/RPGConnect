@@ -21,14 +21,32 @@ export default function Perfil() {
   const uploadInputRef = useRef(null);
 
   useEffect(() => {
-    const emailLogado = sessionStorage.getItem('usuarioAtualEmail') || 
-                        localStorage.getItem('usuarioAtualEmail') || 
-                        "Aventureiro@RPGConnect.com";
-    setUsuarioEmail(emailLogado);
-    setAvatar(localStorage.getItem(`avatar_${emailLogado}`));
-    setNome(localStorage.getItem(`nome_${emailLogado}`) || "");
-    setBio(localStorage.getItem(`bio_${emailLogado}`) || "");
-    setJogos(localStorage.getItem(`jogos_${emailLogado}`) || "");
+    const dadosStored = localStorage.getItem("usuarioLogado");
+    if (dadosStored) {
+      try {
+        const usuarioObj = JSON.parse(dadosStored);
+        const email = usuarioObj.email || "anon"; // Usar o mesmo fallback "anon" do Dashboard
+        setUsuarioEmail(email);
+        
+        // Sincronizar busca de nome
+        const savedNome = localStorage.getItem(`nome_${email}`);
+        setNome(savedNome || usuarioObj.nome || "Aventureiro");
+        
+        const savedBio = localStorage.getItem(`bio_${email}`);
+        setBio(savedBio || "");
+        
+        const savedJogos = localStorage.getItem(`jogos_${email}`);
+        setJogos(savedJogos || "");
+        
+        // Busca agressiva pelo avatar - Mesma lógica que funcionou no Dashboard
+        const savedAvatar = localStorage.getItem(`avatar_${email}`);
+        const avatarUrl = savedAvatar || usuarioObj.avatar || usuarioObj.foto || usuarioObj.img || usuarioObj.profile_image || usuarioObj.photoURL;
+        setAvatar(avatarUrl || null);
+        
+      } catch (error) {
+        console.error("Erro ao carregar dados do usuário:", error);
+      }
+    }
   }, []);
 
   const exibirAlerta = (msg, tipo) => {
@@ -55,10 +73,47 @@ export default function Perfil() {
       exibirAlerta('Por favor, preencha todos os campos.', 'danger');
       return;
     }
+    
+    // Salvar em chaves individuais (legado/específico)
     localStorage.setItem(`nome_${usuarioEmail}`, nome);
     localStorage.setItem(`bio_${usuarioEmail}`, bio);
     localStorage.setItem(`jogos_${usuarioEmail}`, jogos);
-    exibirAlerta('Perfil salvo com sucesso!', 'success');
+    
+    // Sincronizar com o objeto central usuarioLogado para outros componentes (como o CHAT)
+    const dadosStored = localStorage.getItem("usuarioLogado");
+    if (dadosStored) {
+      try {
+        const usuarioObj = JSON.parse(dadosStored);
+        const usuarioAtualizado = { 
+          ...usuarioObj, 
+          nome: nome,
+          bio: bio,
+          jogos: jogos,
+          avatar: avatar // Garantir que o avatar mais recente também esteja aqui
+        };
+        localStorage.setItem("usuarioLogado", JSON.stringify(usuarioAtualizado));
+
+        // 🔥 NOVA PARTE: Sincronizar com o Servidor para que outros usuários vejam!
+        fetch("http://localhost:8080/usuarios/perfil-update", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: usuarioObj.id,
+            nome: nome,
+            bio: bio,
+            jogos: jogos,
+            avatar: avatar // 🔥 Enviar a foto para o servidor
+          })
+        }).then(res => res.json())
+          .then(data => console.log("✅ Sincronizado com o servidor:", data))
+          .catch(err => console.error("❌ Erro ao sincronizar com servidor:", err));
+
+      } catch (err) {
+        console.error("Erro ao sincronizar usuarioLogado:", err);
+      }
+    }
+
+    exibirAlerta('Alterações salvas com sucesso!', 'success');
   };
 
   const autoResize = (e) => {
@@ -112,10 +167,18 @@ export default function Perfil() {
           <div className="profile-header mb-4">
             <div 
               className="avatar_usuario" 
-              style={{ backgroundImage: avatar ? `url(${avatar})` : 'none' }}
               onClick={() => uploadInputRef.current.click()}
+              style={{ overflow: 'hidden', position: 'relative' }}
             >
-              {!avatar && <span className="plus-icon">+</span>}
+              {avatar ? (
+                <img 
+                  src={avatar} 
+                  alt="Avatar" 
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                />
+              ) : (
+                <span className="plus-icon">+</span>
+              )}
             </div>
             <input type="file" ref={uploadInputRef} onChange={handleUploadAvatar} accept="image/*" className="d-none" />
             
@@ -128,8 +191,8 @@ export default function Perfil() {
           <div className="info-grid">
             <div className="chat-card">
               <p className="chat-title">NOME DO PERSONAGEM</p>
-              <input type="text" className="chat-subtitle" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome..." />
-              <p className="chat-user-email">{usuarioEmail}</p>
+              <input type="text" className="chat-subtitle" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={nome || "Seu nome..."} />
+              <p className="chat-user-email"></p>
             </div>
 
             <div className="chat-card">

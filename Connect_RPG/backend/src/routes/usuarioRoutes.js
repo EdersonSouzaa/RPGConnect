@@ -29,7 +29,7 @@ export default function createUserRoutes(io) {
     const { email, senha } = req.body;
     try {
       const result = await db.query(
-        "SELECT id, nome, email FROM usuarios WHERE email = $1 AND senha = $2",
+        "SELECT id, nome, email, jogos, avatar FROM usuarios WHERE email = $1 AND senha = $2",
         [email, senha]
       );
 
@@ -49,7 +49,7 @@ export default function createUserRoutes(io) {
     try {
       const { usuarioId } = req.query;
       const result = await db.query(
-        `SELECT u.id::INTEGER as id, u.nome, 
+        `SELECT u.id::INTEGER as id, u.nome, u.jogos, u.avatar,
          (SELECT conteudo FROM mensagens m 
           WHERE (m.remetente_id = $1 AND m.destinatario_id = u.id) 
              OR (m.remetente_id = u.id AND m.destinatario_id = $1) 
@@ -83,6 +83,21 @@ export default function createUserRoutes(io) {
       res.json(result.rows);
     } catch (error) {
       res.status(500).json({ error: "Erro ao carregar histórico." });
+    }
+  });
+
+
+  router.put("/perfil-update", async (req, res) => {
+    const { id, nome, bio, jogos, avatar } = req.body;
+    try {
+      await db.query(
+        "UPDATE usuarios SET nome = $1, jogos = $2, avatar = $3 WHERE id = $4",
+        [nome, jogos, avatar, id]
+      );
+      res.json({ message: "Perfil atualizado no servidor com sucesso!" });
+    } catch (error) {
+      console.error("Erro ao atualizar perfil:", error);
+      res.status(500).json({ error: "Erro ao sincronizar perfil com o servidor." });
     }
   });
 

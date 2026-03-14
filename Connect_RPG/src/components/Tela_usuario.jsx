@@ -130,6 +130,25 @@ const classesRPG = [
   }
 ];
 
+const curiosidadesRPG = [
+  {
+    titulo: "O Primeiro RPG",
+    fato: "Dungeons & Dragons, o primeiro RPG comercial, foi publicado em 1974 por Gary Gygax e Dave Arneson."
+  },
+  {
+    titulo: "Origem dos Dados",
+    fato: "Os dados de 20 lados (d20) já existiam no Antigo Egito, embora não fossem usados para jogos de RPG na época."
+  },
+  {
+    titulo: "Impacto Cultural",
+    fato: "O 'Efeito Stranger Things' trouxe milhões de novos jogadores ao hobby na última década."
+  },
+  {
+    titulo: "Poder da Imaginação",
+    fato: "Estudos sugerem que jogar RPG ajuda a desenvolver empatia, resolução de problemas e habilidades sociais."
+  }
+];
+
 // Função de Hashing Robusta (Digital DNA) para garantir unicidade absoluta
 const getDeterministicClass = (nome, email, id) => {
   // Criamos uma semente única combinando todos os atributos do usuário disponível
@@ -138,12 +157,10 @@ const getDeterministicClass = (nome, email, id) => {
   
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
-    // Algoritmo de deslocamento de bits para espalhar bem os valores
     hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-    hash |= 0; // Converte para inteiro de 32 bits
+    hash |= 0;
   }
   
-  // Usamos um salt adicional para evitar colisões simples com strings curtas
   const saltedHash = Math.abs(hash * 31);
   const index = saltedHash % classesRPG.length;
   return classesRPG[index];
@@ -160,11 +177,19 @@ const TelaUsuario = () => {
 
   const dadosStored = localStorage.getItem("usuarioLogado");
   let nomeParaExibir = "Aventureiro";
+  let avatarParaExibir = null;
 
   if (dadosStored) {
     try {
       const usuarioObj = JSON.parse(dadosStored);
-      nomeParaExibir = usuarioObj.nome.replace(/[0-9]/g, "");
+      nomeParaExibir = (usuarioObj.nome || "Aventureiro").replace(/[0-9]/g, "");
+      const email = usuarioObj.email || "anon";
+      avatarParaExibir = localStorage.getItem(`avatar_${email}`) || 
+                         usuarioObj.avatar || 
+                         usuarioObj.foto || 
+                         usuarioObj.img || 
+                         usuarioObj.profile_image || 
+                         usuarioObj.photoURL;
     } catch (error) {
       console.error("Erro ao processar dados do usuário:", error);
     }
@@ -183,7 +208,6 @@ const TelaUsuario = () => {
 
     linksProtegidos.forEach((link) => link.addEventListener("click", handleClick));
 
-    // Limpa info de rota do mapa caso tenha sobrado
     const infoRota = document.getElementById("info-rota");
     if (infoRota) infoRota.remove();
 
@@ -192,38 +216,27 @@ const TelaUsuario = () => {
 
   return (
     <div className="app-bg min-vh-100 pb-5">
-      
-      {/* ===== NOVA NAVBAR PADRONIZADA ===== */}
       <header className="main-header">
         <div className="container header-container">
-          
-          {/* LADO ESQUERDO: LOGO */}
           <div className="header-left">
             <Link className="brand" to="/inicio">
               <img src={logo} alt="Logo" className="nav-logo-img" />
               <span className="brand-text">RPG CONNECT</span>
             </Link>
           </div>
-
-          {/* LADO DIREITO: BOTÃO E LINKS */}
           <div className="header-right">
             <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
               <button className="btn-join">Inicio</button>
             </Link>
-            
             <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
               <img src={iconMapa} alt="Mapa" /> Mapa
             </Link>
-
             <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
               <img src={iconChat} alt="Chat" /> Chat
             </Link>
-
             <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
               <img src={iconPerfil} alt="Perfil" /> Perfil
             </Link>
-
-            {/* LOGOUT INTEGRADO */}
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button className="btn_deslogar">
@@ -246,9 +259,8 @@ const TelaUsuario = () => {
           </div>
         </div>
       </header>
-
       <main className="container mt-5 pt-3">
-        <HeaderUsuario nome={nomeParaExibir} />
+        <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} />
         <AcessoRapido />
         <ConteudoUsuario />
       </main>
@@ -256,13 +268,14 @@ const TelaUsuario = () => {
   );
 };
 
-/* ========================= */
-/* ===== COMPONENTES AUXILIARES ===== */
-
-const HeaderUsuario = ({ nome }) => (
+const HeaderUsuario = ({ nome, avatar }) => (
   <header className="d-flex align-items-center mb-5">
     <div className="avatar-wrapper">
-      <img src="https://i.imgur.com/8Km9tLL.png" alt="User" />
+      {avatar ? (
+        <img src={avatar} alt="User" style={{ objectFit: 'cover' }} />
+      ) : (
+        <img src="https://i.imgur.com/8Km9tLL.png" alt="User" />
+      )}
     </div>
     <div className="ms-3">
       <h1 className="h2 mb-0 text-white fw-bold">Olá, {nome}</h1>
@@ -294,12 +307,10 @@ const ConteudoUsuario = () => {
     if (!dadosStored) return;
     try {
       const usuarioObj = JSON.parse(dadosStored);
-      // Carregar Classe com Digital DNA (ID + Nome + Email para unicidade total)
       const identificadorChave = usuarioObj.id || usuarioObj.email || "visitante";
       const chaveClasse = `classe_${identificadorChave}`;
       let classeSalva = localStorage.getItem(chaveClasse);
       
-      // Sempre calculamos a classe determinística atualizada para checar sincronia
       const classeIdeal = getDeterministicClass(usuarioObj.nome, usuarioObj.email, usuarioObj.id);
       
       if (!classeSalva) {
@@ -307,7 +318,6 @@ const ConteudoUsuario = () => {
         setClasse(classeIdeal);
       } else {
         const parsedClass = JSON.parse(classeSalva);
-        // Se a classe salva for antiga ou diferente da "Ideal" (DNA atualizado), atualizamos
         if (!parsedClass || !parsedClass.skills || !parsedClass.stats || parsedClass.nome === "Paladino") {
           localStorage.setItem(chaveClasse, JSON.stringify(classeIdeal));
           setClasse(classeIdeal);
@@ -316,13 +326,11 @@ const ConteudoUsuario = () => {
         }
       }
 
-      // Carregar Favoritos com a chave correta
       const chaveFavoritos = `favoritos_${identificadorChave}`;
       const salvos = localStorage.getItem(chaveFavoritos);
       const favs = salvos ? JSON.parse(salvos) : [];
       setJogosFavoritos(favs);
 
-      // --- 1. Lógica de Login Diário (20 XP) ---
       const hoje = new Date().toDateString();
       const userKey = usuarioObj.id || usuarioObj.email;
       const ultimaVisita = localStorage.getItem(`last_visit_${userKey}`);
@@ -331,7 +339,6 @@ const ConteudoUsuario = () => {
         localStorage.setItem(`last_visit_${userKey}`, hoje);
       }
 
-      // --- 2. Lógica de Bonus Favoritos (50 XP) ---
       if (favs.length === 3) {
         claimUniqueBonus("favorites_full", 50);
       }
@@ -352,7 +359,6 @@ const ConteudoUsuario = () => {
     localStorage.setItem(chaveFavoritos, JSON.stringify(novosFavoritos));
     setJogosFavoritos(novosFavoritos);
     
-    // Bônus imediato ao completar 3 jogos
     if (novosFavoritos.length === 3) {
       claimUniqueBonus("favorites_full", 50);
     }
@@ -414,13 +420,11 @@ const ConteudoUsuario = () => {
         </div>
       </section>
 
-      {/* Modal de Seleção de Jogos */}
       {modalAberto && (
         <div className="modal_jogos_overlay">
           <div className="modal_jogos_content">
             <h3 className="modal_titulo_roxo">Escolha seus Favoritos</h3>
             <p className="modal_subtitulo">Selecione até 3 jogos que você mais gosta</p>
-            
             <div className="modal_jogos_grid">
               {LISTA_JOGOS.map(jogo => {
                 const selecionado = jogosFavoritos.find(j => j.id === jogo.id);
@@ -437,7 +441,6 @@ const ConteudoUsuario = () => {
                 );
               })}
             </div>
-
             <button className="btn_fechar_modal" onClick={() => setModalAberto(false)}>Concluir</button>
           </div>
         </div>
@@ -449,17 +452,13 @@ const ConteudoUsuario = () => {
           <div className="premium-class-card" style={{ "--item-color": classe.cor }}>
             <div className="class-card-glow"></div>
             <div className="class-card-content p-4 p-md-5">
-              
               <div className="row g-4 align-items-stretch">
-                {/* Lado Esquerdo: Perfil */}
                 <div className="col-lg-4 text-center border-end-custom d-flex flex-column justify-content-center">
                   <div className="class-icon-wrapper mb-3">
                     <img src={classe.imagem} alt={classe.nome} />
                   </div>
                   <h2 className="class-name-title mb-2">{classe.nome}</h2>
                   <div className="class-badge">Nível {levelInfo.level}</div>
-                  
-                  {/* Barra de Progresso de XP */}
                   <div className="xp-container mt-3 mx-auto" style={{ maxWidth: '180px' }}>
                     <div className="d-flex justify-content-between small opacity-75 mb-1" style={{ fontSize: '10px' }}>
                       <span>XP: {levelInfo.xp}</span>
@@ -475,13 +474,10 @@ const ConteudoUsuario = () => {
                     </div>
                   </div>
                 </div>
-
-                {/* Meio: Conhecimento */}
                 <div className="col-lg-4 px-lg-4 border-end-custom">
                    <div className="h-100 d-flex flex-column justify-content-center">
                      <h5 className="section-subtitle">Bio da Classe</h5>
                      <p className="class-bio-text">{classe.descricao}</p>
-                     
                      <h5 className="section-subtitle mt-2">Habilidades Especiais</h5>
                      <div className="skills-container">
                        {classe.skills && Array.isArray(classe.skills) && classe.skills.map((skill, i) => (
@@ -490,8 +486,6 @@ const ConteudoUsuario = () => {
                      </div>
                    </div>
                 </div>
-
-                {/* Lado Direito: Atributos de Combate */}
                 <div className="col-lg-4 ps-lg-4 d-flex flex-column justify-content-center">
                   <h5 className="section-subtitle">Ficha de Atributos</h5>
                   <div className="stats-grid">
@@ -502,11 +496,65 @@ const ConteudoUsuario = () => {
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
       </section>
+
+      <section className="mt-5">
+        <CuriosidadeRPG />
+      </section>
+    </div>
+  );
+};
+
+const CuriosidadeRPG = () => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % curiosidadesRPG.length);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const curio = curiosidadesRPG[index];
+
+  return (
+    <div className="curiosidade-container">
+      <h4 className="text-center text-white mb-4 fw-bold">Segredos do Multiverso</h4>
+      <div className="premium-curiosity-card" style={{ "--item-color": "#bd83f2" }}>
+        <div className="class-card-glow"></div>
+        <div className="class-card-content p-4 p-md-5">
+          <div className="row g-4 align-items-center">
+            {/* Lado Esquerdo: Identidade do Fato */}
+            <div className="col-lg-4 text-center border-end-custom d-flex flex-column justify-content-center">
+              <div className="class-icon-wrapper mb-3">
+                <img src={bookPhoto} alt="Book" />
+              </div>
+              <h2 className="class-name-title mb-2">{curio.titulo}</h2>
+              <div className="class-badge">Curiosidade</div>
+              
+              <div className="page-indicator justify-content-center mt-3">
+                {curiosidadesRPG.map((_, i) => (
+                  <div key={i} className={`page-dot ${i === index ? 'active' : ''}`}></div>
+                ))}
+              </div>
+            </div>
+
+            {/* Lado Direito: O Conhecimento */}
+            <div className="col-lg-8 ps-lg-5">
+              <div className="h-100 d-flex flex-column justify-content-center">
+                <h5 className="section-subtitle">Você Sabia?</h5>
+                <p className="curiosidade-fato-text">"{curio.fato}"</p>
+                
+                <div className="decor-line mt-3"></div>
+                <p className="small opacity-50 mt-2 mb-0 italic">Descubra mais segredos a cada 10 segundos...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

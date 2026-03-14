@@ -365,6 +365,18 @@ export default function ChatPage() {
             <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>＋ Criar grupo</button>
           </div>
 
+          <div className="user-self-profile">
+            <img 
+              src={usuarioLogado.avatar || `https://ui-avatars.com/api/?name=${usuarioLogado.nome || 'User'}&background=random`} 
+              className="user-self-avatar" 
+              alt="Me"
+            />
+            <div className="user-self-info">
+              <h6>{usuarioLogado.nome || "Meu Perfil"}</h6>
+              <p className="user-self-grimorio">{usuarioLogado.jogos || "Sem jogos no grimório"}</p>
+            </div>
+          </div>
+
           <div className="tabs">
             <button className={`tab-btn ${activeTab === "conversas" ? "active" : ""}`} onClick={() => setActiveTab("conversas")}>
               <img src={groupMembers} width={22} alt="" /> Conversas
@@ -385,11 +397,17 @@ export default function ChatPage() {
                       onClick={() => setUsuarioSelecionado(user)}
                     >
                       <div className="chat-avatar">
-                        <img src={`https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} alt="" />
+                        <img 
+                          src={user.avatar || `https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} 
+                          alt="" 
+                        />
                         <span className="online-dot"></span>
                       </div>
                       <div className="chat-info">
                         <h6>{user.nome || "Usuário"}</h6>
+                        <p className="user-grimorio-sidebar">
+                          {user.jogos || ""}
+                        </p>
                         {usuarioSelecionado?.id === user.id ? (
                           <p className="chat-last-message" style={{ color: '#A345F5', fontWeight: 600 }}>Conversa ativa</p>
                         ) : (
@@ -415,10 +433,18 @@ export default function ChatPage() {
                 {usuariosOnline.filter(u => (u.nome || "").toLowerCase().includes((searchTerm || "").toLowerCase())).map((user) => (
                   <div key={user.id} className="chat-item" onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); }}>
                     <div className="chat-avatar">
-                      <img src={`https://ui-avatars.com/api/?name=${user.nome || "User"}&background=random`} alt="" />
+                      <img 
+                        src={user.avatar || `https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} 
+                        alt="" 
+                      />
                       <span className="online-dot"></span>
                     </div>
-                    <div className="chat-info"><h6>{user.nome || "Usuário"}</h6></div>
+                    <div className="chat-info">
+                      <h6>{user.nome || "Usuário"}</h6>
+                      <p className="user-grimorio-sidebar">
+                        {user.jogos || ""}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -436,11 +462,17 @@ export default function ChatPage() {
               <div className="chat-window">
                 <div className="chat-header-top">
                   <div className="chat-header-avatar">
-                     {usuarioSelecionado.nome.charAt(0)}
+                     {usuarioSelecionado.avatar ? (
+                       <img src={usuarioSelecionado.avatar} alt="" style={{width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover'}} />
+                     ) : (
+                       usuarioSelecionado.nome.charAt(0)
+                     )}
                   </div>
                   <div className="chat-header-info">
                     <h5>{usuarioSelecionado.nome}</h5>
-                    <span className="chat-status">• Online</span>
+                    <p className="user-grimorio-header">
+                      {usuarioSelecionado.jogos || "Aventureiro sem grimório"}
+                    </p>
                   </div>
                 </div>
                 <div className="chat-messages">

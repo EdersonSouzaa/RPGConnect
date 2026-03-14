@@ -90,13 +90,20 @@
     border-radius: 18px;
     background-color: #0d0514;
     border: 2px solid #A345F5;
-    background-size: cover;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 2rem;
+    font-size: 2.5rem;
     color: #A345F5;
+    position: relative;
+}
+
+.plus-icon {
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .user-name-title {
@@ -167,3 +174,32 @@
     filter: brightness(1.2);
     transform: translateY(-2px);
 }
+/* ================= ALERTAS CUSTOMIZADOS (TOP RIGHT) ================= */
+.alert-custom {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 9999 !important;
+    min-width: 300px;
+    max-width: 400px;
+    background: linear-gradient(135deg, #A345F5 0%, #7c3aed 100%) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5) !important;
+    padding: 16px 20px !important;
+    font-weight: 500 !important;
+    animation: slideInFromRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
