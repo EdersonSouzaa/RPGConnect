@@ -873,3 +873,23 @@ body {
   margin: 0;
 }
 
+/* LEVEL BADGES IN CHAT */
+.chat-level-badge {
+  background: linear-gradient(135deg, #a345f5 0%, #632bd6 100%);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(163, 69, 245, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.chat-level-badge.mini {
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  border-radius: 4px;
+}
+
+

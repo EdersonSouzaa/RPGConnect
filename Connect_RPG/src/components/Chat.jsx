@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
-import { addXP } from "../js/xp";
+import { addXP, getUserLevel } from "../js/xp";
 import "../styles/chat.css";
 
 /* ===== ATIVOS ===== */
@@ -22,9 +22,18 @@ export default function ChatPage() {
   const [mensagens, setMensagens] = useState([]); 
   const [usuariosOnline, setUsuariosOnline] = useState([]);
   const [usuarioDigitando, setUsuarioDigitando] = useState(false);
+  const [meuLevel, setMeuLevel] = useState(1);
   const typingTimeoutRef = useRef(null);
   
   const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado")) || {};
+
+  // Atualiza o nível do usuário logado
+  useEffect(() => {
+    setMeuLevel(getUserLevel(usuarioLogado));
+    const handleXP = () => setMeuLevel(getUserLevel(usuarioLogado));
+    window.addEventListener("xpUpdated", handleXP);
+    return () => window.removeEventListener("xpUpdated", handleXP);
+  }, [usuarioLogado]);
   
   // Identificador Único Digital (ID + Email) para isolamento total
   const getParticipantKey = (u) => {
@@ -372,7 +381,10 @@ export default function ChatPage() {
               alt="Me"
             />
             <div className="user-self-info">
-              <h6>{usuarioLogado.nome || "Meu Perfil"}</h6>
+              <div className="d-flex align-items-center gap-2">
+                <h6>{usuarioLogado.nome || "Meu Perfil"}</h6>
+                <div className="chat-level-badge">LVL {meuLevel}</div>
+              </div>
               <p className="user-self-grimorio">{usuarioLogado.jogos || "Sem jogos no grimório"}</p>
             </div>
           </div>
@@ -404,7 +416,10 @@ export default function ChatPage() {
                         <span className="online-dot"></span>
                       </div>
                       <div className="chat-info">
-                        <h6>{user.nome || "Usuário"}</h6>
+                        <div className="d-flex align-items-center gap-2">
+                          <h6>{user.nome || "Usuário"}</h6>
+                          <div className="chat-level-badge mini">LVL {getUserLevel(user)}</div>
+                        </div>
                         <p className="user-grimorio-sidebar">
                           {user.jogos || ""}
                         </p>
@@ -440,7 +455,10 @@ export default function ChatPage() {
                       <span className="online-dot"></span>
                     </div>
                     <div className="chat-info">
-                      <h6>{user.nome || "Usuário"}</h6>
+                      <div className="d-flex align-items-center gap-2">
+                        <h6>{user.nome || "Usuário"}</h6>
+                        <div className="chat-level-badge mini">LVL {getUserLevel(user)}</div>
+                      </div>
                       <p className="user-grimorio-sidebar">
                         {user.jogos || ""}
                       </p>
@@ -469,7 +487,10 @@ export default function ChatPage() {
                      )}
                   </div>
                   <div className="chat-header-info">
-                    <h5>{usuarioSelecionado.nome}</h5>
+                    <div className="d-flex align-items-center gap-2">
+                      <h5>{usuarioSelecionado.nome}</h5>
+                      <div className="chat-level-badge">LVL {getUserLevel(usuarioSelecionado)}</div>
+                    </div>
                     <p className="user-grimorio-header">
                       {usuarioSelecionado.jogos || "Aventureiro sem grimório"}
                     </p>

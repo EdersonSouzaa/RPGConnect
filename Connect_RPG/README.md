@@ -1,16 +1,70 @@
-# React + Vite
+# ⚔️ RPGConnect — O Portal Definitivo do Aventureiro
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**RPGConnect** é uma plataforma completa e profissional desenvolvida para jogadores de RPG de mesa e entusiastas de board games. O sistema conecta jogadores a locais físicos, permite a formação de grupos via chat em tempo real e oferece um sistema de progressão de personagem (XP) integrado.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Principais Funcionalidades
 
-## React Compiler
+### 📍 Mapa do Mestre (Kingdom Explorer)
+Uma interface de mapa profissional e temática que permite:
+- **Exploração de Locais**: Encontre Guildas, Tavernas, Masmorras e Bibliotecas próximas.
+- **Categorização em Tempo Real**: Locais classificados por tipo com status dinâmicos (Portões Abertos, Caminho Bloqueado).
+- **Navegação Imersiva**: Sistema de rotas ("Zarpas para cá") com estética de diário de aventura.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 💬 Taberna Digital (Chat em Tempo Real)
+Sistema de comunicação robusto utilizando **Socket.io**:
+- **Privacidade Total**: Histórico de mensagens isolado por usuário e contato.
+- **Feedback Visual**: Indicadores de "Usuário digitando" e usuários online.
+- **Progressão Geográfica**: Ganho de XP por interação social.
 
-## Expanding the ESLint configuration
+### 🛡️ Painel do Herói (Dashboard & XP)
+Onde reside a identidade do jogador:
+- **Sistema de Nível**: Barra de XP e badges de nível premium integrados diretamente no cabeçalho.
+- **Identidade Heroica**: Cartões de perfi customizáveis com classes de RPG e sistemas favoritos.
+- **Sincronização Global**: Nível e XP consistentes em todas as telas do sistema.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 🚪 Portal de Acesso (Auth)
+- **Login & Cadastro**: Interface otimizada com layout "breathable", espaçamento equilibrado e validações em tempo real.
+- **Proteção de Rotas**: Acesso restrito a recursos da guilda apenas para aventureiros autenticados.
+
+---
+
+## 🎨 Design & Experiência (UI/UX)
+- **Tema Arcane Dark**: Paleta de cores baseada em Roxos Profundos, Violetas Arcanos e Acentos Dourados.
+- **Glassmorphism**: Efeitos de transparência e desfoque aplicados em sidebars e cards para um visual moderno.
+- **Consistência Global**: Navegação padronizada com ícones exclusivos (Espada para Dashboard) em todas as telas.
+
+---
+
+## 🛠️ Stack Tecnológica
+
+### Frontend
+- **React.js + Vite**: Desenvolvimento rápido e performance otimizada.
+- **Leaflet**: Motor para o mapa interativo.
+- **Framer Motion**: Animações suaves de interface e notificações.
+- **Bootstrap + Vanilla CSS**: Estrutura responsiva aliada a estilização premium customizada.
+
+### Backend
+- **Node.js & Express**: API REST rápida e confiável.
+- **Socket.io**: Comunicação bi-direcional em tempo real.
+- **Sistema de Portas Inteligente**: Scripts automatizados para limpeza de portas (`5173`, `8080`) garantindo estabilidade no ambiente de dev.
+
+---
+
+## 🛠️ Como Iniciar
+
+1. **Instale as dependências**:
+   ```bash
+   npm install
+   ```
+
+2. **Inicie o Ambiente de Desenvolvimento**:
+   ```bash
+   npm run dev
+   ```
+   *Nota: O sistema limpa automaticamente as portas em uso antes de iniciar o servidor.*
+
+---
+
+© 2026 RPG Connect — *Criado por aventureiros, para aventureiros.*

@@ -51,6 +51,16 @@ export const getLevelInfo = () => {
 };
 
 /**
+ * Retorna o nível de qualquer usuário baseado no seu ID/Email
+ */
+export const getUserLevel = (user) => {
+  if (!user) return 1;
+  const id = user.id || user.email || "anon";
+  const xp = parseInt(localStorage.getItem(`xp_${id}`)) || 0;
+  return Math.floor(xp / 100) + 1;
+};
+
+/**
  * Verifica bônus únicos (como o bônus de 3 jogos favoritos)
  */
 export const checkUniqueBonus = (bonusId) => {
