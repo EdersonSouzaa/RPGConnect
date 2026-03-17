@@ -21,6 +21,7 @@ import logoImg from "../assets/icone_logo.png";
 import iconInicio from "../assets/icone_botao_inicio.png";
 import iconChat from "../assets/chat_icon.png";
 import iconPerfil from "../assets/icone_perfil.png";
+import iconDashboard from "../assets/espadas_icone.png";
 import logo from "../assets/icone_logo.png";
 
 
@@ -79,8 +80,11 @@ export default function Mapa() {
             </Link>
           </div>
           <div className="header-right">
-            <Link to="/inicio" className="nav-icon-link">
-              <button className="btn-join">Painel Geral</button>
+            <Link to="/" className="nav-icon-link">
+              <button className="btn-join">Inicio</button>
+            </Link>
+            <Link to="/dashboard" className="nav-icon-link"> 
+              <img src={iconDashboard} alt="Dashboard" /> Dashboard 
             </Link>
             <Link to="/chat" className="nav-icon-link">
               <img src={iconChat} alt="Chat" /> Chat
