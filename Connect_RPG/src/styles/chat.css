@@ -75,7 +75,8 @@ body {
 .chat-layout {
   display: grid;
   grid-template-columns: 300px 1fr;
-  min-height: calc(100vh - 70px);
+  height: calc(100vh - 80px);
+  max-height: calc(100vh - 80px);
 }
 
 @media (max-width: 992px) {
@@ -88,6 +89,8 @@ body {
   background: var(--panel);
   border-right: 1px solid var(--divider);
   padding: 16px;
+  display: flex;
+  flex-direction: column;
 }
 
 .botao_criar_grupo {
@@ -150,6 +153,7 @@ body {
   flex-direction: column;
   height: 100%;
   padding: 0;
+  overflow: hidden;
 }
 
 .content-inner {
@@ -190,6 +194,7 @@ body {
   flex-direction: column;
   height: 100%;
   position: relative;
+  overflow: hidden;
 }
 
 .chat-header-top {

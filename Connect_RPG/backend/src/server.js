@@ -32,6 +32,7 @@ io.on("connection", (socket) => {
       );
 
       // Envia para o destinatário
+      console.log(`📤 Enviando mensagem de ${remetenteId} para ${destinatarioId}`);
       io.to(String(destinatarioId)).emit("receber_mensagem", data);
     } catch (err) {
       console.error("Erro ao processar socket:", err);

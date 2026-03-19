@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { io } from "socket.io-client";
 import { getLevelInfo, addXP, claimUniqueBonus } from "../js/xp";
 import "../styles/tela_usuario.css";
 
-// Assets
 import logo from "../assets/icone_logo.png";
 import iconInicio from "../assets/icone_botao_inicio.png";
 import iconMapa from "../assets/icone_mapa.png";
@@ -14,13 +14,13 @@ import plusIcon from "../assets/plus.png";
 import swordShield from "../assets/sword_shield.png";
 import logoutIcon from "../assets/logout.png";
 import iconeNotificacao from "../assets/notificacao.png";
+import NotificationSystem from "./NotificationSystem";
 import magicPhoto from "../assets/magic_character_photo.png";
 import adventurePhoto from "../assets/adventure.png";
 import rpgPhoto from "../assets/rpg_photo.png";
 import treasurePhoto from "../assets/treasure_chest_photo.png";
 import bookPhoto from "../assets/book.png";
 
-// Jogos Assets (Green versions)
 import catanImg from "../assets/catan_1.png";
 import ddImg from "../assets/dungeons_and_dragons_1.png";
 import ttrImg from "../assets/ticket_to_ride_1.png";
@@ -33,7 +33,6 @@ const LISTA_JOGOS = [
   { id: "war", nome: "War", imagem: warImg },
 ];
 
-// Popup
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -46,85 +45,84 @@ import {
   AlertDialogAction,
 } from "./alert-dialog";
 
-/* ===== LISTA DE CLASSES EXPANDIDA (10 CLASSES) ===== */
 const classesRPG = [
-  { 
-    nome: "Paladino", 
-    descricao: "Um guerreiro sagrado que utiliza a fé para proteger seus aliados.", 
-    imagem: swordShield, 
-    cor: "#ffd700", 
+  {
+    nome: "Paladino",
+    descricao: "Um guerreiro sagrado que utiliza a fé para proteger seus aliados.",
+    imagem: swordShield,
+    cor: "#ffd700",
     stats: { for: 85, int: 40, agi: 30, vit: 90 },
     skills: ["Escudo Divino", "Golpe Radiante"]
   },
-  { 
-    nome: "Mago Arcano", 
-    descricao: "Mestre das energias místicas, capaz de dobrar a realidade.", 
-    imagem: magicPhoto, 
-    cor: "#a345f5", 
+  {
+    nome: "Mago Arcano",
+    descricao: "Mestre das energias místicas, capaz de dobrar a realidade.",
+    imagem: magicPhoto,
+    cor: "#a345f5",
     stats: { for: 20, int: 95, agi: 40, vit: 35 },
     skills: ["Chuva de Meteoros", "Teletransporte"]
   },
-  { 
-    nome: "Explorador", 
-    descricao: "Vanguardista que desbrava terras desconhecidas em busca de glória.", 
-    imagem: adventurePhoto, 
-    cor: "#2ecc71", 
+  {
+    nome: "Explorador",
+    descricao: "Vanguardista que desbrava terras desconhecidas em busca de glória.",
+    imagem: adventurePhoto,
+    cor: "#2ecc71",
     stats: { for: 55, int: 60, agi: 85, vit: 70 },
     skills: ["Sexto Sentido", "Mestre de Terreno"]
   },
-  { 
-    nome: "Mestre de Armas", 
-    descricao: "Um veterano de mil batalhas que domina qualquer lâmina.", 
-    imagem: rpgPhoto, 
-    cor: "#e74c3c", 
+  {
+    nome: "Mestre de Armas",
+    descricao: "Um veterano de mil batalhas que domina qualquer lâmina.",
+    imagem: rpgPhoto,
+    cor: "#e74c3c",
     stats: { for: 90, int: 30, agi: 65, vit: 80 },
     skills: ["Corte Preciso", "Contra-Ataque"]
   },
-  { 
-    nome: "Guardião do Tesouro", 
-    descricao: "Protetor das relíquias mais raras, ninguém passa pelo seu escudo.", 
-    imagem: treasurePhoto, 
-    cor: "#f1c40f", 
+  {
+    nome: "Guardião do Tesouro",
+    descricao: "Protetor das relíquias mais raras, ninguém passa pelo seu escudo.",
+    imagem: treasurePhoto,
+    cor: "#f1c40f",
     stats: { for: 70, int: 50, agi: 35, vit: 95 },
     skills: ["Muralha de Ferro", "Olhar da Ganância"]
   },
-  { 
-    nome: "Escriba Místico", 
-    descricao: "Conhecedor de rituais antigos e segredos que o tempo esqueceu.", 
-    imagem: bookPhoto, 
-    cor: "#3498db", 
+  {
+    nome: "Escriba Místico",
+    descricao: "Conhecedor de rituais antigos e segredos que o tempo esqueceu.",
+    imagem: bookPhoto,
+    cor: "#3498db",
     stats: { for: 15, int: 98, agi: 30, vit: 40 },
     skills: ["Glifo de Proteção", "Invocação de Saber"]
   },
-  { 
-    nome: "Sombra Carmesim", 
-    descricao: "Especialista em infiltração que ataca de onde menos se espera.", 
-    imagem: iconPerfil, 
-    cor: "#4a4a4a", 
+  {
+    nome: "Sombra Carmesim",
+    descricao: "Especialista em infiltração que ataca de onde menos se espera.",
+    imagem: iconPerfil,
+    cor: "#4a4a4a",
     stats: { for: 45, int: 50, agi: 95, vit: 40 },
     skills: ["Passo das Sombras", "Ataque Crítico"]
   },
-  { 
-    nome: "Berserker Furioso", 
-    descricao: "Alimentado pela fúria, ignora a dor para destruir seus inimigos.", 
-    imagem: iconInicio, 
-    cor: "#ff4d4d", 
+  {
+    nome: "Berserker Furioso",
+    descricao: "Alimentado pela fúria, ignora a dor para destruir seus inimigos.",
+    imagem: iconInicio,
+    cor: "#ff4d4d",
     stats: { for: 95, int: 10, agi: 60, vit: 75 },
     skills: ["Grito de Guerra", "Fúria Incontrolável"]
   },
-  { 
-    nome: "Arquimago", 
-    descricao: "A forma definitiva do conhecimento místico e poder elemental.", 
-    imagem: iconDices, 
-    cor: "#8e44ad", 
+  {
+    nome: "Arquimago",
+    descricao: "A forma definitiva do conhecimento místico e poder elemental.",
+    imagem: iconDices,
+    cor: "#8e44ad",
     stats: { for: 25, int: 99, agi: 45, vit: 40 },
     skills: ["Buraco Negro", "Singularidade"]
   },
-  { 
-    nome: "Sentinela", 
-    descricao: "Atirador de elite que vigia as fronteiras do reino com olhos de águia.", 
-    imagem: logo, 
-    cor: "#16a085", 
+  {
+    nome: "Sentinela",
+    descricao: "Atirador de elite que vigia as fronteiras do reino com olhos de águia.",
+    imagem: logo,
+    cor: "#16a085",
     stats: { for: 40, int: 35, agi: 92, vit: 55 },
     skills: ["Olho de Rapina", "Tiro Perfurante"]
   }
@@ -149,18 +147,16 @@ const curiosidadesRPG = [
   }
 ];
 
-// Função de Hashing Robusta (Digital DNA) para garantir unicidade absoluta
 const getDeterministicClass = (nome, email, id) => {
-  // Criamos uma semente única combinando todos os atributos do usuário disponível
   const seed = `${nome || ""}-${email || ""}-${id || ""}`.toLowerCase();
   if (!seed || seed === "--") return classesRPG[0];
-  
+
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
     hash = ((hash << 5) - hash) + seed.charCodeAt(i);
     hash |= 0;
   }
-  
+
   const saltedHash = Math.abs(hash * 31);
   const index = saltedHash % classesRPG.length;
   return classesRPG[index];
@@ -168,6 +164,102 @@ const getDeterministicClass = (nome, email, id) => {
 
 const TelaUsuario = () => {
   const navigate = useNavigate();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [notificacoes, setNotificacoes] = useState(() => {
+    const saved = localStorage.getItem("dashboard_unread_notifications");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("dashboard_unread_notifications", JSON.stringify(notificacoes));
+    localStorage.setItem("dashboard_has_notification", notificacoes.length > 0);
+  }, [notificacoes]);
+
+  useEffect(() => {
+    const usuarioObj = JSON.parse(localStorage.getItem("usuarioLogado"));
+    if (!usuarioObj?.id) return;
+
+    const socket = io("http://localhost:8080", {
+      withCredentials: true,
+      transports: ["polling", "websocket"]
+    });
+
+    socket.on("connect", () => {
+      console.log("🔔 Socket Conectado no Dashboard! ID:", socket.id);
+      socket.emit("join", String(usuarioObj.id));
+    });
+
+    socket.on("receber_mensagem", (novaMsg) => {
+      console.log("📩 Notificação recebida no Dashboard:", novaMsg);
+
+      setNotificacoes(prev => {
+        const jaExiste = prev.some(n => n.id === novaMsg.id);
+        if (jaExiste) return prev;
+
+        return [...prev, {
+          id: novaMsg.id || Date.now() + Math.random(),
+          remetenteId: novaMsg.remetenteId,
+          conteudo: novaMsg.conteudo,
+          timestamp: novaMsg.timestamp,
+          nome: novaMsg.remetenteNome || "Novo Usuário"
+        }];
+      });
+    });
+
+    socket.on("disconnect", () => {
+      console.log("❌ Socket Desconectado do Dashboard");
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const checkUnreadMessages = async () => {
+      const usuarioObj = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuarioObj?.id) return;
+
+      try {
+        const response = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioObj.id}`);
+        const usuarios = await response.json();
+
+        const ultimaVisita = localStorage.getItem(`ultima_visita_chat_${usuarioObj.id}`) || 0;
+
+        const novasNotificacoes = usuarios
+          .filter(u => {
+            if (!u.ultimo_horario) return false;
+            return new Date(u.ultimo_horario).getTime() > new Date(ultimaVisita).getTime();
+          })
+          .map(u => ({
+            remetenteId: u.id,
+            nome: u.nome,
+            conteudo: u.ultima_mensagem,
+            timestamp: u.ultimo_horario
+          }));
+
+        if (novasNotificacoes.length > 0) {
+          console.log("🔔 Mensagens não lidas detectadas no início", novasNotificacoes);
+          setNotificacoes(novasNotificacoes);
+        }
+      } catch (err) {
+        console.error("Erro ao verificar mensagens iniciais:", err);
+      }
+    };
+
+    checkUnreadMessages();
+
+    const handleStorageChange = (e) => {
+      if (e.key === "dashboard_has_notification" && e.newValue === "false") {
+        setNotificacoes([]);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("usuarioLogado");
@@ -184,12 +276,12 @@ const TelaUsuario = () => {
       const usuarioObj = JSON.parse(dadosStored);
       nomeParaExibir = (usuarioObj.nome || "Aventureiro").replace(/[0-9]/g, "");
       const email = usuarioObj.email || "anon";
-      avatarParaExibir = localStorage.getItem(`avatar_${email}`) || 
-                         usuarioObj.avatar || 
-                         usuarioObj.foto || 
-                         usuarioObj.img || 
-                         usuarioObj.profile_image || 
-                         usuarioObj.photoURL;
+      avatarParaExibir = localStorage.getItem(`avatar_${email}`) ||
+        usuarioObj.avatar ||
+        usuarioObj.foto ||
+        usuarioObj.img ||
+        usuarioObj.profile_image ||
+        usuarioObj.photoURL;
     } catch (error) {
       console.error("Erro ao processar dados do usuário:", error);
     }
@@ -245,10 +337,13 @@ const TelaUsuario = () => {
             <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
               <img src={iconPerfil} alt="Perfil" /> Perfil
             </Link>
+
+            <NotificationSystem />
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button className="btn_deslogar">
-                  <img src={logoutIcon} alt="Sair" /> Deslogar
+                  <img src={logoutIcon} alt="Sair" />
                 </button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -267,6 +362,14 @@ const TelaUsuario = () => {
           </div>
         </div>
       </header>
+
+      {/* SIDEBAR DE NOTIFICAÇÕES */}
+      <NotificationSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        notificacoes={notificacoes}
+        setNotificacoes={setNotificacoes}
+      />
       <main className="container mt-5 pt-3">
         <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} levelInfo={levelInfo} />
         <AcessoRapido />
@@ -323,9 +426,9 @@ const ConteudoUsuario = ({ levelInfo }) => {
       const identificadorChave = usuarioObj.id || usuarioObj.email || "visitante";
       const chaveClasse = `classe_${identificadorChave}`;
       let classeSalva = localStorage.getItem(chaveClasse);
-      
+
       const classeIdeal = getDeterministicClass(usuarioObj.nome, usuarioObj.email, usuarioObj.id);
-      
+
       if (!classeSalva) {
         localStorage.setItem(chaveClasse, JSON.stringify(classeIdeal));
         setClasse(classeIdeal);
@@ -366,10 +469,10 @@ const ConteudoUsuario = ({ levelInfo }) => {
     const usuarioObj = JSON.parse(dadosStored);
     const identificador = usuarioObj.id || usuarioObj.email || usuarioObj.nome || "anon";
     const chaveFavoritos = `favoritos_${identificador}`;
-    
+
     localStorage.setItem(chaveFavoritos, JSON.stringify(novosFavoritos));
     setJogosFavoritos(novosFavoritos);
-    
+
     if (novosFavoritos.length === 3) {
       claimUniqueBonus("favorites_full", 50);
     }
@@ -414,9 +517,9 @@ const ConteudoUsuario = ({ levelInfo }) => {
                     </div>
                   ))}
                   {jogosFavoritos.length < 3 && (
-                     <div className="circulo_favoritos_pequeno" onClick={() => setModalAberto(true)}>
-                        <img src={plusIcon} alt="Adicionar" style={{ width: 20, height: 20 }} />
-                     </div>
+                    <div className="circulo_favoritos_pequeno" onClick={() => setModalAberto(true)}>
+                      <img src={plusIcon} alt="Adicionar" style={{ width: 20, height: 20 }} />
+                    </div>
                   )}
                 </div>
                 <button className="btn_editar_jogos" onClick={() => setModalAberto(true)}>Editar Favoritos</button>
@@ -435,8 +538,8 @@ const ConteudoUsuario = ({ levelInfo }) => {
               {LISTA_JOGOS.map(jogo => {
                 const selecionado = jogosFavoritos.find(j => j.id === jogo.id);
                 return (
-                  <div 
-                    key={jogo.id} 
+                  <div
+                    key={jogo.id}
                     className={`modal_jogo_card ${selecionado ? 'selecionado' : ''}`}
                     onClick={() => toggleJogo(jogo)}
                   >
@@ -466,16 +569,16 @@ const ConteudoUsuario = ({ levelInfo }) => {
                   <h2 className="class-name-title mb-2">{classe.nome}</h2>
                 </div>
                 <div className="col-lg-4 px-lg-4 border-end-custom">
-                   <div className="h-100 d-flex flex-column justify-content-center">
-                     <h5 className="section-subtitle">Bio da Classe</h5>
-                     <p className="class-bio-text">{classe.descricao}</p>
-                     <h5 className="section-subtitle mt-2">Habilidades Especiais</h5>
-                     <div className="skills-container">
-                       {classe.skills && Array.isArray(classe.skills) && classe.skills.map((skill, i) => (
-                         <span key={i} className="skill-pill">{skill}</span>
-                       ))}
-                     </div>
-                   </div>
+                  <div className="h-100 d-flex flex-column justify-content-center">
+                    <h5 className="section-subtitle">Bio da Classe</h5>
+                    <p className="class-bio-text">{classe.descricao}</p>
+                    <h5 className="section-subtitle mt-2">Habilidades Especiais</h5>
+                    <div className="skills-container">
+                      {classe.skills && Array.isArray(classe.skills) && classe.skills.map((skill, i) => (
+                        <span key={i} className="skill-pill">{skill}</span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 <div className="col-lg-4 ps-lg-4 d-flex flex-column justify-content-center">
                   <h5 className="section-subtitle">Ficha de Atributos</h5>
@@ -518,14 +621,13 @@ const CuriosidadeRPG = () => {
         <div className="class-card-glow"></div>
         <div className="class-card-content p-4 p-md-5">
           <div className="row g-4 align-items-center">
-            {/* Lado Esquerdo: Identidade do Fato */}
             <div className="col-lg-4 text-center border-end-custom d-flex flex-column justify-content-center">
               <div className="class-icon-wrapper mb-3">
                 <img src={bookPhoto} alt="Book" />
               </div>
               <h2 className="class-name-title mb-2">{curio.titulo}</h2>
               <div className="class-badge">Curiosidade</div>
-              
+
               <div className="page-indicator justify-content-center mt-3">
                 {curiosidadesRPG.map((_, i) => (
                   <div key={i} className={`page-dot ${i === index ? 'active' : ''}`}></div>
@@ -533,12 +635,11 @@ const CuriosidadeRPG = () => {
               </div>
             </div>
 
-            {/* Lado Direito: O Conhecimento */}
             <div className="col-lg-8 ps-lg-5">
               <div className="h-100 d-flex flex-column justify-content-center">
                 <h5 className="section-subtitle">Você Sabia?</h5>
                 <p className="curiosidade-fato-text">"{curio.fato}"</p>
-                
+
                 <div className="decor-line mt-3"></div>
                 <p className="small opacity-50 mt-2 mb-0 italic">Descubra mais segredos a cada 10 segundos...</p>
               </div>
@@ -578,6 +679,71 @@ const CardAcesso = ({ titulo, desc, img, rota }) => {
         </div>
       </div>
     </div>
+  );
+};
+
+const NotificationSidebar = ({ isOpen, onClose, notificacoes, setNotificacoes }) => {
+  const navigate = useNavigate();
+
+  const handleVerMensagem = (remetenteId) => {
+    setNotificacoes([]);
+    localStorage.setItem("dashboard_has_notification", "false");
+    navigate("/chat", { state: { autoSelectUserId: remetenteId } });
+    onClose();
+  };
+
+  return (
+    <>
+      <div className={`notification-sidebar-overlay ${isOpen ? "open" : ""}`} onClick={onClose}></div>
+      <aside className={`notification-sidebar ${isOpen ? "open" : ""}`}>
+        <div className="sidebar-header">
+          <h3 className="sidebar-title">Notificações</h3>
+          <button className="close-sidebar-btn" onClick={onClose}>&times;</button>
+        </div>
+
+        <div className="sidebar-content">
+          {notificacoes.length === 0 ? (
+            <div className="no-notifications">
+              <img src={iconeNotificacao} alt="Sino" className="empty-bell" />
+              <p>Nenhuma nova mensagem na sua jornada.</p>
+            </div>
+          ) : (
+            <div className="notification-list">
+              {Object.values(notificacoes.reduce((acc, n) => {
+                if (!acc[n.remetenteId]) acc[n.remetenteId] = { ...n, count: 0 };
+                acc[n.remetenteId].count++;
+                if (new Date(n.timestamp) > new Date(acc[n.remetenteId].timestamp)) {
+                  acc[n.remetenteId].conteudo = n.conteudo;
+                  acc[n.remetenteId].timestamp = n.timestamp;
+                }
+                return acc;
+              }, {})).map((notif, idx) => (
+                <div key={idx} className="notification-item" onClick={() => handleVerMensagem(notif.remetenteId)}>
+                  <div className="notif-avatar">
+                    {notif.nome?.charAt(0).toUpperCase() || "A"}
+                    {notif.count > 1 && <span className="notif-count-badge">{notif.count}</span>}
+                  </div>
+                  <div className="notif-info">
+                    <span className="notif-user">{notif.nome || "Aventureiro"}</span>
+                    <p className="notif-text">{notif.conteudo || "Enviou uma mensagem..."}</p>
+                    <span className="notif-time">
+                      {notif.timestamp ? new Date(notif.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Agora"}
+                    </span>
+                  </div>
+                  <div className="notif-action-icon">⚔️</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {notificacoes.length > 0 && (
+          <div className="sidebar-footer">
+            <button className="btn-clear-all" onClick={() => setNotificacoes([])}>Limpar Tudo</button>
+          </div>
+        )}
+      </aside>
+    </>
   );
 };
 

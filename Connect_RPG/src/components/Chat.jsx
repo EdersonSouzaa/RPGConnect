@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { io } from "socket.io-client";
 import { addXP, getUserLevel } from "../js/xp";
 import "../styles/chat.css";
@@ -10,9 +10,12 @@ import iconPerfil from "../assets/icone_perfil.png";
 import iconMapa from "../assets/icone_mapa.png";
 import chatImg from "../assets/imgchat.png";
 import groupMembers from "../assets/group_members.png";
+import iconDashboard from "../assets/espadas_icone.png";
 import searchIcon from "../assets/icon_search.png";
 
 export default function ChatPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("conversas");
   const [showModal, setShowModal] = useState(false);
   const [groupName, setGroupName] = useState("");
@@ -32,7 +35,21 @@ export default function ChatPage() {
     setMeuLevel(getUserLevel(usuarioLogado));
     const handleXP = () => setMeuLevel(getUserLevel(usuarioLogado));
     window.addEventListener("xpUpdated", handleXP);
-    return () => window.removeEventListener("xpUpdated", handleXP);
+
+    // Atualiza a última visita ao chat para limpar notificações no Dashboard
+    if (usuarioLogado.id) {
+      localStorage.setItem(`ultima_visita_chat_${usuarioLogado.id}`, new Date().toISOString());
+      localStorage.setItem("dashboard_has_notification", "false");
+      localStorage.setItem("dashboard_unread_notifications", "[]"); // Limpa a lista de mensagens
+    }
+
+    return () => {
+      window.removeEventListener("xpUpdated", handleXP);
+      // Atualiza também ao sair do chat
+      if (usuarioLogado.id) {
+        localStorage.setItem(`ultima_visita_chat_${usuarioLogado.id}`, new Date().toISOString());
+      }
+    };
   }, [usuarioLogado]);
   
   // Identificador Único Digital (ID + Email) para isolamento total
@@ -217,6 +234,20 @@ export default function ChatPage() {
     return () => clearInterval(interval);
   }, [usuarioLogado.id]);
 
+  // 2.1 AUTO-SELEÇÃO DE USUÁRIO (Vindo da notificação)
+  useEffect(() => {
+    const autoSelectId = location.state?.autoSelectUserId;
+    if (autoSelectId && usuariosOnline.length > 0) {
+      const targetUser = usuariosOnline.find(u => Number(u.id) === Number(autoSelectId));
+      if (targetUser) {
+        console.log("🎯 Auto-selecionando usuário vindo da notificação:", targetUser.nome);
+        setUsuarioSelecionado(targetUser);
+        // Limpa o state da navegação para não re-selecionar ao navegar internamente
+        window.history.replaceState({}, document.title);
+      }
+    }
+  }, [location.state, usuariosOnline]);
+
   // 3. CARREGAR HISTÓRICO AO TROCAR DE USUÁRIO E LIMPAR DIGITANDO
   useEffect(() => {
     setUsuarioDigitando(false);
@@ -290,6 +321,7 @@ export default function ChatPage() {
     const chatMessage = {
       id: idUnico,
       remetenteId: Number(usuarioLogado.id),
+      remetenteNome: usuarioLogado.nome,
       destinatarioId: Number(usuarioSelecionado.id),
       conteudo: mensagem.trim(),
       timestamp: new Date().toISOString()
@@ -362,6 +394,7 @@ export default function ChatPage() {
           </div>
           <div className="header-right">
              <Link to="/" className="nav-icon-link"> <button className="btn-join">Inicio</button> </Link>
+             <Link to="/dashboard" className="nav-icon-link"> <img src={iconDashboard} alt="" /> Dashboard </Link>
              <Link to="/mapa" className="nav-icon-link"> <img src={iconMapa} alt="" /> Mapa </Link>
              <Link to="/perfil" className="nav-icon-link"> <img src={iconPerfil} alt="" /> Perfil </Link>
           </div>
