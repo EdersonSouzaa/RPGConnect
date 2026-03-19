@@ -164,102 +164,7 @@ const getDeterministicClass = (nome, email, id) => {
 
 const TelaUsuario = () => {
   const navigate = useNavigate();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [notificacoes, setNotificacoes] = useState(() => {
-    const saved = localStorage.getItem("dashboard_unread_notifications");
-    return saved ? JSON.parse(saved) : [];
-  });
 
-  useEffect(() => {
-    localStorage.setItem("dashboard_unread_notifications", JSON.stringify(notificacoes));
-    localStorage.setItem("dashboard_has_notification", notificacoes.length > 0);
-  }, [notificacoes]);
-
-  useEffect(() => {
-    const usuarioObj = JSON.parse(localStorage.getItem("usuarioLogado"));
-    if (!usuarioObj?.id) return;
-
-    const socket = io("http://localhost:8080", {
-      withCredentials: true,
-      transports: ["polling", "websocket"]
-    });
-
-    socket.on("connect", () => {
-      console.log("🔔 Socket Conectado no Dashboard! ID:", socket.id);
-      socket.emit("join", String(usuarioObj.id));
-    });
-
-    socket.on("receber_mensagem", (novaMsg) => {
-      console.log("📩 Notificação recebida no Dashboard:", novaMsg);
-
-      setNotificacoes(prev => {
-        const jaExiste = prev.some(n => n.id === novaMsg.id);
-        if (jaExiste) return prev;
-
-        return [...prev, {
-          id: novaMsg.id || Date.now() + Math.random(),
-          remetenteId: novaMsg.remetenteId,
-          conteudo: novaMsg.conteudo,
-          timestamp: novaMsg.timestamp,
-          nome: novaMsg.remetenteNome || "Novo Usuário"
-        }];
-      });
-    });
-
-    socket.on("disconnect", () => {
-      console.log("❌ Socket Desconectado do Dashboard");
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    const checkUnreadMessages = async () => {
-      const usuarioObj = JSON.parse(localStorage.getItem("usuarioLogado"));
-      if (!usuarioObj?.id) return;
-
-      try {
-        const response = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioObj.id}`);
-        const usuarios = await response.json();
-
-        const ultimaVisita = localStorage.getItem(`ultima_visita_chat_${usuarioObj.id}`) || 0;
-
-        const novasNotificacoes = usuarios
-          .filter(u => {
-            if (!u.ultimo_horario) return false;
-            return new Date(u.ultimo_horario).getTime() > new Date(ultimaVisita).getTime();
-          })
-          .map(u => ({
-            remetenteId: u.id,
-            nome: u.nome,
-            conteudo: u.ultima_mensagem,
-            timestamp: u.ultimo_horario
-          }));
-
-        if (novasNotificacoes.length > 0) {
-          console.log("🔔 Mensagens não lidas detectadas no início", novasNotificacoes);
-          setNotificacoes(novasNotificacoes);
-        }
-      } catch (err) {
-        console.error("Erro ao verificar mensagens iniciais:", err);
-      }
-    };
-
-    checkUnreadMessages();
-
-    const handleStorageChange = (e) => {
-      if (e.key === "dashboard_has_notification" && e.newValue === "false") {
-        setNotificacoes([]);
-      }
-    };
-    window.addEventListener("storage", handleStorageChange);
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("usuarioLogado");
@@ -363,13 +268,6 @@ const TelaUsuario = () => {
         </div>
       </header>
 
-      {/* SIDEBAR DE NOTIFICAÇÕES */}
-      <NotificationSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-        notificacoes={notificacoes}
-        setNotificacoes={setNotificacoes}
-      />
       <main className="container mt-5 pt-3">
         <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} levelInfo={levelInfo} />
         <AcessoRapido />
@@ -679,71 +577,6 @@ const CardAcesso = ({ titulo, desc, img, rota }) => {
         </div>
       </div>
     </div>
-  );
-};
-
-const NotificationSidebar = ({ isOpen, onClose, notificacoes, setNotificacoes }) => {
-  const navigate = useNavigate();
-
-  const handleVerMensagem = (remetenteId) => {
-    setNotificacoes([]);
-    localStorage.setItem("dashboard_has_notification", "false");
-    navigate("/chat", { state: { autoSelectUserId: remetenteId } });
-    onClose();
-  };
-
-  return (
-    <>
-      <div className={`notification-sidebar-overlay ${isOpen ? "open" : ""}`} onClick={onClose}></div>
-      <aside className={`notification-sidebar ${isOpen ? "open" : ""}`}>
-        <div className="sidebar-header">
-          <h3 className="sidebar-title">Notificações</h3>
-          <button className="close-sidebar-btn" onClick={onClose}>&times;</button>
-        </div>
-
-        <div className="sidebar-content">
-          {notificacoes.length === 0 ? (
-            <div className="no-notifications">
-              <img src={iconeNotificacao} alt="Sino" className="empty-bell" />
-              <p>Nenhuma nova mensagem na sua jornada.</p>
-            </div>
-          ) : (
-            <div className="notification-list">
-              {Object.values(notificacoes.reduce((acc, n) => {
-                if (!acc[n.remetenteId]) acc[n.remetenteId] = { ...n, count: 0 };
-                acc[n.remetenteId].count++;
-                if (new Date(n.timestamp) > new Date(acc[n.remetenteId].timestamp)) {
-                  acc[n.remetenteId].conteudo = n.conteudo;
-                  acc[n.remetenteId].timestamp = n.timestamp;
-                }
-                return acc;
-              }, {})).map((notif, idx) => (
-                <div key={idx} className="notification-item" onClick={() => handleVerMensagem(notif.remetenteId)}>
-                  <div className="notif-avatar">
-                    {notif.nome?.charAt(0).toUpperCase() || "A"}
-                    {notif.count > 1 && <span className="notif-count-badge">{notif.count}</span>}
-                  </div>
-                  <div className="notif-info">
-                    <span className="notif-user">{notif.nome || "Aventureiro"}</span>
-                    <p className="notif-text">{notif.conteudo || "Enviou uma mensagem..."}</p>
-                    <span className="notif-time">
-                      {notif.timestamp ? new Date(notif.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Agora"}
-                    </span>
-                  </div>
-                  <div className="notif-action-icon">⚔️</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {notificacoes.length > 0 && (
-          <div className="sidebar-footer">
-            <button className="btn-clear-all" onClick={() => setNotificacoes([])}>Limpar Tudo</button>
-          </div>
-        )}
-      </aside>
-    </>
   );
 };
 

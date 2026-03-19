@@ -36,21 +36,26 @@ export default function ChatPage() {
     const handleXP = () => setMeuLevel(getUserLevel(usuarioLogado));
     window.addEventListener("xpUpdated", handleXP);
 
-    // Atualiza a última visita ao chat para limpar notificações no Dashboard
-    if (usuarioLogado.id) {
-      localStorage.setItem(`ultima_visita_chat_${usuarioLogado.id}`, new Date().toISOString());
-      localStorage.setItem("dashboard_has_notification", "false");
-      localStorage.setItem("dashboard_unread_notifications", "[]"); // Limpa a lista de mensagens
-    }
+    const checkAndSetVisit = () => {
+      if (usuarioLogado.id) {
+        const key = `ultima_visita_chat_${usuarioLogado.id}`;
+        const prev = new Date(localStorage.getItem(key)).getTime() || 0;
+        const current = Date.now() + 2000;
+        localStorage.setItem(key, new Date(Math.max(prev, current)).toISOString());
+        localStorage.setItem("dashboard_has_notification", "false");
+        localStorage.setItem("dashboard_unread_notifications", "[]");
+      }
+    };
+
+    // Atualiza a última visita ao chat na montagem
+    checkAndSetVisit();
 
     return () => {
       window.removeEventListener("xpUpdated", handleXP);
       // Atualiza também ao sair do chat
-      if (usuarioLogado.id) {
-        localStorage.setItem(`ultima_visita_chat_${usuarioLogado.id}`, new Date().toISOString());
-      }
+      checkAndSetVisit();
     };
-  }, [usuarioLogado]);
+  }, [usuarioLogado.id]);
   
   // Identificador Único Digital (ID + Email) para isolamento total
   const getParticipantKey = (u) => {
@@ -441,31 +446,32 @@ export default function ChatPage() {
                       className={`chat-item ${usuarioSelecionado?.id === user.id ? 'active-chat' : ''}`} 
                       onClick={() => setUsuarioSelecionado(user)}
                     >
-                      <div className="chat-avatar">
+                      <div style={{ position: "relative", flexShrink: 0 }}>
                         <img 
                           src={user.avatar || `https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} 
                           alt="" 
+                          style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid #7c3aed" }}
                         />
-                        <span className="online-dot"></span>
+                        <span style={{ position: "absolute", bottom: "0px", right: "0px", width: "12px", height: "12px", backgroundColor: "#22c55e", borderRadius: "50%", border: "2px solid #1a1236" }}></span>
                       </div>
-                      <div className="chat-info">
-                        <div className="d-flex align-items-center gap-2">
-                          <h6>{user.nome || "Usuário"}</h6>
-                          <div className="chat-level-badge mini">LVL {getUserLevel(user)}</div>
+                      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%", minWidth: 0 }}>
+                          <h6 title={user.nome || "Usuário"} style={{ margin: 0, fontWeight: 700, color: "#fff", fontSize: "16.5px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>{user.nome || "Usuário"}</h6>
+                          <div className="chat-level-badge" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>LVL {getUserLevel(user)}</div>
                         </div>
-                        <p className="user-grimorio-sidebar">
-                          {user.jogos || ""}
+                        <p style={{ fontSize: "12px", color: "#bd83f2", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
+                          {user.jogos || "Sem jogos no grimório"}
                         </p>
                         {usuarioSelecionado?.id === user.id ? (
-                          <p className="chat-last-message" style={{ color: '#A345F5', fontWeight: 600 }}>Conversa ativa</p>
+                          <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#A345F5", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>Conversa ativa</p>
                         ) : (
-                          <p className="chat-last-message">
+                          <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#9ca3af", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>
                             {user.ultima_mensagem || "Nenhuma mensagem ainda"}
                           </p>
                         )}
                       </div>
                       {user.ultimo_horario && (
-                        <div className="chat-time" style={{ fontSize: '11px', color: '#888', marginLeft: 'auto', alignSelf: 'flex-start' }}>
+                        <div style={{ fontSize: "11px", color: "#888", marginLeft: "auto", alignSelf: "flex-start", flexShrink: 0, marginTop: "2px" }}>
                           {formatarHora(user.ultimo_horario)}
                         </div>
                       )}
@@ -480,19 +486,20 @@ export default function ChatPage() {
                 <input type="text" placeholder="Pesquisar..." className="sidebar-search-field" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 {usuariosOnline.filter(u => (u.nome || "").toLowerCase().includes((searchTerm || "").toLowerCase())).map((user) => (
                   <div key={user.id} className="chat-item" onClick={() => { setUsuarioSelecionado(user); setActiveTab("conversas"); }}>
-                    <div className="chat-avatar">
+                    <div style={{ position: "relative", flexShrink: 0 }}>
                       <img 
                         src={user.avatar || `https://ui-avatars.com/api/?name=${user.nome || 'User'}&background=random`} 
                         alt="" 
+                        style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid #7c3aed" }}
                       />
-                      <span className="online-dot"></span>
+                      <span style={{ position: "absolute", bottom: "0px", right: "0px", width: "12px", height: "12px", backgroundColor: "#22c55e", borderRadius: "50%", border: "2px solid #1a1236" }}></span>
                     </div>
-                    <div className="chat-info">
-                      <div className="d-flex align-items-center gap-2">
-                        <h6>{user.nome || "Usuário"}</h6>
-                        <div className="chat-level-badge mini">LVL {getUserLevel(user)}</div>
+                    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%", minWidth: 0 }}>
+                        <h6 title={user.nome || "Usuário"} style={{ margin: 0, fontWeight: 700, color: "#fff", fontSize: "15px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>{user.nome || "Usuário"}</h6>
+                        <div className="chat-level-badge" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>LVL {getUserLevel(user)}</div>
                       </div>
-                      <p className="user-grimorio-sidebar">
+                      <p style={{ fontSize: "12px", color: "#bd83f2", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
                         {user.jogos || ""}
                       </p>
                     </div>

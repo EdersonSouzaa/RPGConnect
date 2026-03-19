@@ -74,7 +74,7 @@ body {
 
 .chat-layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 380px 1fr;
   height: calc(100vh - 80px);
   max-height: calc(100vh - 80px);
 }
@@ -214,6 +214,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
 .chat-header-info h5 {
@@ -221,9 +222,9 @@ body {
   font-size: 16px;
   font-weight: 600;
   color: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chat-status {
@@ -559,50 +560,82 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 50%;
+  border: 2px solid var(--violet-500);
   object-fit: cover;
 }
 
 .online-dot {
   position: absolute;
-  bottom: 3px;
-  right: 3px;
-  width: 10px;
-  height: 10px;
+  bottom: 0px;
+  right: 0px;
+  width: 12px;
+  height: 12px;
   background: #22c55e;
   border-radius: 50%;
-  border: 2px solid #1e1e2f;
+  border: 2px solid var(--panel);
 }
 
 .chat-info {
   flex: 1;
   min-width: 0;
-}
-
-.chat-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.chat-header h6 {
+.chat-info-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-info-header h6 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 15px;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-level-badge.mini {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .chat-time {
+  font-size: 11px;
+  color: #888;
+  margin-left: auto;
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.user-grimorio-sidebar {
   font-size: 12px;
-  color: #9ca3af;
+  color: #bd83f2;
+  margin: 2px 0 0;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-style: italic;
+  display: block;
 }
 
 .chat-last-message {
   margin: 2px 0 0;
   font-size: 13px;
   color: #9ca3af;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block;
 }
 
 .usuarios-online {

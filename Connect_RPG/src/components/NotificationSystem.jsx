@@ -97,11 +97,30 @@ const NotificationSystem = () => {
   }, []);
 
   const handleVerMensagem = (remetenteId) => {
+    const maxTs = notificacoes.reduce((m, n) => {
+      const ts = new Date(n.timestamp).getTime();
+      return ts > m ? ts : m;
+    }, Date.now());
+
     setNotificacoes([]);
     localStorage.setItem("dashboard_has_notification", "false");
     localStorage.setItem("dashboard_unread_notifications", "[]");
+    localStorage.setItem(`ultima_visita_chat_${usuarioObj.id}`, new Date(maxTs + 2000).toISOString());
+    
     navigate("/chat", { state: { autoSelectUserId: remetenteId } });
     setIsSidebarOpen(false);
+  };
+
+  const handleLimparTudo = () => {
+    const maxTs = notificacoes.reduce((m, n) => {
+      const ts = new Date(n.timestamp).getTime();
+      return ts > m ? ts : m;
+    }, Date.now());
+    
+    setNotificacoes([]);
+    localStorage.setItem("dashboard_has_notification", "false");
+    localStorage.setItem("dashboard_unread_notifications", "[]");
+    localStorage.setItem(`ultima_visita_chat_${usuarioObj.id}`, new Date(maxTs + 2000).toISOString());
   };
 
   const totalNotificacoes = notificacoes.length;
@@ -118,12 +137,16 @@ const NotificationSystem = () => {
           className="notif-bell-wrapper"
           animate={totalNotificacoes > 0 ? {
             rotate: [0, -15, 15, -15, 15, 0],
-          } : {}}
+          } : {
+            rotate: 0
+          }}
           transition={totalNotificacoes > 0 ? {
             repeat: Infinity,
             duration: 0.6,
             ease: "easeInOut"
-          } : {}}
+          } : {
+            duration: 0.3
+          }}
         >
           <img src={iconeNotificacao} alt="Sino" className="notif-bell-img" />
           <AnimatePresence>
@@ -207,7 +230,7 @@ const NotificationSystem = () => {
 
                 {notificacoes.length > 0 && (
                   <div className="notif-sidebar-footer">
-                    <button className="notif-clear-btn" onClick={() => setNotificacoes([])}>Limpar Tudo</button>
+                    <button className="notif-clear-btn" onClick={handleLimparTudo}>Limpar Tudo</button>
                   </div>
                 )}
               </motion.aside>
