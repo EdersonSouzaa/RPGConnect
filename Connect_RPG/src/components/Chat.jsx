@@ -209,6 +209,20 @@ export default function ChatPage() {
         const res = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioLogado.id}`);
         if (!res.ok) throw new Error("Erro na requisição");
         const data = await res.json();
+
+        // 🕐 Sincroniza a última visita baseada na hora real do servidor para não dar conflito de fuso horário
+        if (data && data.length > 0) {
+          const maxServerTime = data.reduce((m, u) => {
+            const t = new Date(u.ultimo_horario).getTime();
+            return (t && t > m) ? t : m;
+          }, 0);
+          if (maxServerTime > 0) {
+            const key = `ultima_visita_chat_${usuarioLogado.id}`;
+            const prev = new Date(localStorage.getItem(key)).getTime() || 0;
+            localStorage.setItem(key, new Date(Math.max(prev, maxServerTime + 2000)).toISOString());
+            localStorage.setItem("dashboard_has_notification", "false");
+          }
+        }
         
         const filtered = [];
         const seenNames = new Set();

@@ -42,6 +42,8 @@ const NotificationSystem = () => {
     socket.on("receber_mensagem", (novaMsg) => {
       console.log("🛡️ [NotificationSystem] Nova mensagem:", novaMsg);
       setNotificacoes(prev => {
+        if (Number(novaMsg.remetenteId) === Number(usuarioObj.id)) return prev;
+
         const jaExiste = prev.some(n => n.id === novaMsg.id);
         if (jaExiste) return prev;
         
@@ -66,9 +68,31 @@ const NotificationSystem = () => {
         const response = await fetch(`http://localhost:8080/usuarios/usuarios-online?usuarioId=${usuarioObj.id}`);
         const usuarios = await response.json();
         const ultimaVisita = localStorage.getItem(`ultima_visita_chat_${usuarioObj.id}`) || 0;
+        const chatHistory = JSON.parse(localStorage.getItem(`chat_history_${usuarioObj.id}`) || "{}");
         
         const novas = usuarios
-          .filter(u => u.ultimo_horario && new Date(u.ultimo_horario).getTime() > new Date(ultimaVisita).getTime())
+          .filter(u => {
+            if (Number(u.id) === Number(usuarioObj.id)) return false;
+            if (!u.ultimo_horario) return false;
+            
+            // 1. Rejeita se foi lido comprovadamente antes
+            if (new Date(u.ultimo_horario).getTime() <= new Date(ultimaVisita).getTime()) return false;
+            
+            // 2. SOLUÇÃO FORÇADA E ABSOLUTA P/ MENSAGENS PRÓPRIAS FANTASMAS
+            // A API não diz quem é o remetente da última mensagem, então validamos no histórico local
+            const history = chatHistory[u.id] || [];
+            if (history.length > 0) {
+              const lastMsgLocal = history[history.length - 1];
+              // Se nós fomos os remetentes da última mensagem local:
+              if (Number(lastMsgLocal.remetenteId) === Number(usuarioObj.id)) {
+                 // E ela é exatamente o conteúdo reportado pelo banco de dados: ignora.
+                 if (lastMsgLocal.conteudo === u.ultima_mensagem) {
+                    return false;
+                 }
+              }
+            }
+            return true;
+          })
           .map(u => ({
             id: `init_${u.id}_${u.ultimo_horario}`,
             remetenteId: u.id,
