@@ -91,6 +91,8 @@ body {
   padding: 16px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .botao_criar_grupo {
@@ -659,6 +661,7 @@ body {
   font-size: 0.9rem;
   outline: none;
   transition: all 0.2s ease;
+  margin-bottom: 24px;
 }
 
 .sidebar-search-field:focus {
