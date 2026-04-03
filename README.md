@@ -2,6 +2,10 @@
 
 **RPGConnect** é uma plataforma completa e profissional desenvolvida para jogadores de RPG de mesa e entusiastas de board games. O sistema conecta jogadores a locais físicos, permite a formação de grupos via chat em tempo real e oferece um sistema de progressão de personagem (XP) integrado.
 
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/home.png" alt="Mapa RPGConnect" width="100%">
+</p>
+
 ---
 
 ## 🚀 Principais Funcionalidades
@@ -18,7 +22,9 @@ O **Kingdom Explorer** é um mapa interativo imersivo que transforma a exploraç
 - No RPG de mesa, mapas são essenciais para narrar aventuras. O Kingdom Explorer traz essa essência digital, permitindo que jogadores planejem encontros reais inspirados em campanhas fictícias.
 - Dica: Em jogos como Dungeons & Dragons, mapas ajudam a criar tensão – imagine encontrar uma "Masmorra Esquecida" em uma cafeteria local!
 
-<video src="https://github.com/EdersonSouzaa/RPGConnect/raw/main/Videos_projeto/mapa.mp4" width="100%" controls></video>
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/mapa.png" alt="Mapa RPGConnect" width="100%">
+</p>
 
 ### 💬 Sistema de Chat (Taberna Digital)
 A **Taberna Digital** é o coração social do RPGConnect, um chat em tempo real que simula as conversas animadas em uma taverna medieval. Utilizando Socket.io para comunicação instantânea, ele conecta jogadores para formar grupos, planejar campanhas e compartilhar histórias.
@@ -29,13 +35,13 @@ A **Taberna Digital** é o coração social do RPGConnect, um chat em tempo real
 - **Integração com XP**: Ganhe pontos de experiência por interações sociais, incentivando a comunidade.
 - **Notificações em Tempo Real**: Alertas para novas mensagens, mantendo os jogadores engajados.
 
-**[Colocar imagem: Interface do chat com mensagens e indicadores online]**
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/chat.png" alt="Mapa RPGConnect" width="100%">
+</p>
 
-**Curiosidades do Mundo RPG:**
-- Tavernas são locais icônicos em RPGs, onde heróis se encontram para missões. Aqui, elas se tornam digitais, mas com o mesmo espírito de camaradagem.
-- Fato interessante: Em campanhas de RPG, chats como este ajudam a manter a imersão, evitando spoilers em conversas presenciais.
-
-**[Colocar vídeo: Exemplo de conversa no chat e formação de grupo]**
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/chat2.png" alt="Mapa RPGConnect" width="100%">
+</p>
 
 ### 🛡️ Perfil e Dashboard do Usuário
 O **Painel do Herói** é a central de identidade do jogador, onde ele constrói seu personagem digital. Aqui, os usuários personalizam sua presença no mundo RPGConnect, escolhendo jogos favoritos, criando uma classe RPG própria e exibindo atributos e qualidades únicas.
@@ -46,20 +52,25 @@ O **Painel do Herói** é a central de identidade do jogador, onde ele constrói
 - **Sistema de Nível e XP**: Barra de progresso integrada no cabeçalho, com badges de nível premium.
 - **Cartões de Perfil Customizáveis**: Exiba sua identidade heroica com avatares, descrições e conquistas.
 - **Sincronização Global**: Nível e XP consistentes em todas as telas, incentivando o engajamento contínuo.
+- **Curiosidades do Mundo RPG:**
+- Tavernas são locais icônicos em RPGs, onde heróis se encontram para missões. Aqui, elas se tornam digitais, mas com o mesmo espírito de camaradagem.
+- Fato interessante: Em campanhas de RPG, chats como este ajudam a manter a imersão, evitando spoilers em conversas presenciais.
 
-**[Colocar imagem: Dashboard do usuário mostrando perfil, classe e jogos favoritos]**
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/dashboard.png" alt="Mapa RPGConnect" width="100%">
+</p>
+
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/dashboard2.png" alt="Mapa RPGConnect" width="100%">
+</p>
+
+<p align="center">
+  <img src="Connect_RPG/imagens_projeto/dashboard3.png" alt="Mapa RPGConnect" width="100%">
+</p>
 
 **Curiosidades do Mundo RPG:**
 - Criar uma classe própria é uma tradição em RPGs avançados, permitindo personalização infinita. No RPGConnect, isso se traduz em perfis únicos que refletem a criatividade do jogador.
 - Dica: Atributos como Carisma podem influenciar interações reais – um jogador com alta Carisma ganha mais XP em chats sociais!
-
-**[Colocar vídeo: Tutorial de criação de classe e personalização de perfil]**
-
-### 🚪 Portal de Acesso (Autenticação)
-- **Login & Cadastro**: Interface otimizada com validações em tempo real e design "breathable".
-- **Proteção de Rotas**: Acesso seguro a recursos exclusivos da comunidade.
-
----
 
 ## 🎨 Design & Experiência (UI/UX)
 - **Tema Arcane Dark**: Paleta de cores baseada em Roxos Profundos, Violetas Arcanos e Acentos Dourados.
