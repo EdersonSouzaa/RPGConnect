@@ -14,15 +14,11 @@ O **Kingdom Explorer** é um mapa interativo imersivo que transforma a exploraç
 - **Status Dinâmicos**: Locais com indicadores visuais em tempo real, como "Portões Abertos" para locais acessíveis ou "Caminho Bloqueado" para áreas restritas.
 - **Navegação Imersiva**: Sistema de rotas com descrições narrativas ("Zarpas para cá" ou "Caminho das Sombras"), integrando elementos de RPG para tornar a navegação divertida.
 - **Integração com XP**: Ganhe experiência explorando novos locais e completando "missões" como visitar uma taverna ou participar de eventos.
-
-(./Videos_projeto/mapa.mp4)
-
-
 **Curiosidades do Mundo RPG:**
 - No RPG de mesa, mapas são essenciais para narrar aventuras. O Kingdom Explorer traz essa essência digital, permitindo que jogadores planejem encontros reais inspirados em campanhas fictícias.
 - Dica: Em jogos como Dungeons & Dragons, mapas ajudam a criar tensão – imagine encontrar uma "Masmorra Esquecida" em uma cafeteria local!
 
-**[Colocar vídeo: Demonstração da navegação no mapa e descoberta de locais]**
+<video src="Videos_projeto/mapa.mp4" width="100%" controls></video>
 
 ### 💬 Sistema de Chat (Taberna Digital)
 A **Taberna Digital** é o coração social do RPGConnect, um chat em tempo real que simula as conversas animadas em uma taverna medieval. Utilizando Socket.io para comunicação instantânea, ele conecta jogadores para formar grupos, planejar campanhas e compartilhar histórias.
