@@ -6,27 +6,61 @@
 
 ## 🚀 Principais Funcionalidades
 
-### 📍 Mapa do Mestre (Kingdom Explorer)
-Uma interface de mapa profissional e temática que permite:
-- **Exploração de Locais**: Encontre Guildas, Tavernas, Masmorras e Bibliotecas próximas.
-- **Categorização em Tempo Real**: Locais classificados por tipo com status dinâmicos (Portões Abertos, Caminho Bloqueado).
-- **Navegação Imersiva**: Sistema de rotas ("Zarpas para cá") com estética de diário de aventura.
+### 📍 Sistema de Mapa (Kingdom Explorer)
+O **Kingdom Explorer** é um mapa interativo imersivo que transforma a exploração de locais reais em uma aventura épica. Inspirado nos mapas de campanhas de RPG clássicos, ele permite aos jogadores descobrirem e navegarem por guildas, tavernas, masmorras e bibliotecas próximas, como se estivessem em um mundo de fantasia.
 
-### 💬 Taberna Digital (Chat em Tempo Real)
-Sistema de comunicação robusto utilizando **Socket.io**:
-- **Privacidade Total**: Histórico de mensagens isolado por usuário e contato.
-- **Feedback Visual**: Indicadores de "Usuário digitando" e usuários online.
-- **Progressão Geográfica**: Ganho de XP por interação social.
+**Funcionalidades Principais:**
+- **Exploração de Locais**: Encontre pontos de interesse categorizados (Guildas para recrutar aliados, Tavernas para encontros sociais, Masmorras para desafios e Bibliotecas para conhecimento arcano).
+- **Status Dinâmicos**: Locais com indicadores visuais em tempo real, como "Portões Abertos" para locais acessíveis ou "Caminho Bloqueado" para áreas restritas.
+- **Navegação Imersiva**: Sistema de rotas com descrições narrativas ("Zarpas para cá" ou "Caminho das Sombras"), integrando elementos de RPG para tornar a navegação divertida.
+- **Integração com XP**: Ganhe experiência explorando novos locais e completando "missões" como visitar uma taverna ou participar de eventos.
 
-### 🛡️ Painel do Herói (Dashboard & XP)
-Onde reside a identidade do jogador:
-- **Sistema de Nível**: Barra de XP e badges de nível premium integrados diretamente no cabeçalho.
-- **Identidade Heroica**: Cartões de perfi customizáveis com classes de RPG e sistemas favoritos.
-- **Sincronização Global**: Nível e XP consistentes em todas as telas do sistema.
+**[Colocar imagem: Captura de tela do mapa interativo mostrando locais marcados e rotas]**
 
-### 🚪 Portal de Acesso (Auth)
-- **Login & Cadastro**: Interface otimizada com layout "breathable", espaçamento equilibrado e validações em tempo real.
-- **Proteção de Rotas**: Acesso restrito a recursos da guilda apenas para aventureiros autenticados.
+**Curiosidades do Mundo RPG:**
+- No RPG de mesa, mapas são essenciais para narrar aventuras. O Kingdom Explorer traz essa essência digital, permitindo que jogadores planejem encontros reais inspirados em campanhas fictícias.
+- Dica: Em jogos como Dungeons & Dragons, mapas ajudam a criar tensão – imagine encontrar uma "Masmorra Esquecida" em uma cafeteria local!
+
+**[Colocar vídeo: Demonstração da navegação no mapa e descoberta de locais]**
+
+### 💬 Sistema de Chat (Taberna Digital)
+A **Taberna Digital** é o coração social do RPGConnect, um chat em tempo real que simula as conversas animadas em uma taverna medieval. Utilizando Socket.io para comunicação instantânea, ele conecta jogadores para formar grupos, planejar campanhas e compartilhar histórias.
+
+**Funcionalidades Principais:**
+- **Mensagens Privadas e Grupos**: Histórico isolado por conversa, garantindo privacidade total.
+- **Feedback Visual**: Indicadores de "Usuário digitando" e lista de usuários online para uma experiência imersiva.
+- **Integração com XP**: Ganhe pontos de experiência por interações sociais, incentivando a comunidade.
+- **Notificações em Tempo Real**: Alertas para novas mensagens, mantendo os jogadores engajados.
+
+**[Colocar imagem: Interface do chat com mensagens e indicadores online]**
+
+**Curiosidades do Mundo RPG:**
+- Tavernas são locais icônicos em RPGs, onde heróis se encontram para missões. Aqui, elas se tornam digitais, mas com o mesmo espírito de camaradagem.
+- Fato interessante: Em campanhas de RPG, chats como este ajudam a manter a imersão, evitando spoilers em conversas presenciais.
+
+**[Colocar vídeo: Exemplo de conversa no chat e formação de grupo]**
+
+### 🛡️ Perfil e Dashboard do Usuário
+O **Painel do Herói** é a central de identidade do jogador, onde ele constrói seu personagem digital. Aqui, os usuários personalizam sua presença no mundo RPGConnect, escolhendo jogos favoritos, criando uma classe RPG própria e exibindo atributos e qualidades únicas.
+
+**Funcionalidades Principais:**
+- **Escolha de Jogos Favoritos**: Selecione sistemas de RPG preferidos (como D&D, Pathfinder, ou jogos customizados) para filtrar conteúdo e conexões.
+- **Classe RPG Própria**: Crie uma classe personalizada com atributos (Força, Inteligência, Carisma) e qualidades especiais (ex: "Mago das Sombras" com bônus em furtividade).
+- **Sistema de Nível e XP**: Barra de progresso integrada no cabeçalho, com badges de nível premium.
+- **Cartões de Perfil Customizáveis**: Exiba sua identidade heroica com avatares, descrições e conquistas.
+- **Sincronização Global**: Nível e XP consistentes em todas as telas, incentivando o engajamento contínuo.
+
+**[Colocar imagem: Dashboard do usuário mostrando perfil, classe e jogos favoritos]**
+
+**Curiosidades do Mundo RPG:**
+- Criar uma classe própria é uma tradição em RPGs avançados, permitindo personalização infinita. No RPGConnect, isso se traduz em perfis únicos que refletem a criatividade do jogador.
+- Dica: Atributos como Carisma podem influenciar interações reais – um jogador com alta Carisma ganha mais XP em chats sociais!
+
+**[Colocar vídeo: Tutorial de criação de classe e personalização de perfil]**
+
+### 🚪 Portal de Acesso (Autenticação)
+- **Login & Cadastro**: Interface otimizada com validações em tempo real e design "breathable".
+- **Proteção de Rotas**: Acesso seguro a recursos exclusivos da comunidade.
 
 ---
 
@@ -54,16 +88,51 @@ Onde reside a identidade do jogador:
 
 ## 🛠️ Como Iniciar
 
-1. **Instale as dependências**:
-   ```bash
-   npm install
-   ```
+### Pré-requisitos
+- **Node.js** (versão 16 ou superior) - [Download aqui](https://nodejs.org/)
+- **PostgreSQL** (versão 12 ou superior) - [Download aqui](https://www.postgresql.org/download/)
+- **Git** (opcional, para clonar o repositório)
 
-2. **Inicie o Ambiente de Desenvolvimento**:
-   ```bash
-   npm run dev
+### 1. Clonagem e Instalação
+Clone o repositório e instale as dependências:
+```bash
+git clone <url-do-repositorio>
+cd Connect_RPG
+npm install
+```
+
+### 2. Configuração do Banco de Dados
+1. Instale e inicie o PostgreSQL.
+2. Crie um banco de dados chamado `RPG`:
+   ```sql
+   CREATE DATABASE RPG;
    ```
-   *Nota: O sistema limpa automaticamente as portas em uso antes de iniciar o servidor.*
+3. Verifique se as credenciais no arquivo `backend/src/config/db.js` estão corretas (usuário: postgres, senha: Eder12345678!@, host: localhost, porta: 5432).
+
+### 3. Migração do Banco de Dados
+Execute a migração para criar as tabelas necessárias:
+```bash
+node backend/migrate.js
+```
+
+### 4. Execução do Sistema
+Inicie o ambiente de desenvolvimento (frontend e backend simultaneamente):
+```bash
+npm run dev
+```
+- O frontend estará disponível em: `http://localhost:5173`
+- O backend estará rodando em: `http://localhost:8080`
+
+### 5. Acesso ao Sistema
+Abra seu navegador e acesse `http://localhost:5173` para começar sua jornada no RPGConnect!
+
+---
+
+## 📜 Scripts Disponíveis
+- `npm run dev`: Inicia frontend e backend em modo desenvolvimento
+- `npm run dev:frontend`: Inicia apenas o frontend (Vite)
+- `npm run dev:backend`: Inicia apenas o backend (Node.js)
+- `npm run predev`: Limpa portas em uso antes de iniciar
 
 ---
 

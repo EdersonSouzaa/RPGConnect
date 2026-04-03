@@ -25,6 +25,8 @@ export default function ChatPage() {
   const [mensagens, setMensagens] = useState([]); 
   const [usuariosOnline, setUsuariosOnline] = useState([]);
   const [usuarioDigitando, setUsuarioDigitando] = useState(false);
+  const [groupMembersSelected, setGroupMembersSelected] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [meuLevel, setMeuLevel] = useState(1);
   const typingTimeoutRef = useRef(null);
   
@@ -253,6 +255,28 @@ export default function ChatPage() {
     return () => clearInterval(interval);
   }, [usuarioLogado.id]);
 
+  useEffect(() => {
+    if (!usuarioLogado?.id) return;
+
+    const chaveGrupos = `chat_groups_${usuarioLogado.id}`;
+    const gravado = localStorage.getItem(chaveGrupos);
+    if (gravado) {
+      try {
+        const parsed = JSON.parse(gravado);
+        if (Array.isArray(parsed)) setGroups(parsed);
+      } catch (err) {
+        console.error("Erro ao carregar grupos locais:", err);
+      }
+    }
+  }, [usuarioLogado.id]);
+
+  const saveGroups = (nextGroups) => {
+    setGroups(nextGroups);
+    if (!usuarioLogado?.id) return;
+    const chaveGrupos = `chat_groups_${usuarioLogado.id}`;
+    localStorage.setItem(chaveGrupos, JSON.stringify(nextGroups));
+  };
+
   // 2.1 AUTO-SELEÇÃO DE USUÁRIO (Vindo da notificação)
   useEffect(() => {
     const autoSelectId = location.state?.autoSelectUserId;
@@ -271,6 +295,11 @@ export default function ChatPage() {
   useEffect(() => {
     setUsuarioDigitando(false);
     if (usuarioSelecionado && usuarioLogado.id) {
+      if (usuarioSelecionado.isGroup) {
+        setMensagens([]);
+        return;
+      }
+
       const outroIdUnico = getParticipantKey(usuarioSelecionado);
       const chaveHistorico = `chat_history_${meuIdUnico}_${outroIdUnico}`;
       
@@ -395,10 +424,48 @@ export default function ChatPage() {
     }
   };
 
+  const handleToggleGroupMember = (userId) => {
+    setGroupMembersSelected((prev) => {
+      const exists = prev.includes(userId);
+      if (exists) {
+        return prev.filter((id) => id !== userId);
+      }
+      return [...prev, userId];
+    });
+  };
+
   const handleCreateGroup = (e) => {
     e.preventDefault();
-    alert(`Grupo "${groupName}" criado!`);
+    const groupNameTrimmed = groupName.trim();
+    if (!groupNameTrimmed) {
+      alert("Escolha um nome para o grupo antes de continuar.");
+      return;
+    }
+    if (groupMembersSelected.length < 3) {
+      alert("Selecione pelo menos 3 participantes para criar o grupo.");
+      return;
+    }
+
+    const members = usuariosOnline
+      .filter((u) => groupMembersSelected.includes(Number(u.id)))
+      .map((u) => ({ id: u.id, nome: u.nome, avatar: u.avatar, jogos: u.jogos }));
+
+    const newGroup = {
+      id: `group_${Date.now()}`,
+      name: groupNameTrimmed,
+      members,
+      createdAt: new Date().toISOString(),
+      isGroup: true,
+    };
+
+    saveGroups([newGroup, ...groups]);
+    setGroupName("");
+    setGroupMembersSelected([]);
     setShowModal(false);
+  };
+
+  const handleSelectGroup = (group) => {
+    setUsuarioSelecionado(group);
   };
 
   return (
@@ -452,9 +519,31 @@ export default function ChatPage() {
 
           <div className="sidebar-content">
             {activeTab === "conversas" ? (
-              <div className="usuarios-online">
-                {usuariosOnline.filter(u => u.ultima_mensagem).length > 0 ? (
-                  usuariosOnline.filter(u => u.ultima_mensagem).map((user) => (
+              <>
+                <div className="groups-section">
+                  <div className="group-section-header">Grupos</div>
+                  {groups.length > 0 ? (
+                    groups.map((group) => (
+                      <div
+                        key={group.id}
+                        className={`group-item ${usuarioSelecionado?.id === group.id ? 'active-chat' : ''}`}
+                        onClick={() => handleSelectGroup(group)}
+                      >
+                        <div className="group-item-icon">✨</div>
+                        <div className="group-item-info">
+                          <h6>{group.name}</h6>
+                          <p>{group.members.map((member) => member.nome).join(", ")}</p>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="no-groups">Nenhum grupo criado ainda.</p>
+                  )}
+                </div>
+
+                <div className="usuarios-online">
+                  {usuariosOnline.filter(u => u.ultima_mensagem).length > 0 ? (
+                    usuariosOnline.filter(u => u.ultima_mensagem).map((user) => (
                     <div 
                       key={user.id} 
                       className={`chat-item ${usuarioSelecionado?.id === user.id ? 'active-chat' : ''}`} 
@@ -495,7 +584,7 @@ export default function ChatPage() {
                   <p className="no-users">Nenhuma conversa recente.</p>
                 )}
               </div>
-            ) : (
+            </> ) : (
               <div className="usuarios-online">
                 <input type="text" placeholder="Pesquisar..." className="sidebar-search-field" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 {usuariosOnline.filter(u => (u.nome || "").toLowerCase().includes((searchTerm || "").toLowerCase())).map((user) => (
@@ -529,6 +618,35 @@ export default function ChatPage() {
               <div className="empty-state">
                 <img src={chatImg} alt="" />
                 <h2>Selecione uma conversa</h2>
+              </div>
+            ) : usuarioSelecionado.isGroup ? (
+              <div className="group-window">
+                <div className="chat-header-top">
+                  <div className="chat-header-avatar" style={{ background: 'linear-gradient(135deg, #8b5cf6, #4f46e5)' }}>
+                    <span style={{ fontSize: '1.3rem' }}>G</span>
+                  </div>
+                  <div className="chat-header-info">
+                    <div className="d-flex align-items-center gap-2">
+                      <h5>{usuarioSelecionado.name}</h5>
+                      <div className="chat-level-badge">GRUPO</div>
+                    </div>
+                    <p className="user-grimorio-header">
+                      {usuarioSelecionado.members.map((member) => member.nome).join(", ")}
+                    </p>
+                  </div>
+                </div>
+                <div className="group-placeholder">
+                  <h3>Grupo criado com sucesso!</h3>
+                  <p>Esse grupo aparece na sidebar e você pode consultá-lo sempre que precisar.</p>
+                  <div className="group-members-summary">
+                    {usuarioSelecionado.members.map((member) => (
+                      <div key={member.id} className="group-summary-member">
+                        <span>{member.nome}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="group-placeholder-note">A funcionalidade de chat em grupo será anunciada em breve neste universo.</p>
+                </div>
               </div>
             ) : (
               <div className="chat-window">
@@ -587,14 +705,47 @@ export default function ChatPage() {
       {/* MODAL ÚNICO E CORRIGIDO */}
       {showModal && (
         <div className="modal-overlay">
-          <div className="modal-content" role="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
-            <h3 id="dialog-title">Criar novo grupo</h3>
-            <p id="dialog-description" style={{ fontSize: '0.8rem', color: '#666' }}>Inicie uma nova aventura com amigos.</p>
-            <input type="text" placeholder="Nome do grupo" value={groupName} onChange={(e) => setGroupName(e.target.value)} autoFocus />
+          <div className="modal-box" role="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+            <div className="modal-header">
+              <div className="modal-header-icon">⚔️</div>
+              <div className="modal-header-text">
+                <h3 id="dialog-title">Criar novo grupo</h3>
+                <p id="dialog-description">Inicie uma nova aventura com amigos e construa sua equipe épica.</p>
+              </div>
+            </div>
+            <label className="modal-label" htmlFor="group-name">Nome do grupo</label>
+            <input id="group-name" type="text" placeholder="Nome do grupo" value={groupName} onChange={(e) => setGroupName(e.target.value)} autoFocus />
+
+            <label className="modal-label" htmlFor="group-members">Selecione participantes</label>
+            <div className="selection-counter">Selecionados: {groupMembersSelected.length}</div>
+            <div className="group-members-list" id="group-members">
+              {usuariosOnline.filter(u => u.ultima_mensagem).length > 0 ? (
+                usuariosOnline.filter(u => u.ultima_mensagem).map((user) => {
+                  const selected = groupMembersSelected.includes(Number(user.id));
+                  return (
+                    <button
+                      key={user.id}
+                      type="button"
+                      className={`group-member-item ${selected ? 'selected' : ''}`}
+                      onClick={() => handleToggleGroupMember(Number(user.id))}
+                    >
+                      <span className="member-name">{user.nome}</span>
+                      <span className={`member-badge ${selected ? 'selected' : ''}`}>
+                        {selected ? '✔ Selecionado' : 'Selecionar'}
+                      </span>
+                    </button>
+                  );
+                })
+              ) : (
+                <p className="modal-empty-message">Nenhuma conversa antiga encontrada. Converse com alguém primeiro para poder criar grupos.</p>
+              )}
+            </div>
+
             <div className="modal-buttons">
-              <button className="btn-create" onClick={handleCreateGroup}>Criar</button>
+              <button className="btn-create" onClick={handleCreateGroup}>Criar Grupo</button>
               <button className="btn-cancel" onClick={() => setShowModal(false)}>Cancelar</button>
             </div>
+            <p className="modal-note">Dica: use um nome épico como “Batalhão das Runas” e convide apenas parceiros de campanha.</p>
           </div>
         </div>
       )}
