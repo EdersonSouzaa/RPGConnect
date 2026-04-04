@@ -2,10 +2,10 @@ import pkg from "pg";
 const { Pool } = pkg;
 
 export const db = new Pool({
-  user: "postgres",
+  user: "root",
   host: "localhost",
   database: "RPG",
-  password: "Eder12345678!@",
+  password: "teste",
   port: 5432,
 });
 
