@@ -14,18 +14,20 @@ import "./styles/perfil.css";
 import "./styles/chat.css";
 import "./styles/guia.css";
 import "./styles/global_notification.css";
+// Design system "Crepúsculo" (classes cr-*, isoladas dos estilos antigos)
+import "./design_system_projeto/index.css";
 
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
-import Home from "./components/Home";
-import Signup from "./components/Signup";
-import Login from "./components/Login";
+import Inicio from "./paginas_projeto/Inicio";
+import Cadastro from "./paginas_projeto/Cadastro";
+import Entrar from "./paginas_projeto/Entrar";
 import GlobalNotification from "./components/GlobalNotification";
 import { api, getUsuarioLogado, salvarUsuarioLogado } from "./js/auth";
 import { importarXPLocal } from "./js/xp";
 
 // Páginas carregadas sob demanda (o mapa e o chat trazem bibliotecas pesadas)
-const Tela_usuario = lazy(() => import("./components/Tela_usuario"));
+const Painel = lazy(() => import("./paginas_projeto/Painel"));
 const Mapa = lazy(() => import("./components/Mapa"));
 const Perfil = lazy(() => import("./components/Perfil"));
 const Chat = lazy(() => import("./components/Chat"));
@@ -66,12 +68,12 @@ function App() {
   return (
     <>
       <GlobalNotification />
-      <Suspense fallback={<div className="loading-rpg" style={{ color: "#fff", padding: "2rem" }}>Carregando aventura...</div>}>
+      <Suspense fallback={<div className="cr" style={{ display: "grid", placeItems: "center" }}><p className="cr-legenda">Carregando aventura...</p></div>}>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={protegida(<Tela_usuario />)} />
+          <Route path="/" element={<Inicio />} />
+          <Route path="/signup" element={<Cadastro />} />
+          <Route path="/login" element={<Entrar />} />
+          <Route path="/dashboard" element={protegida(<Painel />)} />
           <Route path="/mapa" element={protegida(<Mapa />)} />
           <Route path="/chat" element={protegida(<Chat />)} />
           <Route path="/perfil" element={protegida(<Perfil />)} />

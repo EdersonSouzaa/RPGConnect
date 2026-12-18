@@ -1,0 +1,98 @@
+/* Página inicial no design system Crepúsculo */
+
+/* ---------- Hero ---------- */
+.inicio-cr__hero { min-height: max(760px, 100vh); display: flex; flex-direction: column; }
+.inicio-cr__sol { width: clamp(280px, 34vw, 500px); aspect-ratio: 1; right: 8%; top: 16%; }
+.inicio-cr__hero-grade { flex: 1; display: flex; align-items: center; padding-top: 140px; padding-bottom: 24px; }
+.inicio-cr__hero-texto { display: flex; flex-direction: column; gap: 26px; max-width: 720px; }
+.inicio-cr__rotulo-hero { line-height: 1.9; }
+.inicio-cr__hero-sub { font-family: var(--cr-fonte-serifa); font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.25; color: var(--cr-luz); }
+.inicio-cr__hero-base { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 28px; }
+.inicio-cr__busca-caixa { padding-bottom: 40px; }
+
+/* ---------- Caminhos (Aterra) ---------- */
+.inicio-cr__caminhos-topo { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; margin-bottom: 48px; }
+.inicio-cr__caminhos-texto { max-width: 340px; justify-self: end; font-size: 1.15rem; color: var(--cr-luz); }
+.inicio-cr__caminhos-grade { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 16px; }
+.inicio-cr__caminhos-grade .cr-cartao-foto:nth-child(2) { transition-delay: 80ms; }
+.inicio-cr__caminhos-grade .cr-cartao-foto:nth-child(3) { transition-delay: 160ms; }
+
+/* ---------- Locais (Dahon) ---------- */
+.inicio-cr__locais { background: var(--cr-branco); }
+.inicio-cr__locais-topo { margin-bottom: 32px; align-items: flex-end; }
+.inicio-cr__categorias { grid-auto-columns: minmax(190px, 1fr); }
+.inicio-cr__lista-topo { margin: 56px 0 24px; align-items: flex-end; }
+.inicio-cr__lista-topo .cr-btn-circulo:disabled { opacity: 0.35; cursor: not-allowed; }
+.inicio-cr__produtos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.inicio-cr__local-midia { --fundo: color-mix(in srgb, var(--cor) 12%, #fff); color: var(--cor); aspect-ratio: 5 / 4; }
+.inicio-cr__vazio { padding: 48px 24px; text-align: center; border: 1px dashed var(--cr-linha); border-radius: var(--cr-raio-md); }
+
+/* ---------- Classe em destaque (Nomad) ---------- */
+.inicio-cr__rotulo-traco { display: inline-flex; flex-direction: column; gap: 10px; }
+.inicio-cr__rotulo-traco::after { content: ""; width: 28px; height: 1px; background: currentColor; }
+.inicio-cr__classe-arte { animation: inicio-cr-entrar 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes inicio-cr-entrar { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+.inicio-cr__classe-legenda { position: absolute; left: 22px; bottom: 18px; right: 40%; color: #fff; display: flex; flex-direction: column; gap: 2px; }
+.inicio-cr__classe-legenda strong { font-family: var(--cr-fonte-display); font-size: 1.15rem; font-weight: 600; }
+.inicio-cr__classe-legenda span { font-size: 0.78rem; opacity: 0.85; line-height: 1.4; }
+
+/* ---------- Bônus (Dahon) ---------- */
+.inicio-cr__bonus { background: var(--cr-branco); }
+.inicio-cr__bonus-grade { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+.inicio-cr__bonus-midia { position: relative; aspect-ratio: 16 / 11; border-radius: var(--cr-raio-md); overflow: hidden; background: var(--cr-por-do-sol); display: grid; place-items: center; box-shadow: var(--cr-sombra-md); }
+.inicio-cr__bonus-midia::before { content: ""; position: absolute; inset: 0; background: url("../../assets/mountains_rpg.png") center 70% / cover; mix-blend-mode: soft-light; opacity: 0.8; }
+.inicio-cr__bonus-selo { position: absolute; top: 18px; left: 18px; z-index: 1; font-size: 0.85rem; padding: 6px 14px; }
+.inicio-cr__bonus-jogos { position: relative; display: flex; align-items: flex-end; }
+.inicio-cr__bonus-jogos img { width: clamp(100px, 13vw, 170px); filter: drop-shadow(0 22px 28px rgba(14, 14, 17, 0.45)); transition: transform var(--cr-transicao); }
+.inicio-cr__bonus-jogos img:nth-child(1) { transform: rotate(-9deg) translateX(34px); }
+.inicio-cr__bonus-jogos img:nth-child(2) { transform: translateY(-22px); z-index: 1; }
+.inicio-cr__bonus-jogos img:nth-child(3) { transform: rotate(9deg) translateX(-34px); }
+.inicio-cr__bonus-midia:hover .inicio-cr__bonus-jogos img:nth-child(2) { transform: translateY(-34px); }
+
+/* ---------- Segredos (Dahon "Bestseller") ---------- */
+.inicio-cr__segredos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.inicio-cr__segredos .cr-produto__midia img { width: 58%; height: 58%; }
+.inicio-cr__segredos .cr-produto__sub { font-size: 0.82rem; line-height: 1.55; }
+
+/* ---------- Momentos (Nomad) ---------- */
+.inicio-cr__momentos-grade { display: grid; grid-template-columns: 1.15fr 1fr 1fr auto; gap: clamp(24px, 4vw, 48px); align-items: center; }
+.inicio-cr__momentos-foto { aspect-ratio: 4 / 3; border-radius: var(--cr-raio-xs); overflow: hidden; }
+.inicio-cr__momentos-foto img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.35) saturate(1.4) hue-rotate(-20deg) brightness(0.85); }
+.inicio-cr__momentos .cr-serifa { font-size: clamp(2.4rem, 4vw, 3.4rem); }
+.inicio-cr__momentos-lado { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 36px; align-self: stretch; }
+.inicio-cr__momentos-mini { width: 132px; aspect-ratio: 4 / 3; border-radius: var(--cr-raio-xs); background: var(--cr-noite-2); display: grid; place-items: center; padding: 10px; }
+.inicio-cr__momentos-mini img { max-height: 100%; object-fit: contain; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1080px) {
+  .inicio-cr__momentos-grade { grid-template-columns: 1fr 1fr; }
+  .inicio-cr__momentos-lado { flex-direction: row; grid-column: 1 / -1; justify-content: flex-start; }
+  .inicio-cr__segredos, .inicio-cr__produtos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .inicio-cr__sol { right: -14%; top: 12%; opacity: 0.75; }
+  .inicio-cr__hero-grade { padding-top: 130px; }
+  .inicio-cr__caminhos-topo, .inicio-cr__bonus-grade { grid-template-columns: 1fr; }
+  .inicio-cr__caminhos-texto { justify-self: start; }
+  .inicio-cr__caminhos-grade { grid-template-columns: 1fr 1fr; }
+  .inicio-cr__caminhos-grade .cr-cartao-foto:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .inicio-cr__hero-base .cr-lateral { display: none; }
+  .inicio-cr__caminhos-grade, .inicio-cr__momentos-grade { grid-template-columns: 1fr; }
+  .inicio-cr__produtos, .inicio-cr__segredos { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .inicio-cr__lista-topo .cr-btn { display: none; }
+  .inicio-cr__categorias { grid-auto-columns: 62%; }
+  .inicio-cr__classe-legenda { right: 22px; }
+  .cr-destaque__script { font-size: 1.4rem; }
+}
+
+/* ---------- Ajustes da revisão visual ---------- */
+.inicio-cr__momentos { padding-bottom: 72px; }
+.inicio-cr__momentos-foto { position: relative; }
+.inicio-cr__momentos-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(43, 58, 99, 0.7) 0%, rgba(201, 135, 125, 0.55) 55%, rgba(22, 33, 58, 0.6) 100%); mix-blend-mode: multiply; }
+@media (max-width: 620px) {
+  .inicio-cr__sol { width: 190px; top: 84px; right: -56px; opacity: 0.5; }
+  .inicio-cr__hero-grade { padding-top: 150px; }
+  .inicio-cr__classe-legenda { right: 22px; }
+}

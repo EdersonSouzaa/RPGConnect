@@ -1,0 +1,382 @@
+/* =====================================================================
+   Crepúsculo — componentes (prefixo cr-, raiz .cr)
+   O reset usa :where(.cr) → especificidade zero: nunca vence uma classe de componente.
+   ===================================================================== */
+
+/* ---------- Base ---------- */
+.cr {
+  font-family: var(--cr-fonte-texto);
+  color: var(--cr-tinta);
+  background: var(--cr-papel);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+:where(.cr) *, :where(.cr) *::before, :where(.cr) *::after { box-sizing: border-box; }
+:where(.cr) :is(h1, h2, h3, h4, p, figure, ul, ol) { margin: 0; }
+:where(.cr) :is(ul, ol) { padding: 0; list-style: none; }
+:where(.cr) a { color: inherit; text-decoration: none; }
+:where(.cr) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.cr) img { display: block; max-width: 100%; }
+:where(.cr) :focus-visible { outline: 2px solid var(--cr-chama); outline-offset: 3px; border-radius: 6px; }
+
+.cr-escuro { background: var(--cr-carvao); color: var(--cr-luz); }
+.cr-noite { background: var(--cr-noite); color: var(--cr-luz); }
+.cr-areia { background: var(--cr-areia); }
+.cr-branco { background: var(--cr-branco); }
+
+/* ---------- Layout ---------- */
+.cr-container { width: 100%; max-width: calc(var(--cr-largura) + 2 * var(--cr-respiro)); margin: 0 auto; padding: 0 var(--cr-respiro); }
+.cr-secao { padding: clamp(72px, 9vw, 120px) 0; }
+.cr-pilha { display: flex; flex-direction: column; }
+.cr-linha { display: flex; align-items: center; flex-wrap: wrap; }
+.cr-espalhar { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.cr-centro { text-align: center; }
+
+/* ---------- Tipografia ---------- */
+/* Aterra: "LIVE WITH INTENTION." */
+.cr-display {
+  font-family: var(--cr-fonte-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 8.4vw, 6.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+/* Aterra: "Architecture Worth Coming Home To." */
+.cr-titulo {
+  font-family: var(--cr-fonte-display);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.cr-titulo-sm { font-family: var(--cr-fonte-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+/* Nomad: "A Kinder Way to See the World" */
+.cr-serifa {
+  font-family: var(--cr-fonte-serifa);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.cr-serifa em, .cr-italico { font-style: italic; }
+/* Nomad: "SLOWER TRAVEL · BRIGHTER DAYS" */
+.cr-rotulo {
+  font-family: var(--cr-fonte-texto);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cr-texto-3);
+}
+.cr-escuro .cr-rotulo, .cr-noite .cr-rotulo, .cr-rotulo--claro { color: var(--cr-nevoa); }
+/* Aterra: "CURATED FOR MODERN LIFE" em laranja */
+.cr-rotulo--chama { color: var(--cr-chama-forte); letter-spacing: 0.16em; font-weight: 700; }
+.cr-escuro .cr-rotulo--chama, .cr-noite .cr-rotulo--chama, .cr-sobre-foto .cr-rotulo--chama { color: var(--cr-chama-clara); }
+/* Nomad: "Less Plans, More Life" */
+.cr-script { font-family: var(--cr-fonte-script); font-weight: 600; font-size: 1.9rem; line-height: 1; }
+.cr-ponto { color: var(--cr-chama); }
+.cr-lead { font-size: 1.08rem; line-height: 1.65; color: var(--cr-texto-2); }
+.cr-escuro .cr-lead, .cr-noite .cr-lead { color: var(--cr-nevoa); }
+.cr-mutado { color: var(--cr-texto-2); }
+.cr-escuro .cr-mutado, .cr-noite .cr-mutado { color: var(--cr-nevoa); }
+.cr-legenda { font-size: 0.85rem; color: var(--cr-texto-3); }
+.cr-escuro .cr-legenda, .cr-noite .cr-legenda { color: var(--cr-nevoa); }
+.cr-numero { font-family: var(--cr-fonte-display); font-variant-numeric: tabular-nums; }
+.cr-sobre-foto { text-shadow: 0 2px 24px rgba(14, 14, 17, 0.35); }
+
+/* ---------- Botões ---------- */
+.cr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px;
+  border-radius: var(--cr-raio-pilula);
+  font-family: var(--cr-fonte-texto); font-weight: 600; font-size: 0.95rem; line-height: 1;
+  border: 1px solid transparent; white-space: nowrap;
+  transition: background var(--cr-transicao), color var(--cr-transicao), border-color var(--cr-transicao), transform var(--cr-transicao), box-shadow var(--cr-transicao);
+}
+.cr-btn:active { transform: translateY(1px); }
+.cr-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.cr-btn .cr-seta { transition: transform var(--cr-transicao); }
+.cr-btn:hover .cr-seta { transform: translateX(4px); }
+
+/* Aterra: pílula laranja com a seta num círculo branco */
+.cr-btn--chama { background: var(--cr-chama-forte); color: #fff; padding-right: 6px; box-shadow: 0 10px 26px rgba(201, 74, 12, 0.35); }
+.cr-btn--chama:hover { background: var(--cr-chama-escura); }
+.cr-btn--chama:not(:has(.cr-btn__circulo)) { padding-right: 24px; }
+.cr-btn__circulo { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--cr-chama-forte); display: grid; place-items: center; flex-shrink: 0; transition: transform var(--cr-transicao); }
+.cr-btn:hover .cr-btn__circulo { transform: rotate(-45deg); }
+/* Dahon: "Shop Now" preto */
+.cr-btn--tinta { background: var(--cr-tinta); color: var(--cr-papel); }
+.cr-btn--tinta:hover { background: var(--cr-carvao-3); }
+/* Aterra: "Make an Inquiry" branco */
+.cr-btn--branco { background: #fff; color: var(--cr-tinta); }
+.cr-btn--branco:hover { background: var(--cr-chama-suave); }
+/* Nomad: contorno fino com seta longa */
+.cr-btn--contorno { border-color: currentColor; color: var(--cr-tinta); background: transparent; font-weight: 500; }
+.cr-btn--contorno:hover { background: var(--cr-tinta); color: var(--cr-papel); border-color: var(--cr-tinta); }
+.cr-btn--contorno-claro { border-color: rgba(246, 242, 236, 0.55); color: var(--cr-luz); background: transparent; font-weight: 500; }
+.cr-btn--contorno-claro:hover { background: var(--cr-luz); color: var(--cr-tinta); border-color: var(--cr-luz); }
+.cr-btn--sm { min-height: 38px; padding: 0 16px; font-size: 0.85rem; }
+.cr-btn--bloco { width: 100%; }
+
+/* Aterra: "Our Approach" sublinhado */
+.cr-link { font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; transition: color var(--cr-transicao); }
+.cr-link:hover { color: var(--cr-chama-clara); }
+/* Nomad: "Our Philosophy →" */
+.cr-link-seta { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+.cr-link-seta .cr-seta { transition: transform var(--cr-transicao); }
+.cr-link-seta:hover .cr-seta { transform: translateX(5px); }
+.cr-link-seta:hover { color: var(--cr-chama-forte); }
+.cr-escuro .cr-link-seta:hover, .cr-noite .cr-link-seta:hover { color: var(--cr-chama-clara); }
+
+.cr-btn-circulo {
+  width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0;
+  border: 1px solid var(--cr-linha); background: var(--cr-branco); color: var(--cr-tinta);
+  transition: background var(--cr-transicao), color var(--cr-transicao), border-color var(--cr-transicao);
+}
+.cr-btn-circulo:hover { background: var(--cr-tinta); color: var(--cr-papel); border-color: var(--cr-tinta); }
+.cr-btn-circulo--escuro { background: transparent; color: var(--cr-luz); border-color: var(--cr-linha-escura); }
+.cr-btn-circulo--escuro:hover { background: var(--cr-luz); color: var(--cr-tinta); }
+.cr-btn-circulo--sm { width: 38px; height: 38px; }
+
+/* ---------- Etiquetas ---------- */
+/* Dahon: "-11%" / "Out of stock" */
+.cr-etiqueta { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--cr-raio-pilula); font-size: 0.72rem; font-weight: 700; line-height: 1.3; background: var(--cr-tinta); color: #fff; }
+.cr-etiqueta--chama { background: var(--cr-chama-forte); }
+.cr-etiqueta--sucesso { background: var(--cr-sucesso-fundo); color: var(--cr-sucesso); }
+.cr-etiqueta--clara { background: rgba(255, 255, 255, 0.9); color: var(--cr-tinta); }
+.cr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--cr-raio-pilula); font-size: 0.82rem; font-weight: 600; border: 1px solid var(--cr-linha); background: var(--cr-branco); }
+.cr-chip--escuro { background: rgba(246, 242, 236, 0.08); border-color: var(--cr-linha-escura); color: var(--cr-luz); }
+
+/* ---------- Marca ---------- */
+.cr-logo { display: inline-flex; align-items: center; gap: 10px; color: inherit; }
+.cr-logo__textos { display: flex; flex-direction: column; line-height: 1; }
+.cr-logo__nome { font-family: var(--cr-fonte-display); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.cr-logo__sub { font-size: 0.56rem; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; opacity: 0.7; margin-top: 4px; }
+
+/* ---------- Navegação flutuante em pílula (Dahon) ---------- */
+.cr-nav { position: absolute; inset: 18px 0 auto; z-index: 30; }
+.cr-nav--fixa { position: sticky; top: 14px; inset: auto; padding-top: 14px; margin-top: -14px; }
+.cr-nav__pilula {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 64px; padding: 8px 10px 8px 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--cr-raio-pilula);
+  box-shadow: 0 10px 40px rgba(14, 14, 17, 0.14);
+  color: var(--cr-tinta);
+}
+.cr-nav__links { display: flex; align-items: center; gap: 4px; }
+.cr-nav__link {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px; border-radius: var(--cr-raio-pilula);
+  font-size: 0.9rem; font-weight: 500; color: var(--cr-texto-2);
+  transition: color var(--cr-transicao), background var(--cr-transicao);
+}
+.cr-nav__link:hover { color: var(--cr-tinta); background: var(--cr-cinza); }
+.cr-nav__link.ativo { color: var(--cr-tinta); font-weight: 700; }
+.cr-nav__link.ativo::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--cr-chama); transform: translateX(-50%); }
+.cr-nav__selo { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--cr-tinta); color: #fff; font-size: 0.68rem; font-weight: 700; display: inline-grid; place-items: center; }
+.cr-nav__acoes { display: flex; align-items: center; gap: 8px; }
+.cr-nav__menu { display: none; }
+.cr-nav__perfil { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: var(--cr-raio-pilula); background: var(--cr-cinza); font-weight: 700; font-size: 0.82rem; transition: background var(--cr-transicao); }
+.cr-nav__perfil:hover { background: var(--cr-chama-suave); }
+.cr-nav__perfil img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.cr-nav .notif-bell-container { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--cr-cinza); }
+.cr-nav .notif-bell-img { width: 20px; height: 20px; filter: brightness(0); }
+.cr-so-celular { display: none !important; }
+
+/* ---------- Hero (Aterra + Nomad) ---------- */
+.cr-hero { position: relative; isolation: isolate; overflow: hidden; color: var(--cr-luz); background: var(--cr-carvao); }
+.cr-hero__foto { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; filter: sepia(0.35) saturate(1.5) hue-rotate(-18deg) brightness(0.92); }
+/* Céu de pôr do sol por cima da foto */
+.cr-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, rgba(255, 112, 38, 0.78) 0%, rgba(232, 85, 42, 0.5) 30%, rgba(122, 47, 58, 0.35) 58%, rgba(14, 14, 17, 0.92) 100%);
+  mix-blend-mode: multiply;
+}
+.cr-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14, 14, 17, 0.55) 0%, rgba(14, 14, 17, 0) 60%); }
+/* Sol do pôr do sol — com um d20 desenhado dentro */
+.cr-sol { position: absolute; z-index: -1; border-radius: 50%; background: var(--cr-brilho); display: grid; place-items: center; pointer-events: none; animation: cr-flutuar 9s ease-in-out infinite; }
+.cr-sol svg { width: 34%; height: 34%; opacity: 0.9; }
+@keyframes cr-flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+/* Nomad: "01 / 03" + lista em caixa alta */
+.cr-contador { display: flex; flex-direction: column; gap: 14px; }
+.cr-contador__numeros { font-size: 0.78rem; letter-spacing: 0.24em; font-weight: 600; }
+.cr-contador__numeros strong { color: var(--cr-chama-clara); }
+.cr-contador__lista { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cr-nevoa); }
+.cr-lateral { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; text-align: right; line-height: 2; color: var(--cr-nevoa); }
+
+/* ---------- Busca escura (Aterra) ---------- */
+.cr-busca {
+  display: grid; grid-template-columns: repeat(var(--colunas, 3), minmax(0, 1fr)) auto; align-items: center;
+  gap: 0; padding: 8px 8px 8px 10px;
+  background: rgba(14, 14, 17, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--cr-linha-escura); border-radius: var(--cr-raio-pilula);
+  color: var(--cr-luz); box-shadow: var(--cr-sombra-lg);
+}
+.cr-busca__item { display: flex; align-items: center; gap: 12px; padding: 8px 18px; min-width: 0; border-right: 1px solid var(--cr-linha-escura); cursor: pointer; }
+.cr-busca__item:last-of-type { border-right: 0; }
+.cr-busca__icone { color: var(--cr-chama-clara); flex-shrink: 0; }
+.cr-busca__textos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cr-busca__rotulo { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cr-nevoa); font-weight: 600; }
+.cr-busca select, .cr-busca input {
+  width: 100%; background: transparent; border: 0; outline: 0; padding: 2px 0; color: var(--cr-luz);
+  font: 600 0.95rem var(--cr-fonte-texto); appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis;
+}
+.cr-busca select option { color: var(--cr-tinta); }
+.cr-busca input::placeholder { color: var(--cr-nevoa); font-weight: 500; }
+
+/* ---------- Faixa preta de recursos (Dahon) ---------- */
+.cr-faixa { background: var(--cr-carvao); color: var(--cr-luz); padding: 26px 0; border-top: 1px solid var(--cr-linha-escura); }
+.cr-faixa__grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.cr-faixa__item { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+.cr-faixa__item svg { color: var(--cr-chama-clara); flex-shrink: 0; }
+.cr-faixa__item span { display: block; font-size: 0.78rem; font-weight: 400; color: var(--cr-nevoa); }
+
+/* ---------- Card com foto e barra laranja (Aterra) ---------- */
+.cr-cartao-foto {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 380px; padding: 24px; border-radius: var(--cr-raio-sm); color: #fff;
+  background: var(--fundo, var(--cr-por-do-sol));
+  transition: transform var(--cr-transicao), box-shadow var(--cr-transicao);
+}
+.cr-cartao-foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 14, 17, 0) 45%, rgba(14, 14, 17, 0.82) 100%); }
+.cr-cartao-foto:hover { transform: translateY(-6px); box-shadow: var(--cr-sombra-lg); }
+.cr-cartao-foto__arte { position: absolute; z-index: -2; inset: 8% 10% 28%; margin: auto; width: auto; max-width: 74%; max-height: 62%; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.35)); transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.cr-cartao-foto:hover .cr-cartao-foto__arte { transform: scale(1.06) rotate(-2deg); }
+.cr-cartao-foto__rodape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cr-cartao-foto__titulo { padding-left: 14px; border-left: 3px solid var(--cr-chama); font-family: var(--cr-fonte-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
+.cr-cartao-foto__titulo small { display: block; margin-top: 4px; font-family: var(--cr-fonte-texto); font-size: 0.8rem; font-weight: 400; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- Carrossel de categorias (Dahon) ---------- */
+.cr-carrossel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.cr-carrossel > * { scroll-snap-align: start; }
+.cr-categoria {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 4 / 5; padding: 20px; border-radius: var(--cr-raio-md); text-align: left; color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cor) 70%, #fff) 0%, var(--cor) 55%, color-mix(in srgb, var(--cor) 55%, #000) 100%);
+  transition: transform var(--cr-transicao), box-shadow var(--cr-transicao);
+}
+.cr-categoria:hover { transform: translateY(-4px); box-shadow: var(--cr-sombra-md); }
+.cr-categoria.ativo { box-shadow: 0 0 0 3px var(--cr-papel), 0 0 0 5px var(--cr-chama); }
+.cr-categoria__icone { position: absolute; z-index: -1; top: 18%; left: 50%; transform: translateX(-50%); opacity: 0.95; }
+.cr-categoria::after { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, transparent 50%, rgba(14, 14, 17, 0.45)); }
+.cr-categoria strong { font-family: var(--cr-fonte-display); font-weight: 600; font-size: 1.1rem; }
+.cr-categoria span { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+
+/* ---------- Card de produto (Dahon "Bestseller") ---------- */
+.cr-produto { display: flex; flex-direction: column; gap: 12px; color: inherit; }
+.cr-produto__midia {
+  position: relative; aspect-ratio: 1; border-radius: var(--cr-raio-md); overflow: hidden;
+  background: var(--fundo, var(--cr-cinza)); display: grid; place-items: center;
+  transition: transform var(--cr-transicao);
+}
+.cr-produto:hover .cr-produto__midia { transform: translateY(-4px); }
+.cr-produto__midia img { width: 70%; height: 70%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(14, 14, 17, 0.2)); }
+.cr-produto__midia .cr-etiqueta { position: absolute; top: 14px; left: 14px; }
+.cr-produto__nome { font-family: var(--cr-fonte-display); font-weight: 600; font-size: 1.05rem; line-height: 1.25; }
+.cr-produto__sub { font-size: 0.85rem; color: var(--cr-texto-3); }
+.cr-escuro .cr-produto__sub, .cr-noite .cr-produto__sub { color: var(--cr-nevoa); }
+
+/* ---------- Destaque editorial (Nomad "Islands for Dreamers") ---------- */
+.cr-destaque { display: grid; grid-template-columns: 0.9fr 1.3fr auto; gap: clamp(28px, 4vw, 56px); align-items: center; }
+.cr-destaque__midia { position: relative; overflow: hidden; border-radius: var(--cr-raio-xs); aspect-ratio: 16 / 10; background: var(--cr-anoitecer); display: grid; place-items: center; }
+.cr-destaque__midia::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--cor, #ff9a5a) 55%, transparent) 0%, transparent 46%); }
+.cr-destaque__midia img { position: relative;  max-height: 72%; max-width: 60%; object-fit: contain; filter: drop-shadow(0 26px 30px rgba(14, 14, 17, 0.35)); }
+.cr-destaque__script { position: absolute; top: 12%; right: 7%; color: #fff; transform: rotate(-8deg); text-align: right; text-shadow: 0 2px 16px rgba(14, 14, 17, 0.25); }
+.cr-destaque__script::after { content: ""; display: block; width: 56%; height: 2px; margin: 8px 0 0 auto; background: currentColor; border-radius: 2px; opacity: 0.8; }
+.cr-destaque__lado { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; font-size: 0.7rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--cr-texto-2); text-align: right; line-height: 2; }
+.cr-destaque__lado strong { color: var(--cr-tinta); letter-spacing: 0.1em; }
+.cr-destaque__lado i { width: 1px; height: 54px; background: var(--cr-texto-3); }
+
+/* ---------- Selo circular girando (Nomad) ---------- */
+.cr-selo { width: 112px; height: 112px; color: var(--cr-nevoa); animation: cr-girar 22s linear infinite; }
+.cr-selo text { font-size: 10.5px; letter-spacing: 3.2px; text-transform: uppercase; fill: currentColor; font-family: var(--cr-fonte-texto); font-weight: 600; }
+@keyframes cr-girar { to { transform: rotate(360deg); } }
+
+/* ---------- Cartões, formulários e avisos ---------- */
+.cr-cartao { background: var(--cr-branco); border: 1px solid var(--cr-linha); border-radius: var(--cr-raio-md); padding: 24px; }
+.cr-campo { display: flex; flex-direction: column; gap: 8px; }
+.cr-campo label { font-size: 0.85rem; font-weight: 600; }
+.cr-campo__ajuda { font-size: 0.78rem; color: var(--cr-texto-3); }
+.cr-input {
+  width: 100%; min-height: 52px; padding: 0 20px; border-radius: var(--cr-raio-pilula);
+  border: 1px solid var(--cr-linha); background: var(--cr-branco); color: var(--cr-tinta);
+  font: 500 0.95rem var(--cr-fonte-texto); outline: 0; transition: border-color var(--cr-transicao), box-shadow var(--cr-transicao);
+}
+.cr-input::placeholder { color: #8d8993; }
+.cr-input:focus { border-color: var(--cr-chama); box-shadow: 0 0 0 4px rgba(255, 107, 26, 0.16); }
+.cr-input:disabled { opacity: 0.65; }
+.cr-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--cr-raio-sm); font-size: 0.88rem; font-weight: 500; }
+.cr-aviso--erro { background: var(--cr-erro-fundo); color: var(--cr-erro); }
+.cr-aviso--sucesso { background: var(--cr-sucesso-fundo); color: var(--cr-sucesso); }
+.cr-progresso { height: 6px; border-radius: 6px; background: rgba(127, 127, 140, 0.25); overflow: hidden; }
+.cr-progresso > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cr-ambar), var(--cr-chama)); transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- Modal ---------- */
+.cr-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(14, 14, 17, 0.6); backdrop-filter: blur(6px); animation: cr-aparecer 200ms ease; }
+.cr-modal__caixa { width: min(680px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--cr-papel); color: var(--cr-tinta); border-radius: var(--cr-raio-lg); padding: clamp(22px, 4vw, 36px); box-shadow: var(--cr-sombra-lg); }
+@keyframes cr-aparecer { from { opacity: 0; } }
+
+/* ---------- Rodapé (Nomad) ---------- */
+.cr-rodape { background: var(--cr-noite); color: var(--cr-luz); padding: 56px 0 28px; }
+.cr-rodape__topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; flex-wrap: wrap; padding-bottom: 36px; border-bottom: 1px solid var(--cr-linha-escura); }
+.cr-rodape__links { display: flex; gap: 28px; flex-wrap: wrap; font-size: 0.92rem; color: var(--cr-nevoa); }
+.cr-rodape__links a:hover { color: var(--cr-chama-clara); }
+.cr-rodape__base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; font-size: 0.7rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--cr-nevoa); }
+
+/* ---------- Movimento ---------- */
+.cr-surgir { opacity: 0; transform: translateY(26px); transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.cr-surgir.visivel { opacity: 1; transform: none; }
+.cr-girando { animation: cr-girar 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cr-surgir { opacity: 1; transform: none; transition: none; }
+  .cr-sol, .cr-selo { animation: none; }
+  .cr *, .cr *::before, .cr *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .cr-nav__links {
+    position: absolute; top: calc(100% + 10px); left: var(--cr-respiro); right: var(--cr-respiro);
+    display: none; flex-direction: column; align-items: stretch; gap: 2px; padding: 12px;
+    background: #fff; border-radius: var(--cr-raio-md); box-shadow: var(--cr-sombra-lg);
+  }
+  .cr-nav__links.aberto { display: flex; }
+  .cr-nav__link { padding: 12px 16px; }
+  .cr-nav__link.ativo::after { left: auto; right: 16px; bottom: 50%; transform: translateY(50%); }
+  .cr-nav__menu { display: inline-grid; }
+  .cr-nav__links.aberto .cr-so-celular { display: inline-flex !important; }
+  .cr-so-desktop { display: none !important; }
+  .cr-nav__perfil span { display: none; }
+  .cr-nav__perfil { padding: 3px; }
+  .cr-busca { grid-template-columns: 1fr; border-radius: var(--cr-raio-md); padding: 8px; }
+  .cr-busca__item { border-right: 0; border-bottom: 1px solid var(--cr-linha-escura); padding: 12px 14px; }
+  .cr-busca .cr-btn { margin-top: 8px; }
+  .cr-faixa__grade { grid-template-columns: 1fr 1fr; }
+  .cr-faixa__item { justify-content: flex-start; }
+  .cr-destaque { grid-template-columns: 1fr; }
+  .cr-destaque__lado { display: none; }
+}
+@media (max-width: 560px) {
+  .cr-nav__pilula { padding-left: 16px; min-height: 58px; }
+  .cr-logo__sub { display: none; }
+  .cr-faixa__grade { grid-template-columns: 1fr; gap: 14px; }
+  .cr-cartao-foto { min-height: 320px; }
+}
+
+/* Some em telas bem estreitas (o item vai para o menu) */
+@media (max-width: 560px) {
+  .cr-so-largo { display: none !important; }
+  .cr-nav__pilula { gap: 10px; padding-right: 8px; }
+  .cr-destaque__midia { aspect-ratio: 4 / 5; }
+  .cr-destaque__midia img { max-height: 52%; max-width: 70%; }
+}
+/* Navegação logada em celulares estreitos: só o símbolo, para caber sino, avatar, sair e menu */
+@media (max-width: 440px) {
+  .cr-nav--sobre .cr-logo__textos { display: none; }
+}

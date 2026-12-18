@@ -1,0 +1,76 @@
+/* =====================================================================
+   Design system "Crepúsculo" — RPGConnect
+   Mistura de três referências:
+   · ATERRA  → pôr do sol laranja, títulos pesados em caixa alta, botão laranja com seta em círculo, busca escura
+   · NOMAD   → anoitecer azul, serifa elegante, rótulos espaçados, contador 01 / 03, manuscrito, selo circular
+   · DAHON   → navegação branca em pílula, faixa preta de recursos, carrossel de categorias, cards de produto
+   ===================================================================== */
+
+:root {
+  /* ---------- Noite (fundos escuros) ---------- */
+  --cr-carvao: #0e0e11;        /* preto quente (Aterra / Dahon) */
+  --cr-carvao-2: #18181d;
+  --cr-carvao-3: #24242b;
+  --cr-noite: #16213a;         /* azul do anoitecer (Nomad) */
+  --cr-noite-2: #1f2d4c;
+  --cr-noite-3: #2d3d61;
+
+  /* ---------- Dia (fundos claros) ---------- */
+  --cr-papel: #faf8f4;         /* fundo principal claro */
+  --cr-branco: #ffffff;
+  --cr-areia: #efe9df;         /* seção em destaque (Nomad) */
+  --cr-cinza: #f1efeb;         /* fundo de card de produto (Dahon) */
+  --cr-linha: #e3ddd3;
+
+  /* ---------- Texto ---------- */
+  --cr-tinta: #141417;         /* texto principal no claro   (17.8:1 no papel) */
+  --cr-texto-2: #4f4c55;       /* texto secundário           (8.1:1)  */
+  --cr-texto-3: #635f69;       /* legendas                   (5.6:1)  */
+  --cr-luz: #f6f2ec;           /* texto principal no escuro  (17:1 no carvão) */
+  --cr-nevoa: #b8bcc8;         /* texto secundário no escuro (9.6:1)  */
+  --cr-linha-escura: rgba(246, 242, 236, 0.16);
+
+  /* ---------- Chama (acento do pôr do sol) ---------- */
+  --cr-chama: #ff6b1a;         /* detalhes, barras, ícones — nunca fundo de texto branco */
+  --cr-chama-forte: #c94a0c;   /* fundo de botão: branco sobre ele = 4.7:1 */
+  --cr-chama-escura: #a83d08;  /* hover do botão */
+  --cr-chama-clara: #ff9a5a;   /* texto laranja sobre fundos escuros (7.9:1 no carvão) */
+  --cr-chama-suave: #ffe8da;
+  --cr-rosa: #f3927c;          /* nuvem rosada do anoitecer */
+  --cr-ambar: #ffc067;
+
+  /* ---------- Estados ---------- */
+  --cr-sucesso: #15803d;
+  --cr-sucesso-fundo: #dcfce7;
+  --cr-sucesso-vivo: #4ade80;
+  --cr-erro: #b91c1c;
+  --cr-erro-fundo: #fee2e2;
+
+  /* ---------- Degradês de assinatura ---------- */
+  --cr-por-do-sol: linear-gradient(180deg, #ff7a2a 0%, #e8552a 38%, #7a2f3a 72%, #1a1420 100%);
+  --cr-anoitecer: linear-gradient(180deg, #2b3a63 0%, #4b4f7c 45%, #c9877d 100%);
+  --cr-brilho: radial-gradient(circle, rgba(255, 214, 170, 0.95) 0%, rgba(255, 138, 61, 0.65) 38%, rgba(255, 107, 26, 0) 70%);
+
+  /* ---------- Tipografia ---------- */
+  --cr-fonte-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;     /* Aterra: geométrica pesada */
+  --cr-fonte-serifa: "Instrument Serif", "DM Serif Display", Georgia, serif;     /* Nomad: serifa editorial */
+  --cr-fonte-script: "Caveat", "Segoe Script", cursive;                         /* Nomad: "Less plans, more life" */
+  --cr-fonte-texto: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;  /* Dahon: texto limpo */
+
+  /* ---------- Forma ---------- */
+  --cr-raio-xs: 6px;
+  --cr-raio-sm: 12px;
+  --cr-raio-md: 20px;
+  --cr-raio-lg: 28px;
+  --cr-raio-pilula: 999px;
+
+  /* ---------- Sombra e movimento ---------- */
+  --cr-sombra-sm: 0 2px 10px rgba(14, 14, 17, 0.06);
+  --cr-sombra-md: 0 14px 36px rgba(14, 14, 17, 0.12);
+  --cr-sombra-lg: 0 30px 70px rgba(14, 14, 17, 0.28);
+  --cr-transicao: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---------- Layout ---------- */
+  --cr-largura: 1240px;
+  --cr-respiro: clamp(20px, 4vw, 40px);
+}

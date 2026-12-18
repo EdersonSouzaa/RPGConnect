@@ -1,0 +1,3 @@
+/* Design system "Crepúsculo" (RPGConnect): importe este arquivo uma vez e use a raiz .cr */
+@import "./tokens.css";
+@import "./componentes.css";
