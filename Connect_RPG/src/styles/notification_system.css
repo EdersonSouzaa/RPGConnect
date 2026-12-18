@@ -1,6 +1,10 @@
 /* RPG CONNECT - NOTIFICATION SYSTEM OVERHAUL */
 
 .notif-bell-container {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
   display: flex;
   align-items: center;
   justify-content: center;

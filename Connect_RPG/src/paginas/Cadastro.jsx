@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { api } from "../js/auth";
-import { Campo, Rotulo } from "../design_system_projeto/ui";
+import { Campo } from "../design_system_projeto/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Cadastro() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ nome: "", email: "", senha: "", confirmacao: "" });
+  const [busca] = useSearchParams();
+  // O e-mail digitado no convite da página inicial já chega preenchido
+  const [form, setForm] = useState(() => ({ nome: "", email: busca.get("email") || "", senha: "", confirmacao: "" }));
   const [aviso, setAviso] = useState(null); // { tipo: "erro" | "sucesso", texto }
   const [enviando, setEnviando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -51,43 +53,41 @@ export default function Cadastro() {
   const tipoSenha = mostrarSenha ? "text" : "password";
 
   return (
-    <LayoutAcesso rotulo="Entre para a guilda" titulo={<>Toda campanha <br />começa com <br />um convite</>} frase="role a iniciativa">
-      <form className="acesso-cr__form" onSubmit={handleSubmit} noValidate>
-        <Link to="/" className="cr-link-seta acesso-cr__voltar"><ArrowLeft size={15} aria-hidden="true" /> Início</Link>
-        <div className="acesso-cr__cabecalho">
-          <Rotulo chama>Criar conta</Rotulo>
-          <h2 className="cr-serifa">Crie seu <em>personagem</em></h2>
-          <p className="cr-mutado">Encontre jogadores e locais para a sua próxima aventura. Leva menos de um minuto.</p>
+    <LayoutAcesso titulo={<>Entre para<br />a <span className="dp-degrade">guilda</span></>}>
+      <form className="acesso-dp__form" onSubmit={handleSubmit} noValidate>
+        <div className="acesso-dp__cabecalho">
+          <h1>Criar conta</h1>
+          <p className="dp-mutado">Só precisa de nome, e-mail e uma senha.</p>
         </div>
 
         <Campo rotulo="Nome" id="cadastro-nome">
-          <input id="cadastro-nome" className="cr-input" type="text" name="nome" autoComplete="name" maxLength={50}
+          <input id="cadastro-nome" className="dp-input" type="text" name="nome" autoComplete="name" maxLength={50}
             placeholder="Como quer ser chamado" value={form.nome} onChange={handleChange} disabled={enviando} />
         </Campo>
 
         <Campo rotulo="E-mail" id="cadastro-email">
-          <input id="cadastro-email" className="cr-input" type="email" name="email" autoComplete="email"
+          <input id="cadastro-email" className="dp-input" type="email" name="email" autoComplete="email"
             placeholder="voce@exemplo.com" value={form.email} onChange={handleChange} disabled={enviando} />
         </Campo>
 
-        <div className="acesso-cr__duplo">
+        <div className="acesso-dp__duplo">
           <Campo rotulo="Senha" id="cadastro-senha" ajuda="Mínimo de 6 caracteres">
-            <div className="acesso-cr__senha">
-              <input id="cadastro-senha" className="cr-input" type={tipoSenha} name="senha" autoComplete="new-password"
+            <div className="acesso-dp__senha">
+              <input id="cadastro-senha" className="dp-input" type={tipoSenha} name="senha" autoComplete="new-password"
                 placeholder="Crie uma senha" value={form.senha} onChange={handleChange} disabled={enviando} />
-              <button type="button" className="acesso-cr__olho" aria-label={mostrarSenha ? "Ocultar senhas" : "Mostrar senhas"} onClick={() => setMostrarSenha((v) => !v)}>
+              <button type="button" className="acesso-dp__olho" aria-label={mostrarSenha ? "Ocultar senhas" : "Mostrar senhas"} onClick={() => setMostrarSenha((v) => !v)}>
                 {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </Campo>
           <Campo rotulo="Confirmar senha" id="cadastro-confirmacao">
-            <input id="cadastro-confirmacao" className="cr-input" type={tipoSenha} name="confirmacao" autoComplete="new-password"
+            <input id="cadastro-confirmacao" className="dp-input" type={tipoSenha} name="confirmacao" autoComplete="new-password"
               placeholder="Repita a senha" value={form.confirmacao} onChange={handleChange} disabled={enviando} />
           </Campo>
         </div>
 
         {aviso && (
-          <div className={`cr-aviso cr-aviso--${aviso.tipo}`} role={aviso.tipo === "erro" ? "alert" : "status"}>
+          <div className={`dp-aviso dp-aviso--${aviso.tipo}`} role={aviso.tipo === "erro" ? "alert" : "status"}>
             {aviso.tipo === "erro"
               ? <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} />
               : <CheckCircle2 size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} />}
@@ -95,11 +95,11 @@ export default function Cadastro() {
           </div>
         )}
 
-        <button type="submit" className="cr-btn cr-btn--chama cr-btn--bloco" disabled={enviando}>
-          {enviando ? <><Loader2 size={18} className="cr-girando" aria-hidden="true" /> Criando conta...</> : "Criar minha conta"}
+        <button type="submit" className="dp-btn dp-btn--lima dp-btn--bloco" disabled={enviando}>
+          {enviando ? <><Loader2 size={18} className="dp-girando" aria-hidden="true" /> Criando conta...</> : "Criar minha conta"}
         </button>
 
-        <p className="acesso-cr__troca">Já tem conta? <Link to="/login">Entrar</Link></p>
+        <p className="acesso-dp__troca">Já tem conta? <Link to="/login">Entrar</Link></p>
       </form>
     </LayoutAcesso>
   );

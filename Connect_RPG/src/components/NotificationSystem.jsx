@@ -7,7 +7,7 @@ import { aplicarXP } from "../js/xp";
 import "../styles/notification_system.css";
 
 // Assets
-import iconeNotificacao from "../assets/notificacao.png";
+import { Bell } from "lucide-react";
 
 // Notificações de mensagens não lidas. A contagem oficial vem do servidor (mensagens.lida);
 // o socket só atualiza em tempo real enquanto a tela está aberta.
@@ -98,10 +98,12 @@ const NotificationSystem = () => {
   return (
     <>
       {/* O ÍCONE (SINO) */}
-      <div
+      <button
+        type="button"
         className="notif-bell-container"
         onClick={() => setIsSidebarOpen(true)}
-        title="Notificações de Mensagens"
+        title="Notificações de mensagens"
+        aria-label={totalNotificacoes > 0 ? `Notificações: ${totalNotificacoes} novas` : "Notificações de mensagens"}
       >
         <motion.div
           className="notif-bell-wrapper"
@@ -118,7 +120,7 @@ const NotificationSystem = () => {
             duration: 0.3
           }}
         >
-          <img src={iconeNotificacao} alt="Sino" className="notif-bell-img" />
+          <Bell className="notif-bell-img" strokeWidth={1.8} aria-hidden="true" />
           <AnimatePresence>
             {totalNotificacoes > 0 && (
               <motion.span
@@ -132,7 +134,7 @@ const NotificationSystem = () => {
             )}
           </AnimatePresence>
         </motion.div>
-      </div>
+      </button>
 
       {/* SIDEBAR (VIA PORTAL) */}
       {ReactDOM.createPortal(
