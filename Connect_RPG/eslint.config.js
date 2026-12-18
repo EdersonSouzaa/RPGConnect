@@ -23,8 +23,8 @@ export default defineConfig([
       },
     },
     rules: {
-      // motion: usado só como <motion.div>, que a regra básica não rastreia
-      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)' }],
+      // motion e componentes recebidos por parâmetro ({ Icone }) são usados só no JSX, que a regra básica não rastreia
+      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)', argsIgnorePattern: '^[A-Z_]' }],
     },
   },
   {
