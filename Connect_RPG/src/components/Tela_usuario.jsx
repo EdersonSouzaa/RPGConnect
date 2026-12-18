@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { io } from "socket.io-client";
-import { getLevelInfo, addXP, claimUniqueBonus } from "../js/xp";
+import { getLevelInfo, registrarXP } from "../js/xp";
+import { api, getUsuarioLogado, logout, salvarUsuarioLogado } from "../js/auth";
 import "../styles/tela_usuario.css";
 
 import logo from "../assets/icone_logo.png";
@@ -13,7 +13,6 @@ import iconDices from "../assets/dices_icon.png";
 import plusIcon from "../assets/plus.png";
 import swordShield from "../assets/sword_shield.png";
 import logoutIcon from "../assets/logout.png";
-import iconeNotificacao from "../assets/notificacao.png";
 import NotificationSystem from "./NotificationSystem";
 import magicPhoto from "../assets/magic_character_photo.png";
 import adventurePhoto from "../assets/adventure.png";
@@ -164,82 +163,52 @@ const getDeterministicClass = (nome, email, id) => {
 
 const TelaUsuario = () => {
   const navigate = useNavigate();
+  const [usuario, setUsuario] = useState(() => getUsuarioLogado() || {});
+  const [levelInfo, setLevelInfo] = useState(getLevelInfo());
 
-
-  const handleLogout = () => {
-    localStorage.removeItem("usuarioLogado");
-    localStorage.removeItem("token");
+  // Encerra a sessão no servidor (revoga o token e fecha os sockets) e limpa os dados locais
+  const handleLogout = async () => {
+    await logout();
     navigate("/");
   };
 
-  const dadosStored = localStorage.getItem("usuarioLogado");
-  let nomeParaExibir = "Aventureiro";
-  let avatarParaExibir = null;
-
-  if (dadosStored) {
-    try {
-      const usuarioObj = JSON.parse(dadosStored);
-      nomeParaExibir = (usuarioObj.nome || "Aventureiro").replace(/[0-9]/g, "");
-      const email = usuarioObj.email || "anon";
-      avatarParaExibir = localStorage.getItem(`avatar_${email}`) ||
-        usuarioObj.avatar ||
-        usuarioObj.foto ||
-        usuarioObj.img ||
-        usuarioObj.profile_image ||
-        usuarioObj.photoURL;
-    } catch (error) {
-      console.error("Erro ao processar dados do usuário:", error);
-    }
-  }
-
-  const [levelInfo, setLevelInfo] = useState(getLevelInfo());
-
   useEffect(() => {
-    const handleXP = () => setLevelInfo(getLevelInfo());
-    window.addEventListener("xpUpdated", handleXP);
-    return () => window.removeEventListener("xpUpdated", handleXP);
+    const atualizar = () => {
+      setUsuario(getUsuarioLogado() || {});
+      setLevelInfo(getLevelInfo());
+    };
+    window.addEventListener("xpUpdated", atualizar);
+    window.addEventListener("usuarioAtualizado", atualizar);
+    return () => {
+      window.removeEventListener("xpUpdated", atualizar);
+      window.removeEventListener("usuarioAtualizado", atualizar);
+    };
   }, []);
 
-  useEffect(() => {
-    const usuario = localStorage.getItem("usuarioLogado") || localStorage.getItem("token");
-    const linksProtegidos = document.querySelectorAll('[data-protected="true"]');
-
-    const handleClick = (e) => {
-      if (!usuario) {
-        e.preventDefault();
-        navigate("/login");
-      }
-    };
-
-    linksProtegidos.forEach((link) => link.addEventListener("click", handleClick));
-
-    const infoRota = document.getElementById("info-rota");
-    if (infoRota) infoRota.remove();
-
-    return () => linksProtegidos.forEach((link) => link.removeEventListener("click", handleClick));
-  }, [navigate]);
+  const nomeParaExibir = usuario.nome || "Aventureiro";
+  const avatarParaExibir = usuario.avatar || null;
 
   return (
     <div className="app-bg min-vh-100 pb-5">
       <header className="main-header">
         <div className="container header-container">
           <div className="header-left">
-            <Link className="brand" to="/inicio">
+            <Link className="brand" to="/">
               <img src={logo} alt="Logo" className="nav-logo-img" />
               <span className="brand-text">RPG CONNECT</span>
             </Link>
           </div>
           <div className="header-right">
-            <Link to="/" className="nav-icon-link" data-protected="true" title="Chat">
+            <Link to="/" className="nav-icon-link" title="Início">
               <button className="btn-join">Inicio</button>
             </Link>
-            <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
+            <Link to="/mapa" className="nav-icon-link" title="Mapa">
               <img src={iconMapa} alt="Mapa" /> Mapa
             </Link>
-            <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
+            <Link to="/chat" className="nav-icon-link" title="Chat">
               <img src={iconChat} alt="Chat" /> Chat
             </Link>
-            <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
+            <Link to="/perfil" className="nav-icon-link" title="Perfil">
               <img src={iconPerfil} alt="Perfil" /> Perfil
             </Link>
 
@@ -271,7 +240,7 @@ const TelaUsuario = () => {
       <main className="container mt-5 pt-3">
         <HeaderUsuario nome={nomeParaExibir} avatar={avatarParaExibir} levelInfo={levelInfo} />
         <AcessoRapido />
-        <ConteudoUsuario levelInfo={levelInfo} />
+        <ConteudoUsuario />
       </main>
     </div>
   );
@@ -311,81 +280,69 @@ const AcessoRapido = () => (
   </>
 );
 
-const ConteudoUsuario = ({ levelInfo }) => {
-  const [classe, setClasse] = useState(null);
-  const [jogosFavoritos, setJogosFavoritos] = useState([]);
+// Favoritos são guardados por id; a imagem vem sempre da lista atual (sobrevive a novos builds)
+const jogosPorIds = (ids = []) => ids.map((id) => LISTA_JOGOS.find((j) => j.id === id)).filter(Boolean);
+
+const ConteudoUsuario = () => {
+  const usuarioInicial = getUsuarioLogado() || {};
+  // Classe calculada a partir da identidade do usuário: sempre a mesma, sem depender do navegador
+  const [classe] = useState(() => getDeterministicClass(usuarioInicial.nome, usuarioInicial.email, usuarioInicial.id));
+  const [jogosFavoritos, setJogosFavoritos] = useState(() => jogosPorIds(usuarioInicial.favoritos));
   const [modalAberto, setModalAberto] = useState(false);
+  const [avisoModal, setAvisoModal] = useState("");
 
   useEffect(() => {
-    const dadosStored = localStorage.getItem("usuarioLogado");
-    if (!dadosStored) return;
+    const usuario = getUsuarioLogado();
+    if (!usuario) return;
+
+    // Favoritos de versões antigas (guardados no navegador) sobem para o servidor uma vez
+    const chaveAntiga = `favoritos_${usuario.id}`;
     try {
-      const usuarioObj = JSON.parse(dadosStored);
-      const identificadorChave = usuarioObj.id || usuarioObj.email || "visitante";
-      const chaveClasse = `classe_${identificadorChave}`;
-      let classeSalva = localStorage.getItem(chaveClasse);
-
-      const classeIdeal = getDeterministicClass(usuarioObj.nome, usuarioObj.email, usuarioObj.id);
-
-      if (!classeSalva) {
-        localStorage.setItem(chaveClasse, JSON.stringify(classeIdeal));
-        setClasse(classeIdeal);
-      } else {
-        const parsedClass = JSON.parse(classeSalva);
-        if (!parsedClass || !parsedClass.skills || !parsedClass.stats || parsedClass.nome === "Paladino") {
-          localStorage.setItem(chaveClasse, JSON.stringify(classeIdeal));
-          setClasse(classeIdeal);
-        } else {
-          setClasse(parsedClass);
-        }
+      const antigos = JSON.parse(localStorage.getItem(chaveAntiga) || "[]");
+      localStorage.removeItem(chaveAntiga);
+      const ids = (Array.isArray(antigos) ? antigos : []).map((j) => j?.id).filter((id) => LISTA_JOGOS.some((l) => l.id === id)).slice(0, 3);
+      if (ids.length && !(usuario.favoritos || []).length) {
+        api("/usuarios/favoritos", { method: "PUT", body: { favoritos: ids } })
+          .then(({ favoritos }) => {
+            salvarUsuarioLogado({ ...getUsuarioLogado(), favoritos });
+            setJogosFavoritos(jogosPorIds(favoritos));
+          })
+          .catch(() => {});
       }
-
-      const chaveFavoritos = `favoritos_${identificadorChave}`;
-      const salvos = localStorage.getItem(chaveFavoritos);
-      const favs = salvos ? JSON.parse(salvos) : [];
-      setJogosFavoritos(favs);
-
-      const hoje = new Date().toDateString();
-      const userKey = usuarioObj.id || usuarioObj.email;
-      const ultimaVisita = localStorage.getItem(`last_visit_${userKey}`);
-      if (ultimaVisita !== hoje) {
-        addXP(20);
-        localStorage.setItem(`last_visit_${userKey}`, hoje);
-      }
-
-      if (favs.length === 3) {
-        claimUniqueBonus("favorites_full", 50);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar dados:", error);
+    } catch {
+      localStorage.removeItem(chaveAntiga);
     }
+
+    // XP da visita diária: o servidor concede no máximo uma vez por dia
+    registrarXP("visita_diaria");
   }, []);
 
-  const salvarFavoritos = (novosFavoritos) => {
-    const dadosStored = localStorage.getItem("usuarioLogado");
-    if (!dadosStored) return;
-    const usuarioObj = JSON.parse(dadosStored);
-    const identificador = usuarioObj.id || usuarioObj.email || usuarioObj.nome || "anon";
-    const chaveFavoritos = `favoritos_${identificador}`;
-
-    localStorage.setItem(chaveFavoritos, JSON.stringify(novosFavoritos));
+  const salvarFavoritos = async (novosFavoritos) => {
+    const anteriores = jogosFavoritos;
     setJogosFavoritos(novosFavoritos);
-
-    if (novosFavoritos.length === 3) {
-      claimUniqueBonus("favorites_full", 50);
+    try {
+      const { favoritos } = await api("/usuarios/favoritos", {
+        method: "PUT",
+        body: { favoritos: novosFavoritos.map((j) => j.id) },
+      });
+      salvarUsuarioLogado({ ...getUsuarioLogado(), favoritos });
+      // Bônus único por completar os 3 favoritos (validado no servidor)
+      if (favoritos.length === 3) registrarXP("favoritos_completos");
+    } catch (err) {
+      setJogosFavoritos(anteriores);
+      setAvisoModal(err.message || "Não foi possível salvar os favoritos.");
     }
-
-    setModalAberto(false);
   };
 
   const toggleJogo = (jogo) => {
+    setAvisoModal("");
     if (jogosFavoritos.find(j => j.id === jogo.id)) {
       salvarFavoritos(jogosFavoritos.filter(j => j.id !== jogo.id));
     } else {
       if (jogosFavoritos.length < 3) {
         salvarFavoritos([...jogosFavoritos, jogo]);
       } else {
-        alert("Máximo de 3 jogos favoritos!");
+        setAvisoModal("Máximo de 3 jogos favoritos!");
       }
     }
   };
@@ -448,7 +405,8 @@ const ConteudoUsuario = ({ levelInfo }) => {
                 );
               })}
             </div>
-            <button className="btn_fechar_modal" onClick={() => setModalAberto(false)}>Concluir</button>
+            {avisoModal && <p className="modal_subtitulo" role="alert" style={{ color: "#f87171", fontWeight: 600 }}>{avisoModal}</p>}
+            <button className="btn_fechar_modal" onClick={() => { setModalAberto(false); setAvisoModal(""); }}>Concluir</button>
           </div>
         </div>
       )}

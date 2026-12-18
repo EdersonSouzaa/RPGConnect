@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiCheckSquare, FiX } from "react-icons/fi";
 import { AnimatePresence, motion } from "framer-motion";
 import logo from "../assets/icone_logo.png";
 import "../styles/signup.css";
+import { api } from "../js/auth";
 
 // --- Sub-componentes de Notificação ---
 const NOTIFICATION_TTL = 3000;
@@ -117,8 +118,27 @@ export default function Registro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.nome || !form.email || !form.senha) {
+    const nome = form.nome.trim();
+    const email = form.email.trim().toLowerCase();
+
+    if (!nome || !email || !form.senha) {
       addNotification("⚠️ Preencha todos os campos.");
+      return;
+    }
+
+    // Mesmas regras validadas pelo servidor
+    if (nome.length < 2 || nome.length > 50) {
+      addNotification("⚠️ O nome deve ter entre 2 e 50 caracteres.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      addNotification("⚠️ Informe um e-mail válido.");
+      return;
+    }
+
+    if (form.senha.length < 6) {
+      addNotification("⚠️ A senha deve ter no mínimo 6 caracteres.");
       return;
     }
 
@@ -128,22 +148,10 @@ export default function Registro() {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/usuarios/cadastro", {
+      await api("/usuarios/cadastro", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nome: form.nome,
-          email: form.email,
-          senha: form.senha,
-        }),
+        body: { nome, email, senha: form.senha },
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        addNotification(`❌ ${data.error || "Erro ao cadastrar. E-mail pode já existir."}`);
-        return;
-      }
 
       addNotification("🎉 Conta criada com sucesso! Redirecionando...");
       setForm({ nome: "", email: "", senha: "", confirmacao: "" });
@@ -154,7 +162,7 @@ export default function Registro() {
       }, 2000);
 
     } catch (error) {
-      addNotification("🔌 Erro ao conectar com o servidor.");
+      addNotification(error.status === 0 ? "🔌 Erro ao conectar com o servidor." : `❌ ${error.message}`);
     }
   };
 
@@ -255,9 +263,9 @@ export default function Registro() {
 
             <p className="text-center text-secondary small mt-3 mb-0">
               Já tem conta?{" "}
-              <a href="/login" className="link-primary text-decoration-none">
+              <Link to="/login" className="link-primary text-decoration-none">
                 Logar
-              </a>
+              </Link>
             </p>
           </div>
         </div>

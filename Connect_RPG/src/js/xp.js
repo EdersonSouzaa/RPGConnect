@@ -1,87 +1,63 @@
 /**
- * Centralizador de Experiência (XP) do RPGConnect
+ * Experiência (XP) do RPGConnect.
+ * O valor oficial fica no servidor (usuarios.xp); o navegador só mostra e pede eventos.
+ * Cada 100 XP = 1 nível.
  */
+import { api, getUsuarioLogado, salvarUsuarioLogado } from "./auth";
 
-export const getXPKey = () => {
-  const user = JSON.parse(localStorage.getItem("usuarioLogado"));
-  if (!user) return null;
-  const id = user.id || user.email || "anon";
-  return `xp_${id}`;
-};
-
-export const addXP = (amount) => {
-  const key = getXPKey();
-  if (!key) return;
-
-  const currentXP = parseInt(localStorage.getItem(key)) || 0;
-  const oldLevel = Math.floor(currentXP / 100) + 1;
-  const newXP = currentXP + amount;
-  const newLevel = Math.floor(newXP / 100) + 1;
-  
-  localStorage.setItem(key, newXP.toString());
-  
-  // Dispara evento de XP
-  window.dispatchEvent(new CustomEvent("xpUpdated", { detail: { amount, total: newXP } }));
-  
-  // Se subiu de nível, dispara evento de Level Up
-  if (newLevel > oldLevel) {
-    window.dispatchEvent(new CustomEvent("levelUp", { detail: { level: newLevel } }));
-  }
-  
-  return newXP;
-};
+export const nivelDe = (xp) => Math.floor((Number(xp) || 0) / 100) + 1;
 
 export const getLevelInfo = () => {
-  const key = getXPKey();
-  if (!key) return { xp: 0, level: 1, xpToNext: 100, progress: 0 };
-
-  const xp = parseInt(localStorage.getItem(key)) || 0;
-  
-  // Sistema simples: cada 100 XP = 1 Nível
-  const level = Math.floor(xp / 100) + 1;
-  const xpInCurrentLevel = xp % 100;
-  const progress = xpInCurrentLevel; // Pois o próximo nível é sempre +100
-  
-  return {
-    xp,
-    level,
-    xpToNext: 100,
-    progress
-  };
+  const xp = Number(getUsuarioLogado()?.xp) || 0;
+  return { xp, level: nivelDe(xp), xpToNext: 100, progress: xp % 100 };
 };
 
-/**
- * Retorna o nível de qualquer usuário baseado no seu ID/Email
- */
+// Nível de qualquer usuário a partir do XP enviado pelo servidor
 export const getUserLevel = (user) => {
   if (!user) return 1;
-  const id = user.id || user.email || "anon";
-  const xp = parseInt(localStorage.getItem(`xp_${id}`)) || 0;
-  return Math.floor(xp / 100) + 1;
+  const eu = getUsuarioLogado();
+  if (eu && Number(user.id) === Number(eu.id)) return nivelDe(eu.xp);
+  return nivelDe(user.xp);
 };
 
-/**
- * Verifica bônus únicos (como o bônus de 3 jogos favoritos)
- */
-export const checkUniqueBonus = (bonusId) => {
-  const user = JSON.parse(localStorage.getItem("usuarioLogado"));
-  if (!user) return true; // Pretend it's already claimed if no user
-  
-  const id = user.id || user.email || "anon";
-  const bonusKey = `bonus_${bonusId}_${id}`;
-  
-  if (localStorage.getItem(bonusKey)) return true;
-  
-  return false;
+// Atualiza o XP local com o valor oficial e dispara os eventos usados pela interface
+export const aplicarXP = (novoXP, ganho = 0) => {
+  const usuario = getUsuarioLogado();
+  if (!usuario) return;
+  const nivelAntes = nivelDe(usuario.xp);
+  salvarUsuarioLogado({ ...usuario, xp: Number(novoXP) || 0 });
+
+  window.dispatchEvent(new CustomEvent("xpUpdated", { detail: { amount: ganho, total: novoXP } }));
+  const nivelDepois = nivelDe(novoXP);
+  if (nivelDepois > nivelAntes) {
+    window.dispatchEvent(new CustomEvent("levelUp", { detail: { level: nivelDepois } }));
+  }
 };
 
-export const claimUniqueBonus = (bonusId, amount) => {
-  if (checkUniqueBonus(bonusId)) return;
-  
-  const user = JSON.parse(localStorage.getItem("usuarioLogado"));
-  const id = user.id || user.email || "anon";
-  const bonusKey = `bonus_${bonusId}_${id}`;
-  
-  localStorage.setItem(bonusKey, "true");
-  addXP(amount);
+// Pede ao servidor o XP de um evento (o servidor aplica valores e limites diários)
+export const registrarXP = async (evento) => {
+  try {
+    const { concedido, xp } = await api("/usuarios/xp", { method: "POST", body: { evento } });
+    aplicarXP(xp, concedido);
+    return concedido;
+  } catch (err) {
+    console.warn(`XP de "${evento}" não registrado:`, err.message);
+    return 0;
+  }
+};
+
+// Versões antigas guardavam o XP só no navegador: importa uma única vez (com teto no servidor)
+export const importarXPLocal = async () => {
+  const usuario = getUsuarioLogado();
+  if (!usuario) return;
+  const chave = `xp_${usuario.id}`;
+  const xpLocal = parseInt(localStorage.getItem(chave), 10) || 0;
+  if (!xpLocal) return;
+  try {
+    const { xp, importado } = await api("/usuarios/xp/importar", { method: "POST", body: { xp: xpLocal } });
+    localStorage.removeItem(chave);
+    aplicarXP(xp, importado);
+  } catch (err) {
+    console.warn("XP local não importado:", err.message);
+  }
 };

@@ -11,7 +11,6 @@ import iconPerfil from "../assets/icone_perfil.png";
 import rpgPhoto from "../assets/rpg_photo.png";
 import bookIcon from "../assets/book.png";
 import magicChar from "../assets/magic_character_photo.png";
-import treasureChest from "../assets/treasure_chest_photo.png";
 import guiaPdf from "../assets/Guia_RPG_Content.pdf";
 
 const Guia = () => {
@@ -53,15 +52,15 @@ const Guia = () => {
               <button className="btn-join">Inicio</button>
             </Link>
             
-            <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
+            <Link to="/mapa" className="nav-icon-link" title="Mapa">
               <img src={iconMapa} alt="Mapa" /> Mapa
             </Link>
 
-            <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
+            <Link to="/chat" className="nav-icon-link" title="Chat">
               <img src={iconChat} alt="Chat" /> Chat
             </Link>
 
-            <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
+            <Link to="/perfil" className="nav-icon-link" title="Perfil">
               <img src={iconPerfil} alt="Perfil" /> Perfil
             </Link>
           </div>

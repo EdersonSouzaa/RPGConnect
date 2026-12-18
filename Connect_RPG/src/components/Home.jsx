@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { getUsuarioLogado } from "../js/auth";
 import "../styles/home.css";
 
 import logo from "../assets/icone_logo.png";
-import iconInicio from "../assets/icone_botao_inicio.png";
 import iconMapa from "../assets/icone_mapa.png";
 import iconChat from "../assets/chat_icon.png";
 import iconPerfil from "../assets/icone_perfil.png";
@@ -18,7 +18,6 @@ import imgMountains from "../assets/mountains_rpg.png";
 
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
 
   const featuresRef = useRef(null);
   const [featuresVisible, setFeaturesVisible] = useState(false);
@@ -27,7 +26,8 @@ export default function Home() {
   const [chroniclesVisible, setchroniclesVisible] = useState(false);
 
   const [authAlert, setAuthAlert] = useState({ visible: false, message: "" });
-  const usuario = localStorage.getItem("usuarioLogado") || localStorage.getItem("token");
+  const authAlertTimeoutRef = useRef(null);
+  const usuario = getUsuarioLogado();
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -50,33 +50,28 @@ export default function Home() {
     if (featuresRef.current) observer.observe(featuresRef.current);
     if (chroniclesRef.current) observer.observe(chroniclesRef.current);
 
-    return () => {
-      if (featuresRef.current) observer.unobserve(featuresRef.current);
-      if (chroniclesRef.current) observer.unobserve(chroniclesRef.current);
-    };
+    // disconnect() para de observar todos os elementos, sem depender das refs na desmontagem
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const linksProtegidos = document.querySelectorAll('[data-protected="true"]');
+  useEffect(() => () => clearTimeout(authAlertTimeoutRef.current), []);
 
-    const handleClick = (e) => {
-      if (!usuario) {
-        e.preventDefault();
-        setAuthAlert({ 
-          visible: true, 
-          message: "Cadastre-se ou faça login para acessar os recursos da guilda!" 
-        });
-        
-        // Esconder após 3 segundos
-        setTimeout(() => {
-          setAuthAlert(prev => ({ ...prev, visible: false }));
-        }, 3000);
-      }
-    };
+  // Links das áreas logadas: sem sessão, mostra o aviso em vez de navegar
+  // (as rotas também são protegidas no App, este aviso é só para orientar o visitante)
+  const protegerLink = (e) => {
+    if (usuario) return;
+    e.preventDefault();
+    setAuthAlert({
+      visible: true,
+      message: "Cadastre-se ou faça login para acessar os recursos da guilda!"
+    });
 
-    linksProtegidos.forEach((link) => link.addEventListener("click", handleClick));
-    return () => linksProtegidos.forEach((link) => link.removeEventListener("click", handleClick));
-  }, [navigate]);
+    // Esconder após 3 segundos
+    clearTimeout(authAlertTimeoutRef.current);
+    authAlertTimeoutRef.current = setTimeout(() => {
+      setAuthAlert(prev => ({ ...prev, visible: false }));
+    }, 3000);
+  };
 
   return (
     <div className="mystical-portal">
@@ -102,13 +97,13 @@ export default function Home() {
               </Link>
             )}
 
-            <Link to="/mapa" className="nav-icon-link" data-protected="true" title="Mapa">
+            <Link to="/mapa" className="nav-icon-link" onClick={protegerLink} title="Mapa">
               <img src={iconMapa} alt="Mapa" /> <span className="nav-link-text">Mapa</span>
             </Link>
-            <Link to="/chat" className="nav-icon-link" data-protected="true" title="Chat">
+            <Link to="/chat" className="nav-icon-link" onClick={protegerLink} title="Chat">
               <img src={iconChat} alt="Chat" /> <span className="nav-link-text">Chat</span>
             </Link>
-            <Link to="/perfil" className="nav-icon-link" data-protected="true" title="Perfil">
+            <Link to="/perfil" className="nav-icon-link" onClick={protegerLink} title="Perfil">
               <img src={iconPerfil} alt="Perfil" /> <span className="nav-link-text">Perfil</span>
             </Link>
           </div>

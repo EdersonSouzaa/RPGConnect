@@ -7,7 +7,7 @@ const overlayStyle = `
     from { opacity: 0; }
     to { opacity: 1; }
   }
-  .modal-overlay {
+  .rpg-alert-overlay {
     background-color: rgba(0, 0, 0, 0.75);
     position: fixed;
     inset: 0;
@@ -22,14 +22,15 @@ const contentStyle = `
     from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
-  .modal-content {
+  .rpg-alert-content {
     background-color: #1e1e1e;
     color: white;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     position: fixed;
-    top: "50%";
-    left: "50%";
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: 90vw;
     max-width: 400px;
     padding: 24px;
@@ -45,11 +46,8 @@ export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 export const AlertDialogContent = ({ children }) => (
   <AlertDialogPrimitive.Portal>
     <style>{overlayStyle + contentStyle}</style>
-    <AlertDialogPrimitive.Overlay className="modal-overlay" />
-    <AlertDialogPrimitive.Content 
-      className="modal-content"
-      style={{ top: '50%', left: '50%' }} // Mantém o centralizamento manual
-    >
+    <AlertDialogPrimitive.Overlay className="rpg-alert-overlay" />
+    <AlertDialogPrimitive.Content className="rpg-alert-content">
       {children}
     </AlertDialogPrimitive.Content>
   </AlertDialogPrimitive.Portal>

@@ -5,14 +5,23 @@ import "../styles/global_notification.css";
 const GlobalNotification = () => {
   const [notifications, setNotifications] = useState([]);
   const location = useLocation();
-  const silentXPRef = useRef(0);
+  // XP ganho no chat é acumulado em silêncio; fica no sessionStorage para não se perder num F5
+  const silentXPRef = useRef(Number(sessionStorage.getItem("xp_silencioso_chat")) || 0);
+
+  const removeNotification = (id) => {
+    setNotifications(prev => prev.filter(n => n.id !== id));
+  };
 
   useEffect(() => {
     // 1. Escuta ganho de XP
     const handleXP = (e) => {
+      const ganho = Number(e.detail?.amount) || 0;
+      if (ganho <= 0) return; // atualização sem ganho (ex: sincronização com o servidor)
+
       // Se estiver no chat, acumula silenciosamente
       if (location.pathname === "/chat") {
-        silentXPRef.current += e.detail.amount;
+        silentXPRef.current += ganho;
+        sessionStorage.setItem("xp_silencioso_chat", String(silentXPRef.current));
         return;
       }
 
@@ -20,9 +29,9 @@ const GlobalNotification = () => {
       const newNotif = {
         id,
         type: "xp",
-        amount: e.detail.amount,
+        amount: ganho,
         title: "XP Ganho!",
-        msg: `+${e.detail.amount} pontos de experiência`,
+        msg: `+${ganho} pontos de experiência`,
         icon: "✨"
       };
       
@@ -74,12 +83,9 @@ const GlobalNotification = () => {
       
       // Reseta o contador
       silentXPRef.current = 0;
+      sessionStorage.removeItem("xp_silencioso_chat");
     }
   }, [location.pathname]);
-
-  const removeNotification = (id) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-  };
 
   return (
     <div className="global-notification-container">

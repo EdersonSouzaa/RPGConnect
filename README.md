@@ -89,7 +89,9 @@ O **Painel do Herói** é a central de identidade do jogador, onde ele constrói
 
 ### Backend
 - **Node.js & Express**: API REST rápida e confiável.
-- **Socket.io**: Comunicação bi-direcional em tempo real.
+- **Socket.io**: Comunicação bi-direcional em tempo real, autenticada.
+- **Firebase (Cloud Firestore)**: Persistência de usuários, mensagens, grupos e XP, acessada pelo backend via firebase-admin.
+- **JWT (cookie httpOnly) + bcrypt**: Sessões seguras e senhas protegidas.
 - **Sistema de Portas Inteligente**: Scripts automatizados para limpeza de portas (`5173`, `8080`) garantindo estabilidade no ambiente de dev.
 
 ---
@@ -97,50 +99,81 @@ O **Painel do Herói** é a central de identidade do jogador, onde ele constrói
 ## 🛠️ Como Iniciar
 
 ### Pré-requisitos
-- **Node.js** (versão 16 ou superior) - [Download aqui](https://nodejs.org/)
-- **PostgreSQL** (versão 12 ou superior) - [Download aqui](https://www.postgresql.org/download/)
-- **Git** (opcional, para clonar o repositório)
+- **Node.js** 20 ou superior — [Download](https://nodejs.org/)
+- Acesso ao projeto Firebase **rpgconnect-f23fe** (banco Firestore em `southamerica-east1`)
+- Opcional: [Firebase CLI](https://firebase.google.com/docs/cli) (`npm i -g firebase-tools`) para publicar regras e índices
 
-### 1. Clonagem e Instalação
-Clone o repositório e instale as dependências:
+### 1. Instalação
 ```bash
 git clone <url-do-repositorio>
-cd Connect_RPG
-npm install
+cd RPGConnect/Connect_RPG
+npm install          # instala o frontend e, em seguida, o backend (backend/)
 ```
 
-### 2. Configuração do Banco de Dados
-1. Instale e inicie o PostgreSQL.
-2. Crie um banco de dados chamado `RPG`:
-   ```sql
-   CREATE DATABASE RPG;
+### 2. Credenciais do Firebase
+1. No [Console do Firebase](https://console.firebase.google.com/project/rpgconnect-f23fe/settings/serviceaccounts/adminsdk), abra **Configurações do projeto > Contas de serviço** e clique em **Gerar nova chave privada**.
+2. Salve o arquivo baixado como `backend/serviceAccountKey.json` (ele é ignorado pelo Git — **nunca** compartilhe esta chave).
+3. Crie `backend/.env.local` com o segredo das sessões (também ignorado pelo Git):
    ```
-3. Verifique se as credenciais no arquivo `backend/src/config/db.js` estão corretas (usuário: postgres, senha: Eder12345678!@, host: localhost, porta: 5432).
+   JWT_SECRET=uma_frase_longa_e_aleatoria
+   ```
+   Para gerar um valor: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
-### 3. Migração do Banco de Dados
-Execute a migração para criar as tabelas necessárias:
-```bash
-node backend/migrate.js
-```
+As regras de segurança (`firestore.rules`) e os índices (`firestore.indexes.json`) já estão publicados. Se alterá-los, publique com `npm run firebase:deploy`.
 
-### 4. Execução do Sistema
-Inicie o ambiente de desenvolvimento (frontend e backend simultaneamente):
+### 3. Execução
 ```bash
 npm run dev
 ```
-- O frontend estará disponível em: `http://localhost:5173`
-- O backend estará rodando em: `http://localhost:8080`
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:8080` (o log mostra `🔥 Conectado ao Firestore`)
 
-### 5. Acesso ao Sistema
-Abra seu navegador e acesse `http://localhost:5173` para começar sua jornada no RPGConnect!
+### Migrar os dados do PostgreSQL antigo (uma vez)
+Com as variáveis `DB_*` do PostgreSQL preenchidas em `backend/.env` (veja `backend/.env.example`):
+```bash
+npm run migrar:firestore -- --simular   # mostra o que seria copiado
+npm run migrar:firestore                # copia usuários, mensagens, grupos e XP
+```
+O script preserva ids, senhas (convertidas para bcrypt quando necessário), horários e mensagens não lidas, e pode ser executado mais de uma vez sem duplicar dados.
+
+### Consumo do Firestore (plano gratuito)
+O servidor mantém usuários, grupos e resumos de conversa num cache em memória atualizado pelo próprio Firestore, então a lista de conversas, o login e a validação de sessões não gastam leituras. Ele também conta as leituras e escritas do dia e, ao chegar em 90% do plano gratuito, recusa novas mensagens e alterações com um aviso claro, até a cota ser renovada (meia-noite do horário do Pacífico). O consumo do dia aparece em `http://localhost:8080/health`.
+
+### Variáveis de ambiente
+| Variável | Onde | Padrão | Descrição |
+|---|---|---|---|
+| `FIREBASE_PROJECT_ID` | `backend/.env` | `rpgconnect-f23fe` | Projeto Firebase |
+| `FIREBASE_SERVICE_ACCOUNT` | `backend/.env` | `backend/serviceAccountKey.json` | Caminho da chave da conta de serviço |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | ambiente da hospedagem | — | Conteúdo da chave (alternativa ao arquivo, útil em servidores) |
+| `FIRESTORE_COTA_LEITURAS` | `backend/.env` | `45000` | Leituras por dia antes de o servidor recusar operações (90% do plano gratuito). `0` = sem limite |
+| `FIRESTORE_COTA_ESCRITAS` | `backend/.env` | `18000` | Escritas por dia antes de o servidor recusar operações (90% do plano gratuito). `0` = sem limite |
+| `JWT_SECRET` | `backend/.env.local` | aleatório por execução | Segredo das sessões (sem ele, todos precisam logar de novo a cada reinício) |
+| `JWT_EXPIRES_IN` | `backend/.env.local` | `8h` | Duração da sessão |
+| `PORT` | `backend/.env` | `8080` | Porta do backend |
+| `CORS_ORIGIN` | `backend/.env` | `http://localhost:5173` | Origens do frontend autorizadas (separadas por vírgula) |
+| `COOKIE_SAMESITE` | `backend/.env` | `strict` | Use `none` (com HTTPS) se frontend e backend estiverem em domínios diferentes |
+| `VITE_API_URL` | `Connect_RPG/.env.local` | `http://localhost:8080` | Endereço do backend usado pelo frontend |
 
 ---
 
-## 📜 Scripts Disponíveis
-- `npm run dev`: Inicia frontend e backend em modo desenvolvimento
-- `npm run dev:frontend`: Inicia apenas o frontend (Vite)
-- `npm run dev:backend`: Inicia apenas o backend (Node.js)
-- `npm run predev`: Limpa portas em uso antes de iniciar
+## 🔐 Segurança
+- O Firestore é acessado **somente pelo backend** (firebase-admin); as regras do banco negam qualquer acesso direto de navegadores.
+- Senhas guardadas com **bcrypt**; login com limite de tentativas.
+- Sessão em **JWT dentro de cookie httpOnly** (inacessível ao JavaScript da página), validada nas rotas REST e no handshake do Socket.IO. O logout revoga a sessão em todos os dispositivos.
+- O servidor identifica o remetente pelo token: ninguém envia mensagens em nome de outra pessoa nem entra em salas alheias. Históricos de conversas e grupos só são acessíveis aos participantes.
+- Mensagens validadas no servidor (até 2.000 caracteres), com limite de frequência e chave de idempotência contra duplicação.
+- XP controlado pelo servidor, com limites diários por tipo de ação.
+
+---
+
+## 📜 Scripts Disponíveis (em `Connect_RPG/`)
+- `npm run dev`: inicia frontend e backend (libera antes as portas 5173 e 8080, encerrando apenas processos Node)
+- `npm run dev:frontend` / `npm run dev:backend`: inicia só uma das partes
+- `npm run build`: gera a versão de produção do frontend
+- `npm run lint`: verifica o código com ESLint
+- `npm test`: testes do frontend (Vitest) e do backend (integração com o Firestore, em coleções `teste_*` isoladas)
+- `npm run migrar:firestore`: copia os dados do PostgreSQL antigo para o Firestore
+- `npm run firebase:deploy`: publica as regras e os índices do Firestore
 
 ---
 
