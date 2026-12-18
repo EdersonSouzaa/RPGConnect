@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { LocateFixed, Navigation, Search } from "lucide-react";
 
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
@@ -14,22 +14,30 @@ import {
   calcularStatusReal,
   criarRota
 } from "../js/mapa";
+import { formatarHorario } from "../js/locais";
+import { categoriaDe } from "../js/categorias";
 import { registrarXP } from "../js/xp";
+import NavApp from "../design_system_projeto/NavApp";
+import { TextoVivo } from "../design_system_projeto/ui";
+import { useMovimento } from "../design_system_projeto/movimento";
 
 import "../styles/mapa.css";
-
-import iconChat from "../assets/chat_icon.png";
-import iconPerfil from "../assets/icone_perfil.png";
-import iconDashboard from "../assets/espadas_icone.png";
-import logo from "../assets/icone_logo.png";
+import "../styles/mapa-arena.css";
 
 const ATRASO_XP_BUSCA_MS = 800; // XP da busca só depois que o usuário para de digitar
+const FILTROS = [
+  { id: "todos", rotulo: "Todos" },
+  { id: "aberto", rotulo: "Abertos agora" },
+  { id: "fechado", rotulo: "Fechados" },
+];
 
 export default function Mapa() {
   const [busca, setBusca] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("todos");
+  const [selecionado, setSelecionado] = useState(null);
   const [agora, setAgora] = useState(() => new Date()); // atualiza o status aberto/fechado
   const mapaRef = useRef(null);
+  useMovimento();
 
   // Cria o mapa ao entrar na página e o destrói ao sair (permite voltar à página sem tela em branco)
   useEffect(() => {
@@ -60,6 +68,8 @@ export default function Mapa() {
     });
   }, [busca, filtroStatus, agora]);
 
+  const abertos = useMemo(() => locaisRPG.filter((l) => calcularStatusReal(l, agora).aberto).length, [agora]);
+
   // XP por busca com resultado (o servidor limita a quantidade por dia)
   useEffect(() => {
     if (busca.trim().length <= 2 || locaisFiltrados.length === 0) return;
@@ -68,98 +78,77 @@ export default function Mapa() {
   }, [busca, locaisFiltrados.length]);
 
   const handleSelecionarLocal = (local) => {
+    setSelecionado(local.nome);
     focarLocal(local.coords);
     // XP só quando a rota é realmente traçada
     if (criarRota(local.coords)) registrarXP("rota_mapa");
   };
 
   return (
-    <div className="map-page-wrapper">
-      <header className="main-header">
-        <div className="container header-container">
-          <div className="header-left">
-            <Link className="brand" to="/">
-              <img src={logo} alt="Logo" className="nav-logo-img" />
-              <span className="brand-text">RPG CONNECT</span>
-            </Link>
+    <div className="dp mapa-dp">
+      <div className="dp-grade">
+        <NavApp />
+        <header className="dp-container mapa-dp__topo">
+          <TextoVivo as="h1" letras className="dp-display dp-display--lg" linhas={[["Explorar", ["reinos", "dp-degrade"]]]} />
+          <div className="mapa-dp__numeros dp-revelar" data-revelar="direita">
+            <span className="dp-vidro"><strong className="dp-numero">{abertos}</strong> abertos agora</span>
+            <span className="dp-vidro"><strong className="dp-numero">{locaisRPG.length}</strong> locais em Fortaleza</span>
           </div>
-          <div className="header-right">
-            <Link to="/" className="nav-icon-link">
-              <button className="btn-join">Inicio</button>
-            </Link>
-            <Link to="/dashboard" className="nav-icon-link">
-              <img src={iconDashboard} alt="Dashboard" /> Dashboard
-            </Link>
-            <Link to="/chat" className="nav-icon-link">
-              <img src={iconChat} alt="Chat" /> Chat
-            </Link>
-            <Link to="/perfil" className="nav-icon-link">
-              <img src={iconPerfil} alt="Perfil" /> Perfil
-            </Link>
-          </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      <main className="map-dashboard">
-        <div className="sidebar-rpg">
-          <div className="sidebar-header-rpg">
-            <h2 className="rpg-title-gold">Explorador de Reinos</h2>
-            <p className="rpg-subtitle">Onde a sua próxima aventura começa</p>
+      <main className="dp-container mapa-dp__painel">
+        <aside className="dp-vidro mapa-dp__lateral dp-revelar" data-revelar="esquerda">
+          <label className="mapa-dp__busca">
+            <Search size={18} aria-hidden="true" />
+            <span className="dp-oculto">Buscar local</span>
+            <input className="dp-input" type="search" placeholder="Buscar taverna, guilda..." value={busca} onChange={(e) => setBusca(e.target.value)} />
+          </label>
+
+          <div className="dp-linha mapa-dp__filtros" role="group" aria-label="Filtrar por horário">
+            {FILTROS.map((f) => (
+              <button key={f.id} type="button" className="dp-filtro" aria-pressed={filtroStatus === f.id} onClick={() => setFiltroStatus(f.id)}>{f.rotulo}</button>
+            ))}
           </div>
 
-          <div className="rpg-search-container">
-            <div className="rpg-search-input">
-              <input
-                type="text"
-                placeholder="Nome da taverna, guilda..."
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-              />
-              <span className="search-glow"></span>
-            </div>
-          </div>
+          <p className="dp-pequeno" aria-live="polite">{locaisFiltrados.length} {locaisFiltrados.length === 1 ? "local" : "locais"} · toque num local para traçar a rota</p>
 
-          <div className="rpg-filter-pills">
-            <button onClick={() => setFiltroStatus("todos")} className={filtroStatus === "todos" ? "active" : ""}>Todos</button>
-            <button onClick={() => setFiltroStatus("aberto")} className={filtroStatus === "aberto" ? "active" : ""}>Abertos</button>
-            <button onClick={() => setFiltroStatus("fechado")} className={filtroStatus === "fechado" ? "active" : ""}>Fechados</button>
-          </div>
-
-          <div className="locais-scroll-area">
+          <ul className="mapa-dp__lista">
             {locaisFiltrados.length > 0 ? (
               locaisFiltrados.map((local) => {
                 const status = calcularStatusReal(local, agora);
+                const { Icone, cor, nome } = categoriaDe(local);
                 return (
-                  <div
-                    key={local.nome}
-                    className={`rpg-location-card ${status.aberto ? 'status-open' : 'status-closed'}`}
-                    onClick={() => handleSelecionarLocal(local)}
-                  >
-                    <div className="card-top">
-                      <span className="category-tag">{local.categoria}</span>
-                      <span className={`status-dot ${status.aberto ? 'online' : 'offline'}`}></span>
-                    </div>
-                    <h3 className="location-name">{local.nome}</h3>
-                    <div className="card-footer">
-                      <span className="status-label">{status.aberto ? "Portões Abertos" : "Caminho Bloqueado"}</span>
-                      <span className="explore-hint">Zarpas para cá →</span>
-                    </div>
-                  </div>
+                  <li key={local.nome}>
+                    <button
+                      type="button"
+                      className={`mapa-dp__local ${selecionado === local.nome ? "ativo" : ""}`}
+                      onClick={() => handleSelecionarLocal(local)}
+                      style={{ "--cor": cor }}
+                    >
+                      <span className="mapa-dp__icone"><Icone size={18} aria-hidden="true" /></span>
+                      <span className="mapa-dp__texto">
+                        <strong>{local.nome}</strong>
+                        <small>{nome} · {formatarHorario(local)}</small>
+                      </span>
+                      <span className={status.aberto ? "dp-chip dp-chip--aberto" : "dp-chip"}>{status.aberto ? "Aberto" : "Fechado"}</span>
+                    </button>
+                  </li>
                 );
               })
             ) : (
-              <div className="empty-state-rpg">Nenhum local encontrado nos mapas...</div>
+              <li className="mapa-dp__vazio">Nenhum local com esses filtros.</li>
             )}
-          </div>
+          </ul>
 
-          <button className="btn-gps-rpg" onClick={sincronizarUsuario}>
-            <span className="gps-icon">📍</span> Sincronizar Bússola
+          <button type="button" className="dp-btn dp-btn--lima dp-btn--bloco" onClick={sincronizarUsuario}>
+            <LocateFixed size={18} aria-hidden="true" /> Usar minha localização
           </button>
-        </div>
+          <p className="dp-pequeno mapa-dp__dica"><Navigation size={14} aria-hidden="true" /> A rota sai da sua posição até o local escolhido.</p>
+        </aside>
 
-        <div className="map-viewer-container">
+        <div className="mapa-dp__mapa dp-revelar" data-revelar="zoom">
           <div id="map" ref={mapaRef} className="rpg-map-frame" style={{ position: "relative" }}></div>
-          <div className="map-overlay-vignette"></div>
         </div>
       </main>
     </div>

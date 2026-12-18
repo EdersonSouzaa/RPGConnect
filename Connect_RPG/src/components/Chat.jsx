@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { aplicarXP, getLevelInfo, getUserLevel } from "../js/xp";
 import { api, criarSocket, getUsuarioLogado, sessaoExpirada } from "../js/auth";
 import {
@@ -12,15 +12,11 @@ import {
   ordenarConfirmadas,
 } from "../js/chatUtils";
 import "../styles/chat.css";
+import "../styles/chat-arena.css";
+import { MessagesSquare, Search, Swords, Users } from "lucide-react";
+import NavApp from "../design_system_projeto/NavApp";
 
 /* ===== ATIVOS ===== */
-import logo from "../assets/icone_logo.png";
-import iconPerfil from "../assets/icone_perfil.png";
-import iconMapa from "../assets/icone_mapa.png";
-import chatImg from "../assets/imgchat.png";
-import groupMembers from "../assets/group_members.png";
-import iconDashboard from "../assets/espadas_icone.png";
-import searchIcon from "../assets/icon_search.png";
 
 /* ===== REGRAS DO CHAT ===== */
 const TIMEOUT_ENVIO_MS = 10000;       // sem confirmação do servidor nesse tempo = falha
@@ -598,7 +594,7 @@ export default function ChatPage() {
     <span
       title={user.online ? "Online" : "Offline"}
       className={`chat-presence-dot ${user.online ? "online" : "offline"}`}
-      style={{ position: "absolute", bottom: "0px", right: "0px", width: "12px", height: "12px", borderRadius: "50%", border: "2px solid #1a1236" }}
+      style={{ position: "absolute", bottom: "0px", right: "0px", width: "12px", height: "12px", borderRadius: "50%", border: "2px solid #121219" }}
     ></span>
   );
 
@@ -660,23 +656,8 @@ export default function ChatPage() {
   );
 
   return (
-    <div className="chat-app-container">
-      <header className="main-header">
-        <div className="container header-container">
-          <div className="header-left">
-            <Link className="brand" to="/">
-              <img src={logo} alt="Logo" className="nav-logo-img" />
-              <span className="brand-text">RPG CONNECT</span>
-            </Link>
-          </div>
-          <div className="header-right">
-             <Link to="/" className="nav-icon-link"> <button className="btn-join">Inicio</button> </Link>
-             <Link to="/dashboard" className="nav-icon-link"> <img src={iconDashboard} alt="" /> Dashboard </Link>
-             <Link to="/mapa" className="nav-icon-link"> <img src={iconMapa} alt="" /> Mapa </Link>
-             <Link to="/perfil" className="nav-icon-link"> <img src={iconPerfil} alt="" /> Perfil </Link>
-          </div>
-        </div>
-      </header>
+    <div className="dp chat-dp chat-app-container">
+      <NavApp />
 
       <section className="chat-layout">
         <aside className="sidebar">
@@ -701,10 +682,10 @@ export default function ChatPage() {
 
           <div className="tabs">
             <button className={`tab-btn ${activeTab === "conversas" ? "active" : ""}`} onClick={() => setActiveTab("conversas")}>
-              <img src={groupMembers} width={22} alt="" /> Conversas
+              <Users size={17} aria-hidden="true" /> Conversas
             </button>
             <button className={`tab-btn ${activeTab === "buscar" ? "active" : ""}`} onClick={() => setActiveTab("buscar")}>
-              <img src={searchIcon} width={19} alt="" /> Buscar
+              <Search size={17} aria-hidden="true" /> Buscar
             </button>
           </div>
 
@@ -720,7 +701,7 @@ export default function ChatPage() {
                         className={`group-item ${usuarioSelecionado?.isGroup && usuarioSelecionado.id === group.id ? 'active-chat' : ''}`}
                         onClick={() => handleSelectGroup(group)}
                       >
-                        <div className="group-item-icon">✨</div>
+                        <div className="group-item-icon"><Users size={18} aria-hidden="true" /></div>
                         <div className="group-item-info">
                           <h6>{group.name}</h6>
                           <p>{group.members.map((member) => member.nome).join(", ")}</p>
@@ -744,7 +725,7 @@ export default function ChatPage() {
                         <img
                           src={avatarDe(user)}
                           alt=""
-                          style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid #7c3aed" }}
+                          style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid rgba(255,255,255,0.14)" }}
                         />
                         {indicadorOnline(user)}
                       </div>
@@ -753,11 +734,11 @@ export default function ChatPage() {
                           <h6 title={user.nome || "Usuário"} style={{ margin: 0, fontWeight: 700, color: "#fff", fontSize: "16.5px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>{user.nome || "Usuário"}</h6>
                           <div className="chat-level-badge" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>LVL {getUserLevel(user)}</div>
                         </div>
-                        <p style={{ fontSize: "12px", color: "#bd83f2", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
+                        <p style={{ fontSize: "12px", color: "#9895a6", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
                           {user.jogos || "Sem jogos no grimório"}
                         </p>
                         {ehSelecionado(user) ? (
-                          <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#A345F5", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>Conversa ativa</p>
+                          <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#d9f45a", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>Conversa ativa</p>
                         ) : (
                           <p style={{ margin: "2px 0 0", fontSize: "13px", color: user.nao_lidas ? "#fff" : "#9ca3af", fontWeight: user.nao_lidas ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block" }}>
                             {user.ultima_mensagem || "Nenhuma mensagem ainda"}
@@ -766,7 +747,7 @@ export default function ChatPage() {
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px", marginLeft: "auto", alignSelf: "flex-start", flexShrink: 0, marginTop: "2px" }}>
                         {user.ultimo_horario && (
-                          <div style={{ fontSize: "11px", color: "#888" }}>
+                          <div style={{ fontSize: "11px", color: "#9895a6" }}>
                             {formatarHora(user.ultimo_horario)}
                           </div>
                         )}
@@ -789,7 +770,7 @@ export default function ChatPage() {
                       <img
                         src={avatarDe(user)}
                         alt=""
-                        style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid #7c3aed" }}
+                        style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover", border: "2px solid rgba(255,255,255,0.14)" }}
                       />
                       {indicadorOnline(user)}
                     </div>
@@ -798,7 +779,7 @@ export default function ChatPage() {
                         <h6 title={user.nome || "Usuário"} style={{ margin: 0, fontWeight: 700, color: "#fff", fontSize: "15px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>{user.nome || "Usuário"}</h6>
                         <div className="chat-level-badge" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>LVL {getUserLevel(user)}</div>
                       </div>
-                      <p style={{ fontSize: "12px", color: "#bd83f2", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
+                      <p style={{ fontSize: "12px", color: "#9895a6", margin: "2px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontStyle: "italic", display: "block" }}>
                         {user.jogos || ""}
                       </p>
                     </div>
@@ -812,13 +793,14 @@ export default function ChatPage() {
         <main className="content">
             {!usuarioSelecionado ? (
               <div className="empty-state">
-                <img src={chatImg} alt="" />
+                <span className="chat-dp__vazio-icone"><MessagesSquare size={34} aria-hidden="true" /></span>
                 <h2>Selecione uma conversa</h2>
+                <p>Escolha alguém na lista ou crie um grupo para a sua mesa.</p>
               </div>
             ) : usuarioSelecionado.isGroup ? (
               <div className="chat-window group-window">
                 <div className="chat-header-top">
-                  <div className="chat-header-avatar" style={{ background: 'linear-gradient(135deg, #8b5cf6, #4f46e5)' }}>
+                  <div className="chat-header-avatar" style={{ background: 'linear-gradient(135deg, #ff5ca8, #ff9d42)' }}>
                     <span style={{ fontSize: '1.3rem' }}>G</span>
                   </div>
                   <div className="chat-header-info">
@@ -878,7 +860,7 @@ export default function ChatPage() {
         <div className="modal-overlay">
           <div className="modal-box" role="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
             <div className="modal-header">
-              <div className="modal-header-icon">⚔️</div>
+              <div className="modal-header-icon"><Swords size={22} aria-hidden="true" /></div>
               <div className="modal-header-text">
                 <h3 id="dialog-title">Criar novo grupo</h3>
                 <p id="dialog-description">Inicie uma nova aventura com amigos e construa sua equipe épica.</p>

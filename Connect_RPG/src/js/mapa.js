@@ -26,8 +26,8 @@ function criarIcone(local, status) {
       <svg viewBox="0 0 24 36">
         <defs>
           <linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${status.aberto ? '#C084FC' : '#888'}"/>
-            <stop offset="100%" stop-color="${status.aberto ? '#6B21A8' : '#555'}"/>
+            <stop offset="0%" stop-color="${status.aberto ? '#f2ff9c' : '#8a8796'}"/>
+            <stop offset="100%" stop-color="${status.aberto ? '#7f9a1c' : '#3a3846'}"/>
           </linearGradient>
         </defs>
 
@@ -36,7 +36,7 @@ function criarIcone(local, status) {
           fill="url(#${gradientId})"
         />
 
-        <circle cx="12" cy="12" r="4.5" fill="white"/>
+        <circle cx="12" cy="12" r="4.5" fill="#0a0a0e"/>
       </svg>
     `,
     iconSize: [36, 54],
@@ -135,7 +135,7 @@ export function sincronizarUsuario() {
     } else {
       userMarker = L.circleMarker(e.latlng, {
         radius: 8,
-        fillColor: "#A345F5",
+        fillColor: "#ff5ca8",
         color: "#fff",
         weight: 2,
         opacity: 1,
@@ -178,7 +178,7 @@ export function criarRota(destinoCoords) {
     fitSelectedRoutes: true,
     show: false,
     lineOptions: {
-      styles: [{ color: "#A345F5", weight: 6 }]
+      styles: [{ color: "#0a0a0e", weight: 10, opacity: 0.5 }, { color: "#d9f45a", weight: 5 }]
     },
     createMarker: () => null
   }).addTo(mapInstance);
@@ -207,10 +207,11 @@ export function criarRota(destinoCoords) {
       bottom:20px;
       left:50%;
       transform:translateX(-50%);
-      background:#1a1236;
-      padding:12px 20px;
-      border-radius:12px;
-      border:1px solid #A345F5;
+      background:rgba(18,18,25,0.92);
+      padding:12px 22px;
+      border-radius:999px;
+      border:1px solid #d9f45a;
+      font-family:"Space Grotesk",sans-serif;
       color:white;
       font-weight:600;
       z-index:1000;
@@ -226,11 +227,11 @@ export function criarRota(destinoCoords) {
 
 
 function mostrarPopupSucesso(mensagem) {
-  criarPopup(mensagem, "#28a745");
+  criarPopup(mensagem, "#3ddc84");
 }
 
 function mostrarPopupErro(mensagem) {
-  criarPopup(mensagem, "#dc3545");
+  criarPopup(mensagem, "#ff5c78");
 }
 
 function criarPopup(mensagem, cor) {
@@ -248,8 +249,10 @@ function criarPopup(mensagem, cor) {
     border-radius:12px;
     color:white;
     font-weight:600;
-    background-color: #a245f6;
-    box-shadow:0 10px 25px rgba(134, 38, 207, 0.4);
+    background-color: #121219;
+    border-top:1px solid rgba(255,255,255,0.1);
+    font-family:"Space Grotesk",sans-serif;
+    box-shadow:0 18px 40px rgba(0, 0, 0, 0.5);
     z-index:9999;
     animation:fadeIn 0.3s ease;
   `;

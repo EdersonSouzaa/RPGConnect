@@ -88,8 +88,7 @@ Mapa interativo (Leaflet) com **20 locais de Fortaleza**: guildas, tavernas, mer
 - Buscar locais e traçar rotas soma XP.
 
 <p align="center">
-  <img src="Connect_RPG/imagens_projeto/mapa.png" alt="Mapa interativo com os locais para jogar" width="100%">
-  <br><sub>Tela do mapa (ainda com o visual anterior)</sub>
+  <img src="Connect_RPG/imagens_projeto/14-mapa.jpg" alt="Tela Explorar reinos: lista de locais, mapa escuro com pinos e rota traçada" width="100%">
 </p>
 
 ### 💬 Taberna Digital (chat em tempo real)
@@ -100,11 +99,11 @@ Chat com Socket.IO para combinar sessões e montar grupos.
 - Cada mensagem soma XP, com limite diário.
 
 <p align="center">
-  <img src="Connect_RPG/imagens_projeto/chat.png" alt="Tela da Taberna Digital" width="100%">
+  <img src="Connect_RPG/imagens_projeto/12-taberna.jpg" alt="Conversa privada na Taberna com indicador de digitando" width="100%">
 </p>
 <p align="center">
-  <img src="Connect_RPG/imagens_projeto/chat2.png" alt="Conversa em grupo na Taberna" width="100%">
-  <br><sub>Telas da Taberna (ainda com o visual anterior)</sub>
+  <img src="Connect_RPG/imagens_projeto/13-taberna-grupo.jpg" alt="Grupo Mesa de sábado na Taberna" width="100%">
+  <br><sub>Conversa privada e grupo da mesa</sub>
 </p>
 
 ### 🛡️ Classe, nível e XP
