@@ -14,5 +14,13 @@ html, body, #root {
 
 /* evita scroll branco */
 body {
-  overflow-x: hidden;
+  overflow-x: clip; /* clip (e não hidden): esconde o excesso lateral sem quebrar position: sticky */
+}
+
+/* Estilos antigos (tela_usuario.css, signup.css) forçam overflow no html e no body com !important.
+   Com html e body ambos "auto", o body vira um contêiner de rolagem próprio e todo position: sticky
+   para de funcionar. "html body" é mais específico e devolve a rolagem para a janela. */
+html body {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
 }

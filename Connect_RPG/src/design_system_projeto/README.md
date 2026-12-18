@@ -1,64 +1,64 @@
-# Design system "Crepúsculo" (RPGConnect)
+# Design system "Arena" (RPGConnect)
 
-Mistura de três referências, adaptada para comunidades de RPG e jogos de mesa. O nome vem do caminho de cores: do **pôr do sol** (laranja) ao **anoitecer** (azul), a hora em que a party se reúne em volta da mesa.
+Mistura de três referências, adaptada para comunidades de RPG e jogos de mesa: chamativa, aventureira e amigável.
 
-| Referência | O que foi extraído | Onde está aqui |
+| Referência | O que foi extraído | Onde está |
 |---|---|---|
-| **ATERRA** (pôr do sol laranja, imóveis) | Título geométrico pesado em caixa alta terminando com ponto laranja, pílula laranja com seta num círculo branco, link sublinhado, busca escura translúcida com divisórias, rótulo laranja "CURATED FOR…", cards altos com barra laranja à esquerda do título | `.cr-display`, `.cr-ponto`, `.cr-btn--chama` + `.cr-btn__circulo`, `.cr-link`, `.cr-busca`, `.cr-rotulo--chama`, `.cr-cartao-foto` |
-| **NOMAD** (anoitecer azul, viagem lenta) | Serifa elegante com palavra em itálico, rótulos pequenos e bem espaçados, contador `01 / 03` com lista de palavras, texto lateral em caixa alta, seção bege em destaque com manuscrito sobre a imagem e coluna lateral, seção azul com selo circular girando, rodapé editorial | `.cr-serifa` + `em`, `.cr-rotulo`, `.cr-contador`, `.cr-lateral`, `.cr-destaque` + `.cr-script`, `.cr-selo` (`SeloGiratorio`), `.cr-rodape` |
-| **DAHON** (branco e preto, loja de móveis) | Navegação branca em pílula flutuante, faixa preta com 4 recursos e ícones, carrossel horizontal de categorias com contagem, cards de produto com fundo claro e etiquetas (`-11%`, `Out of stock`), seção dividida texto + imagem arredondada, seção "Bestseller" preta | `.cr-nav__pilula`, `.cr-faixa`, `.cr-carrossel` + `.cr-categoria`, `.cr-produto` + `.cr-etiqueta`, `.inicio-cr__bonus`, `.cr-escuro` |
-
-**O toque de RPG:** o sol do pôr do sol é um **d20 brilhando** (`.cr-sol` com `Simbolo`). Os locais viram "reinos", os recursos viram "caminhos", os "produtos" são jogos e curiosidades, e os manuscritos falam a língua da mesa ("Menos regras, mais história", "role a iniciativa").
+| **Evento de games** ("Travis Scott a War Tour") | Títulos condensados gigantes em caixa alta, palavra vazada ao fundo ("WARRIORS" → "AVENTUREIROS"), objetos nos dois lados do título, faixa branca "LET'S PLAY", título misto vazado/cheio com ✳, cards de passe azul e preto com botão, logo central em círculo branco, grade fina no fundo, botão branco + botão circular "Watch trailer" | `.dp-display`, `.dp-vazado`, `.dp-faixa`, `.dp-passe--ceu/escuro`, `.dp-logo__selo`, `.dp-grade`, `.dp-play` |
+| **Agência web3** ("Web3 Design Agency") | Fundo escuro com manchas de cor desfocadas (violeta e laranja), palavra em degradê rosa→laranja, cards de vidro com números, faixa inclinada com ✦, objeto central chamativo, lista com checks, botões em pílula, barra de números | `.dp::before` (manchas), `.dp-degrade`, `.dp-vidro`, `.dp-numero`, `.dp-faixa--inclinada`, `Dado.jsx` |
+| **Marketplace NFT** ("Discover Digital Art") | Brilho verde no fundo, botão lima, barra de estatísticas, grade de imagens arredondadas com fundos de cor, cards com avatar sobreposto no topo, newsletter com campo + botão, rodapé em colunas | `.dp-btn--lima`, `.inicio-dp__jogos`, `.inicio-dp__classe` + `__emblema`, `.inicio-dp__convite`, `.dp-rodape` |
 
 ## Uso
 
 ```js
-import "./design_system_projeto/index.css"; // tokens + componentes
+import "./design_system_projeto/index.css";
 ```
 
-- Envolva a página em `.cr`.
-- Seções: `.cr-escuro` (carvão), `.cr-noite` (azul do anoitecer), `.cr-areia` (bege), `.cr-branco`.
-- Todas as classes usam o prefixo `cr-`.
-- O reset usa `:where(.cr)`, que tem especificidade zero e por isso nunca vence uma classe de componente.
-
-As fontes são carregadas no `index.html`: Outfit, Instrument Serif, Caveat e Plus Jakarta Sans.
+Envolva a página em `.dp`. As manchas de luz ficam fixas atrás de tudo e a grade aparece com `.dp-grade`. Todas as classes usam o prefixo `dp-`. As fontes (Anton e Space Grotesk) estão no `index.html`.
 
 ## Tokens (`tokens.css`)
 
 | Grupo | Tokens |
 |---|---|
-| Noite | `--cr-carvao #0e0e11`, `--cr-carvao-2/3`, `--cr-noite #16213a`, `--cr-noite-2/3` |
-| Dia | `--cr-papel #faf8f4`, `--cr-branco`, `--cr-areia #efe9df`, `--cr-cinza #f1efeb`, `--cr-linha` |
-| Texto | `--cr-tinta`, `--cr-texto-2`, `--cr-texto-3` (fundo claro); `--cr-luz`, `--cr-nevoa` (fundo escuro) |
-| Chama (acento) | `--cr-chama #ff6b1a` (detalhes), `--cr-chama-forte #c94a0c` (botões), `--cr-chama-escura` (hover), `--cr-chama-clara #ff9a5a` (texto no escuro), `--cr-chama-suave`, `--cr-rosa`, `--cr-ambar` |
-| Degradês | `--cr-por-do-sol`, `--cr-anoitecer`, `--cr-brilho` (brilho do sol-d20) |
-| Fontes | `--cr-fonte-display` Outfit · `--cr-fonte-serifa` Instrument Serif · `--cr-fonte-script` Caveat · `--cr-fonte-texto` Plus Jakarta Sans |
-| Raios | `xs 6`, `sm 12`, `md 20`, `lg 28`, `pilula 999` |
+| Fundo | `--dp-noite #0a0a0e`, `--dp-noite-2/3`, `--dp-vidro`, `--dp-vidro-borda`, `--dp-grade` |
+| Texto | `--dp-branco` (18.6:1), `--dp-texto` (11.4:1), `--dp-texto-2` (6.6:1) |
+| Destaques | `--dp-lima #d9f45a` (botão principal, texto escuro 15:1), `--dp-ceu #6f9ce0` (card de passe), `--dp-rosa`, `--dp-laranja`, `--dp-violeta`, `--dp-verde` (aberto agora), `--dp-degrade` |
+| Manchas | `--dp-mancha-violeta`, `--dp-mancha-laranja`, `--dp-mancha-verde` |
+| Fontes | `--dp-display` Anton · `--dp-fonte` Space Grotesk |
+| Forma | raios `12 / 20 / 28px`, `--dp-pilula` |
 
-### Contraste (WCAG AA)
-- Branco sobre `--cr-chama` daria só 3:1. Por isso os botões usam `--cr-chama-forte`, com **4.7:1**.
-- O `--cr-chama` puro fica só em barras, pontos, ícones e no brilho.
-- Texto laranja em fundo escuro usa `--cr-chama-clara` (7.9:1 no carvão).
-- `--cr-texto-3` no papel dá 5.6:1. `--cr-nevoa` no carvão dá 9.6:1.
-- Texto sobre foto ganha `.cr-sobre-foto`, que aplica uma sombra suave.
-- As animações (sol flutuando, selo girando e a entrada com `.cr-surgir`) são desligadas com `prefers-reduced-motion`.
-
-## Componentes React
+## Componentes
 
 | Arquivo | Exporta |
 |---|---|
-| `Marca.jsx` | `Simbolo` (d20, `currentColor`; `traco` ajusta a espessura) e `Logo` (nome + subtítulo espaçado "GUILDA DE MESA") |
-| `ui.jsx` | `Botao` (variantes `chama`, `tinta`, `branco`, `contorno`, `contorno-claro`; `seta` vira o círculo branco no botão laranja), `LinkSeta`, `BotaoCirculo`, `Rotulo`, `Progresso`, `Campo`, `SeloGiratorio` |
-| `Navegacao.jsx` | `NavPublica` (pílula branca sobre o hero; no celular, os links de conta vão para o menu) e `BotaoMenu` |
-| `NavApp.jsx` | Pílula da área logada, com notificações, avatar com nível e saída. Fica num arquivo próprio para que o sino (socket e animações) só carregue nas páginas logadas. |
-| `useSurgir.js` | Faz aparecer o `.cr-surgir` quando ele entra na tela |
+| `Marca.jsx` | `Simbolo` (d20 em contorno) e `Logo` (selo branco redondo + nome) |
+| `Dado.jsx` | d20 "quase 3D" com facetas em degradê, brilho e sombra colorida. Paletas: `lima`, `violeta`, `rosa`, `ceu`, `laranja`. É vetor, então fica nítido em qualquer tamanho. |
+| `ui.jsx` | `Botao` (`lima`, `branco`, `contorno`, `escuro`), `LinkSeta`, `Campo`, `Barra`, `Faixa` (faixa corrida que reage à rolagem) e `TextoVivo` (palavras sobem de uma máscara; com `letras`, as letras caem uma a uma) |
+| `Navegacao.jsx` | `NavPublica` (links à esquerda, logo no centro, conta à direita), `LinksNav`, `BotaoMenu` |
+| `NavApp.jsx` | Navegação logada, com sino, nível e saída. Fica num arquivo separado para o sino só carregar nas páginas logadas. |
+| `movimento.js` | `useMovimento()` (revelar ao rolar, contadores e parallax), `useMouseParallax(ref)`, `useInclinar()` (cards em 3D seguindo o mouse) e `useFaixaViva(ref)` |
 
-## Páginas que usam (`src/paginas_projeto/`)
+## Movimento
+
+| Recurso | Como usar |
+|---|---|
+| Parallax vertical, lateral, giro e zoom | `data-parallax="0.3"`, `data-parallax-x="-3"`, `data-parallax-rot="20"`, `data-parallax-escala="0.1"`. Usa as propriedades `translate`, `rotate` e `scale`, que se somam a qualquer `transform` já existente. Não coloque no mesmo elemento que tem `.dp-flutuar`: use um invólucro. |
+| Revelar | `.dp-revelar`, com `data-revelar="esquerda"`, `"direita"` ou `"zoom"` e `--atraso-r` para escalonar |
+| Texto vivo | `<TextoVivo linhas={[["Mesas", ["abertas", "dp-degrade"]]]} letras />` |
+| Contadores | `data-contar="20"` (aceita prefixo, como `"+50"`) |
+| Cards 3D | classe `.dp-inclinavel` + `useInclinar()` na página. O brilho segue o cursor. |
+| Faixas | `<Faixa itens={[...]} sentido={-1} />`: andam sozinhas, aceleram e invertem com a rolagem e inclinam conforme a velocidade |
+
+Tudo roda em `requestAnimationFrame`, ignora elementos longe da tela e fica sempre ligado, mesmo com "movimento reduzido" no sistema.
+
+Classes de apoio: `dp-chip` (com `--aberto` pulsando), `dp-filtro`, `dp-input`, `dp-aviso`, `dp-modal`, `dp-flutuar`. O site é sempre animado, mesmo com "movimento reduzido" ligado no sistema (decisão do projeto; ver `semMovimento` em `movimento.js`).
+
+## Páginas (`src/paginas/`)
 
 | Rota | Página |
 |---|---|
-| `/` | `Inicio.jsx`: hero de pôr do sol com o sol-d20, busca escura, faixa preta, caminhos (Aterra), carrossel de reinos + mesas (Dahon), classe em destaque (Nomad), bônus de +50 XP, segredos do multiverso, "Colecione momentos" e rodapé |
-| `/login`, `/signup` | `LayoutAcesso.jsx` + `Entrar.jsx` / `Cadastro.jsx` |
-| `/dashboard` | `Painel.jsx`: hero com cartão de nível, caminhos, favoritos como cards de produto, classe com atributos e curiosidades |
+| `/` | Hero com caixas de jogo nos lados, dados flutuando, título gigante, "AVENTUREIROS" vazado e cards de vidro com números reais. Depois: faixa "Vamos jogar", locais abertos em cards de passe (com filtro), faixa inclinada, bloco da Taberna, barra de números, estante de jogos + regras de XP, classes com emblema no topo, convite por e-mail (leva ao cadastro já preenchido) e rodapé em colunas. |
+| `/login`, `/signup` | Palco com título gigante, dados e caixa de jogo + formulário de vidro |
+| `/dashboard` | Saudação com nome em degradê, nível dentro de um d20, locais abertos como cards de passe, estante, ficha da classe, como ganhar XP e curiosidade |
 
-Chat, Mapa, Perfil e Guia ainda estão no visual antigo.
+Todos os números vêm dos dados reais (locais, horário de Fortaleza, classes e regras de XP do servidor). Chat, Mapa, Perfil e Guia ainda estão no visual antigo.

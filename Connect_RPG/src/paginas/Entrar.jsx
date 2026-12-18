@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Check, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertTriangle, Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { api, salvarUsuarioLogado } from "../js/auth";
 import { importarXPLocal } from "../js/xp";
-import { Campo, Rotulo } from "../design_system_projeto/ui";
+import { Campo } from "../design_system_projeto/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
 const TEMPO_SUCESSO_MS = 600; // tempo para mostrar o ✓ antes de entrar
@@ -50,43 +50,41 @@ export default function Entrar() {
   const ocupado = status !== "idle";
 
   return (
-    <LayoutAcesso rotulo="Bem-vindo de volta" titulo={<>Sua party <br />te espera</>} frase="a mesa já está posta">
-      <form className="acesso-cr__form" onSubmit={handleSubmit} noValidate>
-        <Link to="/" className="cr-link-seta acesso-cr__voltar"><ArrowLeft size={15} aria-hidden="true" /> Início</Link>
-        <div className="acesso-cr__cabecalho">
-          <Rotulo chama>Entrar</Rotulo>
-          <h2 className="cr-serifa">Bom te ver, <em>aventureiro</em></h2>
-          <p className="cr-mutado">Volte para a taberna, para os seus grupos e para a sua ficha.</p>
+    <LayoutAcesso titulo={<>Bem-vindo<br />de <span className="dp-degrade">volta</span></>}>
+      <form className="acesso-dp__form" onSubmit={handleSubmit} noValidate>
+        <div className="acesso-dp__cabecalho">
+          <h1>Entrar</h1>
+          <p className="dp-mutado">Use o e-mail e a senha da sua conta.</p>
         </div>
 
         <Campo rotulo="E-mail" id="login-email">
-          <input id="login-email" className="cr-input" type="email" name="email" autoComplete="email" placeholder="voce@exemplo.com"
+          <input id="login-email" className="dp-input" type="email" name="email" autoComplete="email" placeholder="voce@exemplo.com"
             value={form.email} onChange={handleChange} disabled={ocupado} />
         </Campo>
 
         <Campo rotulo="Senha" id="login-senha">
-          <div className="acesso-cr__senha">
-            <input id="login-senha" className="cr-input" type={mostrarSenha ? "text" : "password"} name="senha" autoComplete="current-password"
+          <div className="acesso-dp__senha">
+            <input id="login-senha" className="dp-input" type={mostrarSenha ? "text" : "password"} name="senha" autoComplete="current-password"
               placeholder="Sua senha" value={form.senha} onChange={handleChange} disabled={ocupado} />
-            <button type="button" className="acesso-cr__olho" aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"} onClick={() => setMostrarSenha((v) => !v)}>
+            <button type="button" className="acesso-dp__olho" aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"} onClick={() => setMostrarSenha((v) => !v)}>
               {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </Campo>
 
         {erro && (
-          <div className="cr-aviso cr-aviso--erro" role="alert">
+          <div className="dp-aviso dp-aviso--erro" role="alert">
             <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} /> {erro}
           </div>
         )}
 
-        <button type="submit" className={`cr-btn cr-btn--chama cr-btn--bloco ${status === "success" ? "acesso-cr__sucesso" : ""}`} disabled={ocupado}>
-          {status === "loading" && <><Loader2 size={18} className="cr-girando" aria-hidden="true" /> Validando...</>}
+        <button type="submit" className={`dp-btn dp-btn--lima dp-btn--bloco ${status === "success" ? "acesso-dp__sucesso" : ""}`} disabled={ocupado}>
+          {status === "loading" && <><Loader2 size={18} className="dp-girando" aria-hidden="true" /> Validando...</>}
           {status === "success" && <><Check size={20} aria-hidden="true" /> Tudo certo!</>}
           {status === "idle" && "Entrar"}
         </button>
 
-        <p className="acesso-cr__troca">Ainda não tem uma conta? <Link to="/signup">Criar conta</Link></p>
+        <p className="acesso-dp__troca">Ainda não tem uma conta? <Link to="/signup">Criar conta</Link></p>
       </form>
     </LayoutAcesso>
   );

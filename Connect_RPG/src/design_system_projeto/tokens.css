@@ -1,76 +1,56 @@
 /* =====================================================================
-   Design system "Crepúsculo" — RPGConnect
+   Design system "Arena" — RPGConnect
    Mistura de três referências:
-   · ATERRA  → pôr do sol laranja, títulos pesados em caixa alta, botão laranja com seta em círculo, busca escura
-   · NOMAD   → anoitecer azul, serifa elegante, rótulos espaçados, contador 01 / 03, manuscrito, selo circular
-   · DAHON   → navegação branca em pílula, faixa preta de recursos, carrossel de categorias, cards de produto
+   · evento de games → títulos condensados gigantes em caixa alta, palavra vazada,
+     faixa "LET'S PLAY", cards de passe azul/preto com botão, grade no fundo
+   · agência web3    → fundo escuro com manchas de cor desfocadas, palavra em degradê,
+     cards de vidro com números, faixa inclinada com ✦, botões em pílula
+   · marketplace NFT → brilho verde, botão lima, barra de números, grade de imagens
+     arredondadas, cards com avatar no topo, newsletter e rodapé em colunas
    ===================================================================== */
 
 :root {
-  /* ---------- Noite (fundos escuros) ---------- */
-  --cr-carvao: #0e0e11;        /* preto quente (Aterra / Dahon) */
-  --cr-carvao-2: #18181d;
-  --cr-carvao-3: #24242b;
-  --cr-noite: #16213a;         /* azul do anoitecer (Nomad) */
-  --cr-noite-2: #1f2d4c;
-  --cr-noite-3: #2d3d61;
-
-  /* ---------- Dia (fundos claros) ---------- */
-  --cr-papel: #faf8f4;         /* fundo principal claro */
-  --cr-branco: #ffffff;
-  --cr-areia: #efe9df;         /* seção em destaque (Nomad) */
-  --cr-cinza: #f1efeb;         /* fundo de card de produto (Dahon) */
-  --cr-linha: #e3ddd3;
+  /* ---------- Fundo ---------- */
+  --dp-noite: #0a0a0e;
+  --dp-noite-2: #121219;
+  --dp-noite-3: #1a1a24;
+  --dp-vidro: rgba(255, 255, 255, 0.05);
+  --dp-vidro-borda: rgba(255, 255, 255, 0.1);
+  --dp-grade: rgba(255, 255, 255, 0.045);
 
   /* ---------- Texto ---------- */
-  --cr-tinta: #141417;         /* texto principal no claro   (17.8:1 no papel) */
-  --cr-texto-2: #4f4c55;       /* texto secundário           (8.1:1)  */
-  --cr-texto-3: #635f69;       /* legendas                   (5.6:1)  */
-  --cr-luz: #f6f2ec;           /* texto principal no escuro  (17:1 no carvão) */
-  --cr-nevoa: #b8bcc8;         /* texto secundário no escuro (9.6:1)  */
-  --cr-linha-escura: rgba(246, 242, 236, 0.16);
+  --dp-branco: #f6f5f8;        /* 18.6:1 */
+  --dp-texto: #c7c5d0;         /* 11.4:1 */
+  --dp-texto-2: #9895a6;       /* 6.6:1 */
 
-  /* ---------- Chama (acento do pôr do sol) ---------- */
-  --cr-chama: #ff6b1a;         /* detalhes, barras, ícones — nunca fundo de texto branco */
-  --cr-chama-forte: #c94a0c;   /* fundo de botão: branco sobre ele = 4.7:1 */
-  --cr-chama-escura: #a83d08;  /* hover do botão */
-  --cr-chama-clara: #ff9a5a;   /* texto laranja sobre fundos escuros (7.9:1 no carvão) */
-  --cr-chama-suave: #ffe8da;
-  --cr-rosa: #f3927c;          /* nuvem rosada do anoitecer */
-  --cr-ambar: #ffc067;
+  /* ---------- Cores de destaque ---------- */
+  --dp-lima: #d9f45a;          /* botão principal (texto escuro 15:1) */
+  --dp-lima-hover: #e7fb85;
+  --dp-ceu: #6f9ce0;           /* card de passe azul (texto escuro 7.4:1) */
+  --dp-ceu-escuro: #4f7fc9;
+  --dp-rosa: #ff5ca8;
+  --dp-laranja: #ff9d42;
+  --dp-violeta: #8b5cf6;
+  --dp-verde: #3ddc84;         /* aberto agora */
+  --dp-degrade: linear-gradient(92deg, #ff5ca8 0%, #ff7a6b 45%, #ffb347 100%);
 
-  /* ---------- Estados ---------- */
-  --cr-sucesso: #15803d;
-  --cr-sucesso-fundo: #dcfce7;
-  --cr-sucesso-vivo: #4ade80;
-  --cr-erro: #b91c1c;
-  --cr-erro-fundo: #fee2e2;
-
-  /* ---------- Degradês de assinatura ---------- */
-  --cr-por-do-sol: linear-gradient(180deg, #ff7a2a 0%, #e8552a 38%, #7a2f3a 72%, #1a1420 100%);
-  --cr-anoitecer: linear-gradient(180deg, #2b3a63 0%, #4b4f7c 45%, #c9877d 100%);
-  --cr-brilho: radial-gradient(circle, rgba(255, 214, 170, 0.95) 0%, rgba(255, 138, 61, 0.65) 38%, rgba(255, 107, 26, 0) 70%);
+  /* Manchas de luz do fundo */
+  --dp-mancha-violeta: rgba(139, 92, 246, 0.38);
+  --dp-mancha-laranja: rgba(255, 140, 66, 0.28);
+  --dp-mancha-verde: rgba(61, 220, 132, 0.22);
 
   /* ---------- Tipografia ---------- */
-  --cr-fonte-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;     /* Aterra: geométrica pesada */
-  --cr-fonte-serifa: "Instrument Serif", "DM Serif Display", Georgia, serif;     /* Nomad: serifa editorial */
-  --cr-fonte-script: "Caveat", "Segoe Script", cursive;                         /* Nomad: "Less plans, more life" */
-  --cr-fonte-texto: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;  /* Dahon: texto limpo */
+  --dp-display: "Anton", "Bebas Neue", Impact, sans-serif;               /* títulos condensados (evento de games) */
+  --dp-fonte: "Space Grotesk", "Outfit", system-ui, sans-serif;           /* texto e títulos menores (web3 / NFT) */
 
   /* ---------- Forma ---------- */
-  --cr-raio-xs: 6px;
-  --cr-raio-sm: 12px;
-  --cr-raio-md: 20px;
-  --cr-raio-lg: 28px;
-  --cr-raio-pilula: 999px;
+  --dp-raio-sm: 12px;
+  --dp-raio: 20px;
+  --dp-raio-lg: 28px;
+  --dp-pilula: 999px;
 
-  /* ---------- Sombra e movimento ---------- */
-  --cr-sombra-sm: 0 2px 10px rgba(14, 14, 17, 0.06);
-  --cr-sombra-md: 0 14px 36px rgba(14, 14, 17, 0.12);
-  --cr-sombra-lg: 0 30px 70px rgba(14, 14, 17, 0.28);
-  --cr-transicao: 220ms cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* ---------- Layout ---------- */
-  --cr-largura: 1240px;
-  --cr-respiro: clamp(20px, 4vw, 40px);
+  /* ---------- Movimento ---------- */
+  --dp-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --dp-largura: 1240px;
+  --dp-respiro: clamp(18px, 4vw, 40px);
 }

@@ -14,20 +14,20 @@ import "./styles/perfil.css";
 import "./styles/chat.css";
 import "./styles/guia.css";
 import "./styles/global_notification.css";
-// Design system "Crepúsculo" (classes cr-*, isoladas dos estilos antigos)
+// Design system "Arena" (classes dp-*, isoladas dos estilos antigos)
 import "./design_system_projeto/index.css";
 
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
-import Inicio from "./paginas_projeto/Inicio";
-import Cadastro from "./paginas_projeto/Cadastro";
-import Entrar from "./paginas_projeto/Entrar";
+import Inicio from "./paginas/Inicio";
+import Cadastro from "./paginas/Cadastro";
+import Entrar from "./paginas/Entrar";
 import GlobalNotification from "./components/GlobalNotification";
 import { api, getUsuarioLogado, salvarUsuarioLogado } from "./js/auth";
 import { importarXPLocal } from "./js/xp";
 
 // Páginas carregadas sob demanda (o mapa e o chat trazem bibliotecas pesadas)
-const Painel = lazy(() => import("./paginas_projeto/Painel"));
+const Painel = lazy(() => import("./paginas/Painel"));
 const Mapa = lazy(() => import("./components/Mapa"));
 const Perfil = lazy(() => import("./components/Perfil"));
 const Chat = lazy(() => import("./components/Chat"));
@@ -68,7 +68,7 @@ function App() {
   return (
     <>
       <GlobalNotification />
-      <Suspense fallback={<div className="cr" style={{ display: "grid", placeItems: "center" }}><p className="cr-legenda">Carregando aventura...</p></div>}>
+      <Suspense fallback={<div className="dp" style={{ display: "grid", placeItems: "center" }}><p className="dp-pequeno">Carregando aventura...</p></div>}>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/signup" element={<Cadastro />} />
