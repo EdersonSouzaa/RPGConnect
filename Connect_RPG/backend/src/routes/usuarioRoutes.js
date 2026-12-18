@@ -1,103 +1,262 @@
 import express from "express";
-import { db } from "../config/db.js";
+import { CotaExcedida } from "../config/cota.js";
+import bcrypt from "bcryptjs";
+import {
+  autenticarHttp,
+  definirCookieSessao,
+  gerarToken,
+  limparCookieSessao,
+} from "../config/auth.js";
+import { criarLimitador } from "../config/rateLimit.js";
+import { isoDe } from "../config/firebase.js";
+import { mensagens, usuarios, xp } from "../services/dados.js";
+import { XP_IMPORTACAO_MAXIMA, XP_REGRAS, concederXP } from "../services/xp.js";
+import { desconectarUsuario, emitirParaTodos, estaOnline } from "../socket.js";
 
-export default function createUserRoutes(io) {
+// =====================================================
+// VALIDAÇÃO
+// =====================================================
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const AVATAR_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const AVATAR_MAX = 350_000; // ~250 KB de imagem (o front reduz para 256x256)
+const JOGOS_FAVORITOS = ["catan", "dd", "ttr", "war"];
+
+const normalizarEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
+const texto = (valor) => (typeof valor === "string" ? valor.trim() : "");
+
+// Comparação com hash fictício quando o e-mail não existe: o tempo de resposta não revela contas
+const HASH_FICTICIO = bcrypt.hashSync("senha-ficticia-para-tempo-constante", 10);
+
+// Tentativas de login com falha: 5 por e-mail+IP a cada 15 minutos
+const limiteLogin = criarLimitador({ max: 5, janelaMs: 15 * 60_000 });
+// Cadastros: 10 por IP por hora
+const limiteCadastro = criarLimitador({ max: 10, janelaMs: 60 * 60_000 });
+
+export default function createUserRoutes() {
   const router = express.Router();
 
-
   router.post("/cadastro", async (req, res) => {
-    const { nome, email, senha } = req.body;
+    const nome = texto(req.body?.nome);
+    const email = normalizarEmail(req.body?.email);
+    const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
+
+    if (nome.length < 2 || nome.length > 50) return res.status(400).json({ error: "O nome deve ter entre 2 e 50 caracteres." });
+    if (!EMAIL_REGEX.test(email) || email.length > 120) return res.status(400).json({ error: "Informe um e-mail válido." });
+    if (senha.length < 6 || senha.length > 72) return res.status(400).json({ error: "A senha deve ter entre 6 e 72 caracteres." });
+    if (!limiteCadastro.consumir(req.ip)) return res.status(429).json({ error: "Muitos cadastros a partir deste endereço. Tente mais tarde." });
+
     try {
-      const result = await db.query(
-        "INSERT INTO usuarios (nome, email, senha) VALUES ($1, $2, $3) RETURNING id, nome, email",
-        [nome, email, senha]
-      );
-      const novoUsuario = result.rows[0];
+      const novoUsuario = await usuarios.criar({ nome, email, senha: await bcrypt.hash(senha, 10) });
+      if (!novoUsuario) return res.status(409).json({ error: "Este e-mail já está cadastrado." });
 
-      io.emit("novo_usuario", { id: novoUsuario.id, nome: novoUsuario.nome });
-      console.log(`🆕 Novo usuário cadastrado: ${novoUsuario.nome} (ID: ${novoUsuario.id})`);
+      emitirParaTodos("novo_usuario", { id: novoUsuario.id, nome: novoUsuario.nome });
+      console.log(`🆕 Novo usuário cadastrado (ID: ${novoUsuario.id})`);
 
-      res.status(201).json(novoUsuario);
+      res.status(201).json({ id: novoUsuario.id, nome: novoUsuario.nome, email });
     } catch (error) {
-      console.error("Erro no cadastro:", error);
-      res.status(500).json({ error: "Erro ao cadastrar. O e-mail pode já existir." });
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro no cadastro:", error.message);
+      res.status(500).json({ error: "Não foi possível concluir o cadastro. Tente novamente." });
     }
   });
 
 
   router.post("/login", async (req, res) => {
-    const { email, senha } = req.body;
-    try {
-      const result = await db.query(
-        "SELECT id, nome, email, jogos, avatar FROM usuarios WHERE email = $1 AND senha = $2",
-        [email, senha]
-      );
+    const email = normalizarEmail(req.body?.email);
+    const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
+    if (!email || !senha) return res.status(400).json({ error: "Informe e-mail e senha." });
 
-      if (result.rows.length > 0) {
-        res.json(result.rows[0]);
-      } else {
-        res.status(401).json({ error: "E-mail ou senha incorretos." });
+    const chaveLimite = `${req.ip}|${email}`;
+    if (limiteLogin.excedeu(chaveLimite)) {
+      return res.status(429).json({ error: "Muitas tentativas de login. Aguarde alguns minutos e tente novamente." });
+    }
+
+    try {
+      const usuario = await usuarios.buscarPorEmail(email);
+      const senhaOk = await bcrypt.compare(senha, usuario?.senha || HASH_FICTICIO);
+
+      if (!usuario || !senhaOk) {
+        limiteLogin.registrar(chaveLimite);
+        return res.status(401).json({ error: "E-mail ou senha incorretos." });
       }
+
+      limiteLogin.limpar(chaveLimite);
+      definirCookieSessao(res, gerarToken(usuario));
+      res.json({ usuario: usuarios.publico(usuario) });
     } catch (error) {
-      console.error("Erro no login:", error);
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro no login:", error.message);
       res.status(500).json({ error: "Erro interno no servidor." });
     }
   });
 
 
-  router.get("/usuarios-online", async (req, res) => {
+  // Encerra a sessão: revoga os tokens emitidos (todos os dispositivos) e fecha os sockets abertos
+  router.post("/logout", autenticarHttp, async (req, res) => {
+    // O logout sempre conclui: mesmo sem conseguir gravar no banco (ex: cota esgotada),
+    // os sockets são fechados e o cookie é apagado
     try {
-      const { usuarioId } = req.query;
-      const result = await db.query(
-        `SELECT u.id::INTEGER as id, u.nome, u.jogos, u.avatar,
-         (SELECT conteudo FROM mensagens m 
-          WHERE (m.remetente_id = $1 AND m.destinatario_id = u.id) 
-             OR (m.remetente_id = u.id AND m.destinatario_id = $1) 
-          ORDER BY timestamp DESC LIMIT 1) as ultima_mensagem,
-         (SELECT timestamp FROM mensagens m 
-          WHERE (m.remetente_id = $1 AND m.destinatario_id = u.id) 
-             OR (m.remetente_id = u.id AND m.destinatario_id = $1) 
-          ORDER BY timestamp DESC LIMIT 1) as ultimo_horario
-         FROM usuarios u WHERE u.id != $1 ORDER BY ultimo_horario DESC NULLS LAST, u.nome ASC`,
-        [usuarioId || 0]
-      );
-      res.json(result.rows);
+      await usuarios.revogarSessoes(req.usuario.id);
     } catch (error) {
-      console.error(error);
+      console.error("Erro ao revogar sessão no banco:", error.message);
+    }
+    desconectarUsuario(req.usuario.id);
+    limparCookieSessao(res);
+    res.json({ message: "Sessão encerrada." });
+  });
+
+
+  router.get("/me", autenticarHttp, async (req, res) => {
+    try {
+      const usuario = await usuarios.buscar(req.usuario.id);
+      if (!usuario) return res.status(404).json({ error: "Usuário não encontrado." });
+      res.json(usuarios.publico(usuario));
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao carregar usuário:", error.message);
+      res.status(500).json({ error: "Erro ao carregar seus dados." });
+    }
+  });
+
+
+  // Lista de usuários com a última mensagem de cada conversa, não lidas e presença.
+  // O usuário vem do token: o resumo das conversas é privado.
+  router.get("/usuarios-online", autenticarHttp, async (req, res) => {
+    try {
+      const meuId = req.usuario.id;
+      const [todos, resumos] = await Promise.all([usuarios.listar(), mensagens.resumosDoUsuario(meuId)]);
+      const resumoCom = Object.fromEntries(
+        resumos.map((r) => [r.participantes.find((p) => p !== meuId) ?? meuId, r])
+      );
+
+      const lista = todos
+        .filter((u) => u.id !== meuId)
+        .map((u) => {
+          const r = resumoCom[u.id];
+          return {
+            id: u.id,
+            nome: u.nome,
+            jogos: u.jogos ?? null,
+            avatar: u.avatar ?? null,
+            xp: u.xp ?? 0,
+            ultima_mensagem: r?.ultimaMensagem ?? null,
+            ultimo_horario: r?.ultimoHorario ? isoDe(r.ultimoHorario) : null,
+            ultimo_remetente_id: r?.ultimoRemetenteId ?? null,
+            nao_lidas: Number(r?.naoLidas?.[meuId]) || 0,
+            online: estaOnline(u.id),
+          };
+        })
+        .sort((a, b) =>
+          (b.ultimo_horario || "").localeCompare(a.ultimo_horario || "") || a.nome.localeCompare(b.nome)
+        );
+      res.json(lista);
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao buscar usuários:", error.message);
       res.status(500).json({ error: "Erro ao buscar usuários." });
     }
   });
 
 
-  router.get("/historico/:meuId/:outroId", async (req, res) => {
+  router.get("/historico/:meuId/:outroId", autenticarHttp, async (req, res) => {
+    const meuId = Number(req.params.meuId);
+    const outroId = Number(req.params.outroId);
+    if (!Number.isInteger(meuId) || !Number.isInteger(outroId) || outroId <= 0) {
+      return res.status(400).json({ error: "Parâmetros inválidos." });
+    }
+    // Só é possível consultar conversas das quais o usuário autenticado participa
+    if (meuId !== req.usuario.id) {
+      return res.status(403).json({ error: "Acesso negado a esta conversa." });
+    }
     try {
-      const { meuId, outroId } = req.params;
-      const result = await db.query(
-        `SELECT remetente_id::INTEGER as "remetenteId", destinatario_id::INTEGER as "destinatarioId", conteudo, timestamp 
-         FROM mensagens 
-         WHERE (remetente_id = $1 AND destinatario_id = $2) 
-            OR (remetente_id = $2 AND destinatario_id = $1)
-         ORDER BY timestamp ASC`,
-        [meuId, outroId]
-      );
-      res.json(result.rows);
+      // Mesmo formato das mensagens em tempo real (id do banco + horário oficial em UTC)
+      res.json(await mensagens.historico(meuId, outroId));
     } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao carregar histórico:", error.message);
       res.status(500).json({ error: "Erro ao carregar histórico." });
     }
   });
 
 
-  router.put("/perfil-update", async (req, res) => {
-    const { id, nome, bio, jogos, avatar } = req.body;
+  router.put("/perfil-update", autenticarHttp, async (req, res) => {
+    const corpo = req.body ?? {};
+    // Cada usuário só pode alterar o próprio perfil
+    if (corpo.id !== undefined && Number(corpo.id) !== req.usuario.id) {
+      return res.status(403).json({ error: "Você só pode alterar o seu próprio perfil." });
+    }
+    const nome = texto(corpo.nome);
+    const bio = texto(corpo.bio);
+    const jogos = texto(corpo.jogos);
+    const avatar = corpo.avatar ?? null;
+
+    if (nome.length < 2 || nome.length > 50) return res.status(400).json({ error: "O nome deve ter entre 2 e 50 caracteres." });
+    if (bio.length > 500) return res.status(400).json({ error: "A biografia pode ter no máximo 500 caracteres." });
+    if (jogos.length > 300) return res.status(400).json({ error: "O grimório de jogos pode ter no máximo 300 caracteres." });
+    if (avatar !== null && (typeof avatar !== "string" || !AVATAR_REGEX.test(avatar) || avatar.length > AVATAR_MAX)) {
+      return res.status(400).json({ error: "Avatar inválido ou grande demais (use PNG, JPG ou WEBP)." });
+    }
+
     try {
-      await db.query(
-        "UPDATE usuarios SET nome = $1, jogos = $2, avatar = $3 WHERE id = $4",
-        [nome, jogos, avatar, id]
-      );
-      res.json({ message: "Perfil atualizado no servidor com sucesso!" });
+      const usuario = await usuarios.atualizar(req.usuario.id, { nome, bio: bio || null, jogos: jogos || null, avatar });
+      emitirParaTodos("usuario_atualizado", { id: req.usuario.id });
+      res.json({ message: "Perfil atualizado com sucesso!", usuario: usuarios.publico(usuario) });
     } catch (error) {
-      console.error("Erro ao atualizar perfil:", error);
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao atualizar perfil:", error.message);
       res.status(500).json({ error: "Erro ao sincronizar perfil com o servidor." });
+    }
+  });
+
+
+  router.put("/favoritos", autenticarHttp, async (req, res) => {
+    const favoritos = req.body?.favoritos;
+    if (
+      !Array.isArray(favoritos) ||
+      favoritos.length > 3 ||
+      new Set(favoritos).size !== favoritos.length ||
+      !favoritos.every((f) => JOGOS_FAVORITOS.includes(f))
+    ) {
+      return res.status(400).json({ error: "Escolha até 3 jogos válidos." });
+    }
+    try {
+      await usuarios.atualizar(req.usuario.id, { favoritos });
+      res.json({ favoritos });
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao salvar favoritos:", error.message);
+      res.status(500).json({ error: "Erro ao salvar favoritos." });
+    }
+  });
+
+
+  // Eventos de XP que o cliente pode solicitar; valor e limites são decididos aqui
+  router.post("/xp", autenticarHttp, async (req, res) => {
+    const evento = req.body?.evento;
+    if (!XP_REGRAS[evento]?.cliente) return res.status(400).json({ error: "Evento de XP inválido." });
+    try {
+      if (evento === "favoritos_completos") {
+        const usuario = await usuarios.buscar(req.usuario.id);
+        if ((usuario?.favoritos || []).length !== 3) return res.status(400).json({ error: "Escolha 3 jogos favoritos primeiro." });
+      }
+      res.json(await concederXP(req.usuario.id, evento));
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao conceder XP:", error.message);
+      res.status(500).json({ error: "Erro ao registrar XP." });
+    }
+  });
+
+
+  // Importação única do XP que ficava só no navegador (versões antigas), com teto
+  router.post("/xp/importar", autenticarHttp, async (req, res) => {
+    const xpLocal = Math.floor(Math.max(0, Math.min(Number(req.body?.xp) || 0, XP_IMPORTACAO_MAXIMA)));
+    try {
+      res.json(await xp.importar(req.usuario.id, xpLocal));
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao importar XP:", error.message);
+      res.status(500).json({ error: "Erro ao importar XP." });
     }
   });
 

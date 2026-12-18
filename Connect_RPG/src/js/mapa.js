@@ -1,10 +1,15 @@
 import L from "leaflet";
 import "leaflet-routing-machine";
 
+// Estado do mapa montado no momento (recriado a cada visita à página)
 let mapInstance = null;
 let markers = [];
 let routingControl = null;
 let userLocation = null;
+let userMarker = null;
+let infoRotaEl = null;
+
+const FUSO_LOCAIS = "America/Fortaleza"; // horários dos locais são de Fortaleza
 
 // ==============================
 // LOCAIS RPG (Fortaleza)
@@ -25,7 +30,7 @@ export const locaisRPG = [
   { nome: "Fortaleza das Lâminas", coords: [-3.7330, -38.5288], horario: { abre: 10, fecha: 19 }, categoria: "Guilda" },
   { nome: "Jardim das Fadas Antigas", coords: [-3.7528, -38.5295], horario: { abre: 7, fecha: 18 }, categoria: "Praca" },
   { nome: "Taberna do Anão Dourado", coords: [-3.7387, -38.5358], horario: { abre: 11, fecha: 2 }, categoria: "Taverna" },
-  { nome: "Círculo Arcano de Fortaleza", coords: [-3.7458, -32.5242], horario: { abre: 9, fecha: 21 }, categoria: "Templo" },
+  { nome: "Círculo Arcano de Fortaleza", coords: [-3.7458, -38.5242], horario: { abre: 9, fecha: 21 }, categoria: "Templo" },
   { nome: "Porto das Caravelas Místicas", coords: [-3.7220, -38.5210], horario: { abre: 6, fecha: 18 }, categoria: "Mercado" },
   { nome: "Torre do Arquimago Azul", coords: [-3.7540, -38.5400], horario: { abre: 13, fecha: 22 }, categoria: "Biblioteca" },
   { nome: "Cripta dos Antigos Guardiões", coords: [-3.7468, -38.5425], horario: { abre: 19, fecha: 4 }, categoria: "Masmorra" },
@@ -37,8 +42,12 @@ export const locaisRPG = [
 // STATUS ABERTO / FECHADO
 // ==============================
 
-export function calcularStatusReal(local) {
-  const agora = new Date().getHours();
+// Hora atual em Fortaleza, independente do fuso do navegador
+const horaEmFortaleza = (data = new Date()) =>
+  Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: FUSO_LOCAIS }).format(data));
+
+export function calcularStatusReal(local, data = new Date()) {
+  const agora = horaEmFortaleza(data);
   const { abre, fecha } = local.horario;
 
   let aberto;
@@ -60,7 +69,7 @@ export function calcularStatusReal(local) {
 // ==============================
 
 function criarIcone(local, status) {
-  const gradientId = "grad-" + local.nome.replace(/\s+/g, "");
+  const gradientId = "grad-" + local.nome.normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
 
   return L.divIcon({
     className: "marker-rpg",
@@ -88,43 +97,63 @@ function criarIcone(local, status) {
 }
 
 // ==============================
-// INIT MAPA
+// INIT / DESTRUIR MAPA
 // ==============================
 
-export function initMapa() {
-  if (mapInstance) {
-    mapInstance.invalidateSize();
-    return mapInstance;
-  }
+// Cria o mapa no elemento informado. Se já existir um mapa de uma visita anterior, ele é destruído antes.
+export function initMapa(container = "map") {
+  destruirMapa();
 
   const limitesFortaleza = L.latLngBounds(
     [-3.9000, -38.6500],
     [-3.6500, -38.4300]
   );
 
-  mapInstance = L.map("map", {
+  mapInstance = L.map(container, {
     maxBounds: limitesFortaleza,
     maxBoundsViscosity: 1.0,
     minZoom: 12,
     maxZoom: 18
   }).setView([-3.7445, -38.5322], 14);
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "© OpenStreetMap"
   }).addTo(mapInstance);
 
-  locaisRPG.forEach(local => {
+  markers = locaisRPG.map(local => {
     const status = calcularStatusReal(local);
-    const icon = criarIcone(local, status);
-
-    const marker = L.marker(local.coords, { icon })
+    return L.marker(local.coords, { icon: criarIcone(local, status) })
       .addTo(mapInstance)
       .bindPopup(`<b>${local.nome}</b><br>${status.msg}`);
-
-    markers.push(marker);
   });
 
   return mapInstance;
+}
+
+// Atualiza ícones e popups com o status de agora (chamado periodicamente pela página)
+export function atualizarStatusMarcadores() {
+  if (!mapInstance) return;
+  markers.forEach((marker, i) => {
+    const local = locaisRPG[i];
+    const status = calcularStatusReal(local);
+    marker.setIcon(criarIcone(local, status));
+    marker.setPopupContent(`<b>${local.nome}</b><br>${status.msg}`);
+  });
+}
+
+// Remove o mapa e tudo que foi criado por ele (chamado ao sair da página)
+export function destruirMapa() {
+  if (mapInstance) {
+    mapInstance.stop();
+    mapInstance.off();
+    mapInstance.remove();
+  }
+  infoRotaEl?.remove();
+  mapInstance = null;
+  markers = [];
+  routingControl = null;
+  userMarker = null;
+  infoRotaEl = null;
 }
 
 // ==============================
@@ -143,25 +172,32 @@ export function focarLocal(coords) {
 
 export function sincronizarUsuario() {
   if (!mapInstance) return;
+  const mapa = mapInstance;
 
-  mapInstance.locate({ setView: true, maxZoom: 16 });
+  mapa.locate({ setView: true, maxZoom: 16 });
 
-  mapInstance.once("locationfound", function (e) {
+  mapa.once("locationfound", function (e) {
+    if (mapa !== mapInstance) return;
     userLocation = e.latlng;
 
-    L.circleMarker(e.latlng, {
-      radius: 8,
-      fillColor: "#A345F5",
-      color: "#fff",
-      weight: 2,
-      opacity: 1,
-      fillOpacity: 0.9
-    }).addTo(mapInstance);
+    // Um único marcador de posição, atualizado a cada sincronização
+    if (userMarker) {
+      userMarker.setLatLng(e.latlng);
+    } else {
+      userMarker = L.circleMarker(e.latlng, {
+        radius: 8,
+        fillColor: "#A345F5",
+        color: "#fff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+      }).addTo(mapa);
+    }
 
     mostrarPopupSucesso("📍 Localização sincronizada com sucesso!");
   });
 
-  mapInstance.once("locationerror", function () {
+  mapa.once("locationerror", function () {
     mostrarPopupErro("❌ Não foi possível obter sua localização.");
   });
 }
@@ -170,10 +206,12 @@ export function sincronizarUsuario() {
 // CRIAR ROTA
 // ==============================
 
+// Retorna true se a rota foi solicitada (há localização do usuário)
 export function criarRota(destinoCoords) {
-  if (!mapInstance || !userLocation) {
-    alert("Ative sua localização primeiro.");
-    return;
+  if (!mapInstance) return false;
+  if (!userLocation) {
+    mostrarPopupErro("📍 Ative sua localização em \"Sincronizar Bússola\" para traçar a rota.");
+    return false;
   }
 
   if (routingControl) {
@@ -196,7 +234,9 @@ export function criarRota(destinoCoords) {
     createMarker: () => null
   }).addTo(mapInstance);
 
+  const mapa = mapInstance;
   routingControl.on("routesfound", function (e) {
+    if (mapa !== mapInstance) return;
     const rota = e.routes[0];
 
     const distancia = rota.summary.totalDistance;
@@ -209,30 +249,28 @@ export function criarRota(destinoCoords) {
 
     const tempoMin = Math.round(tempo / 60);
 
-    const antiga = document.getElementById("info-rota");
-    if (antiga) antiga.remove();
-
-    const div = document.createElement("div");
-    div.id = "info-rota";
-    div.innerHTML = `
-      <div style="
-        position:absolute;
-        bottom:20px;
-        left:50%;
-        transform:translateX(-50%);
-        background:#1a1236;
-        padding:12px 20px;
-        border-radius:12px;
-        border:1px solid #A345F5;
-        color:white;
-        font-weight:600;
-        z-index:9999;
-      ">
-        Distância: ${distanciaFormatada} • Tempo estimado: ${tempoMin} min
-      </div>
+    // A caixa de informações fica dentro do mapa e some junto com ele
+    infoRotaEl?.remove();
+    infoRotaEl = document.createElement("div");
+    infoRotaEl.id = "info-rota";
+    infoRotaEl.style.cssText = `
+      position:absolute;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%);
+      background:#1a1236;
+      padding:12px 20px;
+      border-radius:12px;
+      border:1px solid #A345F5;
+      color:white;
+      font-weight:600;
+      z-index:1000;
     `;
-    document.body.appendChild(div);
+    infoRotaEl.textContent = `Distância: ${distanciaFormatada} • Tempo estimado: ${tempoMin} min`;
+    mapa.getContainer().appendChild(infoRotaEl);
   });
+
+  return true;
 }
 
 
@@ -252,26 +290,21 @@ function criarPopup(mensagem, cor) {
 
   const div = document.createElement("div");
   div.id = "popup-status";
-
-  div.innerHTML = `
-    <div style="
-      position:fixed;
-      top:20px;
-      right:20px;
-      background:#1a1236;
-      border-left:5px solid ${cor};
-      padding:14px 20px;
-      border-radius:12px;
-      color:white;
-      font-weight:600;
-      background-color: #a245f6;
-      box-shadow:0 10px 25px rgba(134, 38, 207, 0.4);
-      z-index:9999;
-      animation:fadeIn 0.3s ease;
-    ">
-      ${mensagem}
-    </div>
+  div.style.cssText = `
+    position:fixed;
+    top:20px;
+    right:20px;
+    border-left:5px solid ${cor};
+    padding:14px 20px;
+    border-radius:12px;
+    color:white;
+    font-weight:600;
+    background-color: #a245f6;
+    box-shadow:0 10px 25px rgba(134, 38, 207, 0.4);
+    z-index:9999;
+    animation:fadeIn 0.3s ease;
   `;
+  div.textContent = mensagem;
 
   document.body.appendChild(div);
 

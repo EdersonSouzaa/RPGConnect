@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// O RPGConnect acessa o Firestore somente pelo backend (firebase-admin), que ignora estas regras.
+// Todo acesso direto de navegadores ou apps é negado: a autenticação, as permissões das conversas,
+// os limites de envio e o XP são aplicados pelo servidor.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

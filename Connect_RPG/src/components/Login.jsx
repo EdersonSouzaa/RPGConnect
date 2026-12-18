@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiLoader, FiCheckCircle, FiAlertTriangle } from "react-icons/fi"; 
+import { FiLoader, FiAlertTriangle } from "react-icons/fi"; 
 import logo from "../assets/icone_logo.png";
 import "../styles/login.css";
 import { HiCheck } from "react-icons/hi";
+import { api, salvarUsuarioLogado } from "../js/auth";
+import { importarXPLocal } from "../js/xp";
 
+const TEMPO_SUCESSO_MS = 600; // tempo para mostrar o ✓ antes de entrar
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ email: "", senha: "" });
   const [erro, setErro] = useState("");
   const [status, setStatus] = useState("idle");
@@ -22,10 +26,11 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // O e-mail é normalizado (o servidor faz o mesmo); a senha é enviada exatamente como digitada
     const emailLimpo = form.email.trim().toLowerCase();
-    const senhaLimpa = form.senha.trim();
+    const senha = form.senha;
 
-    if (!emailLimpo || !senhaLimpa) {
+    if (!emailLimpo || !senha) {
       setErro("Preencha todos os campos.");
       return;
     }
@@ -34,53 +39,15 @@ export default function Login() {
     setErro("");
 
     try {
-      const response = await fetch("http://localhost:8080/usuarios/login", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: emailLimpo,
-          senha: senhaLimpa
-        }),
-      });
-
-      const contentType = response.headers.get("content-type");
-
-      // Adicionamos um delay de 3 segundos (3000ms) para o loading ficar visível
-      setTimeout(async () => {
-        
-        if (contentType && contentType.indexOf("application/json") !== -1) {
-          const data = await response.json();
-          
-          if (!response.ok) {
-            setErro(data.message || "Credenciais inválidas.");
-            setStatus("idle");
-            return;
-          }
-
-          // SUCESSO
-          setStatus("success");
-          localStorage.setItem("usuarioLogado", JSON.stringify(data.usuario || data));
-
-          // Tempo para exibir a mensagem de "Logado com sucesso!"
-          setTimeout(() => {
-            navigate("/dashboard");
-          }, 1500);
-
-        } else {
-          console.error("O servidor não devolveu JSON.");
-          setErro("A rota de login não foi encontrada no servidor (Erro 404).");
-          setStatus("idle");
-        }
-      }, 3000); // <--- Aumente aqui para o loading demorar mais ou menos
-
+      // O servidor responde com os dados públicos do usuário e define o cookie de sessão (httpOnly)
+      const data = await api("/usuarios/login", { method: "POST", body: { email: emailLimpo, senha } });
+      salvarUsuarioLogado(data.usuario);
+      importarXPLocal();
+      setStatus("success");
+      setTimeout(() => navigate(location.state?.from || "/dashboard", { replace: true }), TEMPO_SUCESSO_MS);
     } catch (error) {
-      setTimeout(() => {
-        console.error("Erro técnico:", error);
-        setErro("Falha na comunicação com o servidor.");
-        setStatus("idle");
-      }, 3000);
+      setErro(error.status === 0 ? "Falha na comunicação com o servidor." : error.message);
+      setStatus("idle");
     }
   };
 
@@ -175,9 +142,9 @@ export default function Login() {
 
             <p className="text-center text-secondary small mt-3 mb-0">
                Não tem uma conta?{" "}
-               <a href="/signup" className="link-primary text-decoration-none" style={{fontWeight: "bold", color: "#a345f5"}}>
+               <Link to="/signup" className="link-primary text-decoration-none" style={{fontWeight: "bold", color: "#a345f5"}}>
                  Cadastrar-se
-               </a>
+               </Link>
             </p>
           </div>
         </div>

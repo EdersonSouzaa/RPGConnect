@@ -1,0 +1,10 @@
+# Dependências (instale com "npm install" dentro de Connect_RPG)
+node_modules/
+
+# Segredos e configuração local
+.env.local
+*.local
+
+# Chaves do Firebase
+serviceAccountKey.json
+*firebase-adminsdk*.json

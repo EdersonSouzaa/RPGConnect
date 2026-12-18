@@ -16,8 +16,11 @@ export default defineConfig({
   define: {
     global: 'window',
   },
-  // ADICIONE ESTE BLOCO ABAIXO:
   server: {
     port: 5173,
+  },
+  // Testes do frontend (os do backend rodam com node:test em backend/)
+  test: {
+    include: ["src/**/*.test.{js,jsx}"],
   },
 })

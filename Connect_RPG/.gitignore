@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Configuração local do backend (use backend/.env.example como modelo)
+backend/.env
+backend/.env.local
+
+# Chave da conta de serviço do Firebase (NUNCA versionar)
+backend/serviceAccountKey.json
+*firebase-adminsdk*.json
