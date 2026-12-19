@@ -125,7 +125,7 @@ Conteúdo para quem quer aprender a conduzir uma mesa de RPG.
 
 ## 🎨 Design system "Arena"
 
-Fica em [`Connect_RPG/src/design_system_projeto/`](Connect_RPG/src/design_system_projeto/README.md). O README da pasta tem a documentação completa de tokens, componentes e movimento.
+Fica em [`Connect_RPG/src/design-system/`](Connect_RPG/src/design-system/README.md). O README da pasta tem a documentação completa de tokens, componentes e movimento.
 
 | Elemento | Como é |
 |---|---|

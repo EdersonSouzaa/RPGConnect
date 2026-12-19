@@ -1,6 +1,6 @@
 # Fotos do RPGConnect
 
-> O design atual ("Arena", em `src/design_system_projeto/`) ainda não usa fotos. Os prompts abaixo ficam guardados para quando você quiser incluí-las.
+> O design atual ("Arena", em `src/design-system/`) ainda não usa fotos. Os prompts abaixo ficam guardados para quando você quiser incluí-las.
 
 O site já tem espaços reservados para estas fotos. **Enquanto um arquivo não existir, o espaço dele some sozinho e o layout continua inteiro.** Para ativar uma foto, salve o arquivo nesta pasta (`public/fotos/`) com o nome exato abaixo.
 

@@ -44,6 +44,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    host: true, // aceita acesso de outros aparelhos da rede local (o endereço aparece como Network no terminal)
   },
   // Testes do frontend (os do backend rodam com node:test em backend/)
   test: {

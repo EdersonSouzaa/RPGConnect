@@ -10,7 +10,9 @@ import { config } from "../config/env.js";
 // Sem SMTP em desenvolvimento, o link é mostrado no console do servidor para testes.
 // Em produção, sem SMTP, nada é enviado nem registrado (o link é um segredo).
 
-const smtpConfigurado = () => Boolean(process.env.SMTP_HOST);
+// Só conta como configurado com servidor E senha (se houver usuário): com a senha ainda vazia,
+// o desenvolvimento continua mostrando o link no console em vez de falhar no envio
+const smtpConfigurado = () => Boolean(process.env.SMTP_HOST) && (!process.env.SMTP_USER || Boolean(process.env.SMTP_PASS));
 
 let transporte = null;
 const obterTransporte = () => {

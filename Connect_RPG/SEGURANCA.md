@@ -40,7 +40,7 @@ Dependências: `npm audit` sem vulnerabilidades conhecidas (frontend e backend).
 | S-01 | Proxy de imagens público consome cota global (DoS de funcionalidade / proxy aberto) | Média | `backend/src/routes/avatarRoutes.js` | Qualquer visitante anônimo podia chamar `/avatar/rpg` e travar o gerador de todos por 46 s | Rota passa a exigir login (`autenticarHttp`); frontend envia o cookie | Teste `auditoria: proxy de avatar exige login` (401 sem login, 400 para parâmetros fora da lista) |
 | S-02 | Ausência de verificação de origem no WebSocket (Cross-Site WebSocket Hijacking, defesa em profundidade) | Média | `backend/src/app.js` | WebSocket não passa pelo CORS; o `SameSite=strict` mitigava, mas não havia checagem no servidor | `allowRequest` recusa `Origin` não autorizada | Teste `auditoria: Socket.IO recusa conexões vindas de sites não autorizados` |
 | S-03 | Sem limite geral de requisições (abuso automatizado / esgotar cota do Firestore) | Média | `backend/src/app.js` | Rotas de leitura (ex.: `xp/hoje`, 5 leituras por chamada) podiam ser chamadas sem limite | Limite de 600 req/min por IP (`API_LIMITE_POR_MINUTO`), resposta 429 + `Retry-After` | Carga local: 620 requisições → 600× 200 e 20× 429 |
-| S-04 | Mistura de contas entre abas do mesmo navegador (sessão única no cookie × usuário no `localStorage`) | Baixa (integridade) | `src/components/Chat.jsx`, `src/App.jsx`, `backend/src/socket.js` | Aba logada como A continuava mostrando A enquanto o cookie era de B | Servidor emite `identidade`; o chat se ajusta à conta real; as abas acompanham troca de conta/logout | Teste `auditoria: o socket informa a identidade real da sessão` |
+| S-04 | Mistura de contas entre abas do mesmo navegador (sessão única no cookie × usuário no `localStorage`) | Baixa (integridade) | `src/features/chat/Chat.jsx`, `src/app/App.jsx`, `backend/src/socket.js` | Aba logada como A continuava mostrando A enquanto o cookie era de B | Servidor emite `identidade`; o chat se ajusta à conta real; as abas acompanham troca de conta/logout | Teste `auditoria: o socket informa a identidade real da sessão` |
 | S-05 | `/health` público expõe consumo interno da cota do banco | Baixa | `backend/src/app.js` | Resposta incluía leituras/escritas e limites | Em produção, só `{ status: "ok" }` | Revisão do código (modo produção não é exercitado pelos testes) |
 | S-06 | Produção podia subir sem `JWT_SECRET` (segredo aleatório) ou com segredo fraco | Baixa | `backend/src/config/auth.js`, `backend/src/app.js` | Sem variável, o servidor gerava segredo temporário em qualquer ambiente | Em produção, exige `JWT_SECRET` com 32+ caracteres ou não sobe | Revisão do código |
 | S-07 | Sem Content-Security-Policy no site publicado | Baixa | `vite.config.js` | O `index.html` gerado não tinha CSP (o helmet só cobre a API) | Plugin adiciona CSP no build com a lista exata de origens usadas | `dist/index.html` contém a CSP; sem scripts inline que ela bloquearia |
@@ -103,8 +103,8 @@ Observação: o teste "não lidas, marcar como lidas e presença" já falhou de 
 | `backend/src/routes/usuarioRoutes.js` | log de bloqueio de login |
 | `backend/src/socket.js` | evento `identidade` |
 | `backend/test/api.test.js` | 4 testes de regressão |
-| `src/js/apisExternas.js` | envia o cookie ao pedir o retrato |
-| `src/components/Chat.jsx`, `src/App.jsx` | ajuste à conta real e sincronização entre abas |
+| `src/lib/apisExternas.js` | envia o cookie ao pedir o retrato |
+| `src/features/chat/Chat.jsx`, `src/app/App.jsx` | ajuste à conta real e sincronização entre abas |
 | `vite.config.js` | CSP no build de produção |
 | `.github/workflows/seguranca.yml` (novo) | Gitleaks, npm audit, lint e testes a cada push |
 | `SEGURANCA.md` (novo) | este relatório |
