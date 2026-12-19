@@ -11,7 +11,9 @@ import "./perfil.css";
 
 const TAMANHO_AVATAR = 256;           // o avatar é recortado e reduzido antes de enviar
 const ARQUIVO_MAX = 10 * 1024 * 1024; // limite do arquivo original escolhido
-const LIMITES = { nome: 50, bio: 500, jogos: 300 };
+import { LIMITES as REGRAS, validarNome } from "@shared/regras.js";
+
+const LIMITES = { nome: REGRAS.nomeMax, bio: REGRAS.bioMax, jogos: REGRAS.jogosMax };
 
 // Recorta a imagem em quadrado e reduz para 256x256 (JPEG), gerando poucas dezenas de KB
 const reduzirImagem = (src) =>
@@ -94,8 +96,9 @@ export default function Perfil() {
   // Envia o perfil ao servidor; retorna true se deu certo
   const enviarPerfil = async (dados, mensagemSucesso) => {
     const nomeLimpo = dados.nome.trim();
-    if (nomeLimpo.length < 2) {
-      mostrarAviso("Informe um nome com pelo menos 2 caracteres.", "erro");
+    const erroNome = validarNome(nomeLimpo);
+    if (erroNome) {
+      mostrarAviso(erroNome, "erro");
       return false;
     }
     setSalvando(true);

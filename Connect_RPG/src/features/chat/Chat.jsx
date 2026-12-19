@@ -12,6 +12,7 @@ import {
   ordenarConfirmadas,
 } from "../../lib/chatUtils";
 import "./chat.css";
+import { LIMITES } from "@shared/regras.js";
 import "./chat-arena.css";
 import { MessagesSquare, Search, Swords, Users } from "lucide-react";
 import NavApp from "../../design-system/NavApp";
@@ -22,7 +23,7 @@ import NavApp from "../../design-system/NavApp";
 const TIMEOUT_ENVIO_MS = 10000;       // sem confirmação do servidor nesse tempo = falha
 const INTERVALO_DIGITANDO_MS = 1500;  // evita emitir "digitando" a cada tecla
 const INTERVALO_LISTA_MS = 30000;     // atualização de segurança da lista (o tempo real vem do socket)
-const MIN_PARTICIPANTES_GRUPO = 3;
+const MIN_PARTICIPANTES_GRUPO = LIMITES.grupoMinParticipantes; // shared/regras.js
 
 // Cache local só com mensagens confirmadas pelo servidor (o banco é a fonte oficial)
 const chaveCache = (meuId, conversa) => `chat_cache_v3_${meuId}_${conversa}`;
@@ -882,7 +883,7 @@ export default function ChatPage() {
               </div>
             </div>
             <label className="modal-label" htmlFor="group-name">Nome do grupo</label>
-            <input id="group-name" type="text" placeholder="Nome do grupo" maxLength={60} value={groupName} onChange={(e) => { setGroupName(e.target.value); setErroModal(""); }} autoFocus />
+            <input id="group-name" type="text" placeholder="Nome do grupo" maxLength={LIMITES.grupoNomeMax} value={groupName} onChange={(e) => { setGroupName(e.target.value); setErroModal(""); }} autoFocus />
 
             <label className="modal-label" htmlFor="group-members">Selecione participantes (mínimo {MIN_PARTICIPANTES_GRUPO})</label>
             <div className="selection-counter">Selecionados: {groupMembersSelected.length}</div>

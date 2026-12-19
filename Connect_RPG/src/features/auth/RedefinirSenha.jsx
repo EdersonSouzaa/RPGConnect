@@ -5,7 +5,9 @@ import { api, limparDadosLocais } from "../../lib/auth";
 import { Campo } from "../../design-system/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
-const SENHA_MIN = 8;
+import { LIMITES, validarSenha } from "@shared/regras.js";
+
+const SENHA_MIN = LIMITES.senhaMin;
 
 export default function RedefinirSenha() {
   const navigate = useNavigate();
@@ -19,7 +21,8 @@ export default function RedefinirSenha() {
 
   const salvar = async (e) => {
     e.preventDefault();
-    if (senha.length < SENHA_MIN) return setErro(`A senha deve ter no mínimo ${SENHA_MIN} caracteres.`);
+    const erroSenha = validarSenha(senha);
+    if (erroSenha) return setErro(erroSenha);
     if (senha !== confirmacao) return setErro("As senhas não conferem.");
     setStatus("enviando");
     setErro("");

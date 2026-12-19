@@ -15,16 +15,15 @@ import { IDS_JOGOS } from "../services/catalogoJogos.js";
 import { enviarConfirmacao, enviarRecuperacao } from "../services/email.js";
 import { consumirCampos, gerarTokenConta, validarTokenConta } from "../services/tokensConta.js";
 import { desconectarUsuario, emitirParaTodos, emitirParaUsuario, estaOnline } from "../socket.js";
+import { LIMITES, normalizarEmail, validarBio, validarEmail, validarJogos, validarNome, validarSenha } from "../../../shared/regras.js";
 
 // =====================================================
 // VALIDAÇÃO
 // =====================================================
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AVATAR_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const AVATAR_MAX = 350_000; // ~250 KB de imagem (o front reduz para 256x256)
 // Qualquer jogo do catálogo próprio (services/catalogoJogos.js) pode ir para a estante
 
-const normalizarEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
 const texto = (valor) => (typeof valor === "string" ? valor.trim() : "");
 
 // Comparação com hash fictício quando o e-mail não existe: o tempo de resposta não revela contas
@@ -42,11 +41,8 @@ const limiteTokens = criarLimitador({ max: 20, janelaMs: 15 * 60_000 });
 // Reenvio do e-mail de confirmação: 3 por usuário por hora
 const limiteReenvio = criarLimitador({ max: 3, janelaMs: 60 * 60_000 });
 
-// Regras de senha (iguais no cadastro e na redefinição). 72 é o limite do bcrypt.
-const SENHA_MIN = 8;
-const SENHA_MAX = 72;
-const senhaInvalida = (senha) =>
-  senha.length < SENHA_MIN || senha.length > SENHA_MAX ? `A senha deve ter entre ${SENHA_MIN} e ${SENHA_MAX} caracteres.` : null;
+// Regras de nome, e-mail, senha, bio e jogos: shared/regras.js (as mesmas que as telas usam)
+const senhaInvalida = validarSenha;
 
 // Envia o e-mail sem atrasar nem derrubar a resposta (falha de SMTP não impede o cadastro)
 const enviarEmSegundoPlano = (promessa, tipo) =>
@@ -60,8 +56,8 @@ export default function createUserRoutes() {
     const email = normalizarEmail(req.body?.email);
     const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
 
-    if (nome.length < 2 || nome.length > 50) return res.status(400).json({ error: "O nome deve ter entre 2 e 50 caracteres." });
-    if (!EMAIL_REGEX.test(email) || email.length > 120) return res.status(400).json({ error: "Informe um e-mail válido." });
+    const erroDados = validarNome(nome) || validarEmail(email);
+    if (erroDados) return res.status(400).json({ error: erroDados });
     const erroSenha = senhaInvalida(senha);
     if (erroSenha) return res.status(400).json({ error: erroSenha });
     if (!limiteCadastro.consumir(req.ip)) return res.status(429).json({ error: "Muitos cadastros a partir deste endereço. Tente mais tarde." });
@@ -122,7 +118,8 @@ export default function createUserRoutes() {
   // Resposta sempre igual, exista ou não a conta: não revela quais e-mails estão cadastrados
   router.post("/esqueci-senha", async (req, res) => {
     const email = normalizarEmail(req.body?.email);
-    if (!EMAIL_REGEX.test(email) || email.length > 120) return res.status(400).json({ error: "Informe um e-mail válido." });
+    const erroEmail = validarEmail(email);
+    if (erroEmail) return res.status(400).json({ error: erroEmail });
     if (!limiteRecuperacaoIp.consumir(req.ip)) {
       console.warn(`🚨 [seguranca] excesso de pedidos de recuperação de senha (ip ${req.ip})`);
       return res.status(429).json({ error: "Muitos pedidos. Aguarde alguns minutos e tente novamente." });
@@ -302,9 +299,8 @@ export default function createUserRoutes() {
     const jogos = texto(corpo.jogos);
     const avatar = corpo.avatar ?? null;
 
-    if (nome.length < 2 || nome.length > 50) return res.status(400).json({ error: "O nome deve ter entre 2 e 50 caracteres." });
-    if (bio.length > 500) return res.status(400).json({ error: "A biografia pode ter no máximo 500 caracteres." });
-    if (jogos.length > 300) return res.status(400).json({ error: "O grimório de jogos pode ter no máximo 300 caracteres." });
+    const erroPerfil = validarNome(nome) || validarBio(bio) || validarJogos(jogos);
+    if (erroPerfil) return res.status(400).json({ error: erroPerfil });
     if (avatar !== null && (typeof avatar !== "string" || !AVATAR_REGEX.test(avatar) || avatar.length > AVATAR_MAX)) {
       return res.status(400).json({ error: "Avatar inválido ou grande demais (use PNG, JPG ou WEBP)." });
     }
@@ -325,7 +321,7 @@ export default function createUserRoutes() {
     const favoritos = req.body?.favoritos;
     if (
       !Array.isArray(favoritos) ||
-      favoritos.length > 3 ||
+      favoritos.length > LIMITES.favoritosMax ||
       new Set(favoritos).size !== favoritos.length ||
       !favoritos.every((f) => IDS_JOGOS.has(f))
     ) {

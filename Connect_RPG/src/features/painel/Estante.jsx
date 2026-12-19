@@ -5,6 +5,7 @@ import { Botao } from "../../design-system/ui";
 import { api, getUsuarioLogado, salvarUsuarioLogado } from "../../lib/auth";
 import { registrarXP } from "../../lib/xp";
 import { jogoPorId } from "../../lib/jogos";
+import { LIMITES } from "@shared/regras.js";
 
 // Visual de cada categoria do catálogo (/jogos no backend)
 const ESTILO_CATEGORIA = {
@@ -86,7 +87,7 @@ export default function Estante({ onMudou }) {
   const alternar = (id) => {
     setAviso("");
     if (ids.includes(id)) salvar(ids.filter((x) => x !== id));
-    else if (ids.length < 3) salvar([...ids, id]);
+    else if (ids.length < LIMITES.favoritosMax) salvar([...ids, id]);
     else setAviso("Sua estante já tem 3 jogos. Remova um para adicionar outro.");
   };
 

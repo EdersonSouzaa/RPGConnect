@@ -4,12 +4,14 @@
  * Cada 100 XP = 1 nível.
  */
 import { api, getUsuarioLogado, salvarUsuarioLogado } from "./auth";
+import { XP_POR_NIVEL, nivelDe } from "@shared/xp.js";
 
-export const nivelDe = (xp) => Math.floor((Number(xp) || 0) / 100) + 1;
+export { nivelDe };
+
 
 export const getLevelInfo = () => {
   const xp = Number(getUsuarioLogado()?.xp) || 0;
-  return { xp, level: nivelDe(xp), xpToNext: 100, progress: xp % 100 };
+  return { xp, level: nivelDe(xp), xpToNext: XP_POR_NIVEL, progress: xp % XP_POR_NIVEL };
 };
 
 // Nível de qualquer usuário a partir do XP enviado pelo servidor

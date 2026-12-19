@@ -22,7 +22,6 @@ const FUNDOS_JOGO = { catan: "#ff9d42", dd: "#6f9ce0", ttr: "#d9f45a", war: "#8b
 
 const ESPERA_AVATAR = 46; // limite atual da Pollinations gratuita: 1 imagem a cada 45s
 // Regras da lista "Como ganhar XP" -> nome do evento no servidor (GET /usuarios/xp/hoje)
-const EVENTO_XP = { visita: "visita_diaria", mensagem: "mensagem", busca: "busca_mapa", rota: "rota_mapa", favoritos: "favoritos_completos" };
 
 export default function Painel() {
   const [usuario, setUsuario] = useState(() => getUsuarioLogado() || {});
@@ -303,7 +302,7 @@ export default function Painel() {
           {xpHoje && <Barra valor={xpHoje.ganhoHoje} max={xpHoje.maximoHoje} rotulo="XP ganho hoje" />}
           <ul className="painel-dp__xp">
             {REGRAS_XP.map((r) => {
-              const ev = xpHoje?.eventos[EVENTO_XP[r.id]];
+              const ev = xpHoje?.eventos[r.evento];
               const feito = r.id === "favoritos" ? qtdFavoritos === 3 || ev?.feitos >= 1 : ev ? ev.feitos >= ev.limite : false;
               const contagem = ev && !ev.unico && ev.limite > 1 ? `${ev.feitos}/${ev.limite} hoje` : r.limite;
               return (

@@ -1,7 +1,9 @@
 /**
  * Regras puras do chat (sem React), usadas pelo Chat.jsx e pelos testes.
  */
-export const MAX_CARACTERES = 2000; // mesmo limite validado pelo servidor
+import { LIMITES } from "@shared/regras.js";
+
+export const MAX_CARACTERES = LIMITES.mensagemMax; // o mesmo limite que o servidor aplica (shared/regras.js)
 
 // Identifica uma conversa: "u:<id>" (privada) ou "g:<id>" (grupo)
 export const chaveConversa = (conversa) =>

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { api, salvarUsuarioLogado } from "../../lib/auth";
+import { LIMITES, validarEmail, validarNome, validarSenha } from "@shared/regras.js";
 import { Campo } from "../../design-system/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Cadastro() {
   const navigate = useNavigate();
@@ -33,9 +33,8 @@ export default function Cadastro() {
 
     if (!nome || !email || !form.senha) return erro("Preencha todos os campos.");
     // Mesmas regras validadas pelo servidor
-    if (nome.length < 2 || nome.length > 50) return erro("O nome deve ter entre 2 e 50 caracteres.");
-    if (!EMAIL_REGEX.test(email)) return erro("Informe um e-mail válido.");
-    if (form.senha.length < 8) return erro("A senha deve ter no mínimo 8 caracteres.");
+    const erroDados = validarNome(nome) || validarEmail(email) || validarSenha(form.senha);
+    if (erroDados) return erro(erroDados);
     if (form.senha !== form.confirmacao) return erro("As senhas não conferem.");
 
     setEnviando(true);
@@ -70,7 +69,7 @@ export default function Cadastro() {
         </div>
 
         <Campo rotulo="Nome" id="cadastro-nome">
-          <input id="cadastro-nome" className="dp-input" type="text" name="nome" autoComplete="name" maxLength={50}
+          <input id="cadastro-nome" className="dp-input" type="text" name="nome" autoComplete="name" maxLength={LIMITES.nomeMax}
             placeholder="Como quer ser chamado" value={form.nome} onChange={handleChange} disabled={enviando} />
         </Campo>
 
@@ -80,7 +79,7 @@ export default function Cadastro() {
         </Campo>
 
         <div className="acesso-dp__duplo">
-          <Campo rotulo="Senha" id="cadastro-senha" ajuda="Mínimo de 8 caracteres">
+          <Campo rotulo="Senha" id="cadastro-senha" ajuda={`Mínimo de ${LIMITES.senhaMin} caracteres`}>
             <div className="acesso-dp__senha">
               <input id="cadastro-senha" className="dp-input" type={tipoSenha} name="senha" autoComplete="new-password"
                 placeholder="Crie uma senha" value={form.senha} onChange={handleChange} disabled={enviando} />

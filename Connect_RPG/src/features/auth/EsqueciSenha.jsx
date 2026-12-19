@@ -5,7 +5,7 @@ import { api } from "../../lib/auth";
 import { Campo } from "../../design-system/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { validarEmail } from "@shared/regras.js";
 
 export default function EsqueciSenha() {
   const [email, setEmail] = useState("");
@@ -16,7 +16,8 @@ export default function EsqueciSenha() {
   const enviar = async (e) => {
     e.preventDefault();
     const limpo = email.trim().toLowerCase();
-    if (!EMAIL_REGEX.test(limpo)) return setErro("Informe um e-mail válido.");
+    const erroEmail = validarEmail(limpo);
+    if (erroEmail) return setErro(erroEmail);
     setEnviando(true);
     setErro("");
     try {

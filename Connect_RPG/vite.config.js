@@ -37,6 +37,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
+      // Regras compartilhadas com o backend (pasta Connect_RPG/shared)
+      "@shared": resolve(__dirname, "./shared"),
     },
   },
   define: {
@@ -48,6 +50,6 @@ export default defineConfig({
   },
   // Testes do frontend (os do backend rodam com node:test em backend/)
   test: {
-    include: ["src/**/*.test.{js,jsx}"],
+    include: ["src/**/*.test.{js,jsx}", "shared/**/*.test.js"],
   },
 })

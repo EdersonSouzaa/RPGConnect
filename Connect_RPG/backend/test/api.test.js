@@ -116,7 +116,9 @@ before(async () => {
 
   servidor = spawn(process.execPath, ["src/app.js"], {
     cwd: RAIZ,
-    env: { ...process.env, PORT: String(PORTA_API), FIRESTORE_PREFIXO: PREFIXO, JWT_SECRET: SEGREDO, JWT_EXPIRES_IN: "1h" },
+    // SMTP_HOST vazio: os testes nunca enviam e-mail de verdade (o link vai para o log), mesmo com o
+    // Gmail configurado no backend/.env.local (o dotenv não sobrescreve variáveis já definidas)
+    env: { ...process.env, PORT: String(PORTA_API), FIRESTORE_PREFIXO: PREFIXO, JWT_SECRET: SEGREDO, JWT_EXPIRES_IN: "1h", SMTP_HOST: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   servidor.saida = "";

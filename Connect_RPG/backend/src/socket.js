@@ -3,11 +3,12 @@ import { grupos, mensagens, usuarios } from "./services/dados.js";
 import { criarLimitador } from "./config/rateLimit.js";
 import { CotaExcedida } from "./config/cota.js";
 import { concederXP } from "./services/xp.js";
+import { LIMITES, validarMensagem } from "../../shared/regras.js";
 
 // =====================================================
 // REGRAS E UTILITÁRIOS
 // =====================================================
-export const MAX_CONTEUDO = 2000;
+export const MAX_CONTEUDO = LIMITES.mensagemMax; // shared/regras.js
 const INTERVALO_DIGITANDO_MS = 300;
 // Identificador temporário gerado pelo cliente (usado como chave de idempotência)
 const CLIENT_ID_REGEX = /^[A-Za-z0-9-]{8,64}$/;
@@ -41,10 +42,8 @@ const seguro = (nome, handler) => async (...args) => {
 
 // Valida o texto da mensagem; retorna { conteudo } ou { erro }
 const validarConteudo = (valor) => {
-  const conteudo = typeof valor === "string" ? valor.trim() : "";
-  if (!conteudo) return { erro: "A mensagem não pode ser vazia." };
-  if (conteudo.length > MAX_CONTEUDO) return { erro: `A mensagem passa do limite de ${MAX_CONTEUDO} caracteres.` };
-  return { conteudo };
+  const erro = validarMensagem(valor);
+  return erro ? { erro } : { conteudo: valor.trim() };
 };
 
 // =====================================================

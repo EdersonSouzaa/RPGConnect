@@ -3,9 +3,10 @@ import { autenticarHttp } from "../config/auth.js";
 import { CotaExcedida } from "../config/cota.js";
 import { grupos, usuarios } from "../services/dados.js";
 import { adicionarMembrosAoGrupo, emitirParaUsuario, toId } from "../socket.js";
+import { LIMITES, validarNomeGrupo } from "../../../shared/regras.js";
 
-const MIN_PARTICIPANTES = 3; // além do criador (regra já usada pela tela de criação)
-const MAX_PARTICIPANTES = 50;
+const MIN_PARTICIPANTES = LIMITES.grupoMinParticipantes; // shared/regras.js
+const MAX_PARTICIPANTES = LIMITES.grupoMaxParticipantes;
 
 export default function createGrupoRoutes() {
   const router = express.Router();
@@ -26,7 +27,8 @@ export default function createGrupoRoutes() {
     const membros = Array.isArray(req.body?.membros) ? [...new Set(req.body.membros.map(toId))] : [];
     const outros = membros.filter((id) => id && id !== req.usuario.id);
 
-    if (nome.length < 1 || nome.length > 60) return res.status(400).json({ error: "O nome do grupo deve ter entre 1 e 60 caracteres." });
+    const erroNome = validarNomeGrupo(nome);
+    if (erroNome) return res.status(400).json({ error: erroNome });
     if (outros.length < MIN_PARTICIPANTES) return res.status(400).json({ error: `Selecione pelo menos ${MIN_PARTICIPANTES} participantes.` });
     if (outros.length > MAX_PARTICIPANTES) return res.status(400).json({ error: `Um grupo pode ter no máximo ${MAX_PARTICIPANTES} participantes.` });
 
