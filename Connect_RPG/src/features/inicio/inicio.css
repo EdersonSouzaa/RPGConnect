@@ -101,3 +101,8 @@
 .inicio-dp__passo-num { font-family: var(--dp-display); font-size: 2.6rem; line-height: 1; opacity: 0.55; }
 .inicio-dp__passo-texto { position: relative; font-size: 0.95rem; line-height: 1.55; font-weight: 500; opacity: 0.85; }
 .inicio-dp__passo .dp-passe__nome { position: relative; }
+
+/* Celular: a caixa de jogo decorativa do canto direito fica mais discreta para não cobrir o texto do topo */
+@media (max-width: 520px) {
+  .inicio-dp__objeto--dir { opacity: 0.35; }
+}

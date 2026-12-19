@@ -33,3 +33,7 @@
   .guia-dp__dupla { grid-template-columns: 1fr; }
     .guia-dp__pilares, .guia-dp__sistemas { grid-template-columns: 1fr; }
 }
+
+/* Bloco de download: o fundo verde não pode ocupar a margem lateral do container (no celular encostava na borda) */
+.guia-dp__download { width: calc(100% - 2 * var(--dp-respiro)); max-width: var(--dp-largura); }
+.guia-dp__download .dp-display { line-height: 1; } /* título em duas linhas não se sobrepõe */
