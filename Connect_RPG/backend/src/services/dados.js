@@ -435,6 +435,16 @@ export const xp = {
     return { concedido: resultado.concedido, xp: resultado.xp };
   },
 
+  // Quantas vezes cada evento já foi concedido hoje (e os únicos, desde sempre). Retorna { evento: quantidade }.
+  async hoje(usuarioId, regras) {
+    const dia = diaAtual();
+    const chaves = Object.entries(regras).map(([evento, r]) => [evento, `${usuarioId}_${evento}_${r.unico ? "sempre" : dia}`]);
+    garantir(chaves.length, 0);
+    const snaps = await db.getAll(...chaves.map(([, c]) => col.xpEventos().doc(c)));
+    contar(chaves.length, 0);
+    return Object.fromEntries(chaves.map(([evento], i) => [evento, snaps[i].exists ? Number(snaps[i].data().quantidade) || 0 : 0]));
+  },
+
   async importar(usuarioId, quantidade) {
     const emCache = cache.usuarios.get(String(usuarioId));
     if (cache.pronto && emCache?.xpImportado) return { importado: 0, xp: Number(emCache.xp) || 0 };

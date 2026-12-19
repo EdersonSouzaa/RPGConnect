@@ -45,7 +45,7 @@ export default function OficinaHeroi() {
     <section className="dp-container painel-dp__secao">
       <div className="painel-dp__cabecalho">
         <TextoVivo className="dp-display dp-display--md" linhas={[["Oficina do", ["herói", "dp-vazado"]]]} />
-        <p className="dp-pequeno" style={{ maxWidth: 420 }}>Descubra uma classe de D&D 5ª edição para o seu próximo personagem.</p>
+        <p className="dp-pequeno" style={{ maxWidth: 420, color: "rgba(255, 255, 255, 0.85)" }}>Descubra uma classe de D&D 5ª edição para o seu próximo personagem.</p>
       </div>
 
       <div className="oficina-dp">

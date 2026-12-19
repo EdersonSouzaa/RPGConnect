@@ -1,0 +1,27 @@
+/* Perfil no design system Arena */
+.perfil-dp { padding-bottom: 80px; }
+.perfil-dp__topo { display: flex; flex-direction: column; gap: 14px; padding-top: 40px; padding-bottom: 40px; }
+.perfil-dp__grade { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 16px; align-items: stretch; }
+.perfil-dp__rotulo { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dp-lima); margin-bottom: 4px; }
+
+/* Cartão de identidade */
+.perfil-dp__cartao { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px; text-align: center; }
+.perfil-dp__avatar { position: relative; width: 148px; height: 148px; border-radius: 50%; overflow: hidden; padding: 0; background: var(--dp-noite-3); box-shadow: 0 0 0 4px var(--dp-noite), 0 0 0 6px var(--dp-lima); cursor: pointer; }
+.perfil-dp__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-dp__avatar-acao { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--dp-branco); background: rgba(10, 10, 14, 0.6); opacity: 0; transition: opacity 180ms; }
+.perfil-dp__avatar:hover .perfil-dp__avatar-acao, .perfil-dp__avatar:focus-visible .perfil-dp__avatar-acao { opacity: 1; }
+.perfil-dp__identidade { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.perfil-dp__email { display: inline-flex; align-items: center; gap: 6px; word-break: break-all; }
+.perfil-dp__nivel { width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--dp-raio-sm); border: 1px solid var(--dp-vidro-borda); text-align: left; }
+.perfil-dp__linha { display: flex; justify-content: space-between; align-items: baseline; color: var(--dp-branco); }
+.perfil-dp__jogos { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.perfil-dp__jogos .dp-linha { justify-content: center; }
+
+/* Formulário */
+.perfil-dp__form { display: flex; flex-direction: column; gap: 20px; padding: 28px; }
+.perfil-dp__texto { height: auto; padding: 14px 18px; line-height: 1.6; resize: vertical; }
+.perfil-dp__form .dp-campo__ajuda { align-self: flex-end; }
+
+@media (max-width: 860px) {
+  .perfil-dp__grade { grid-template-columns: 1fr; }
+}

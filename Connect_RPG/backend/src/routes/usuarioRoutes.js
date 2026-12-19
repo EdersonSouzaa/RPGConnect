@@ -11,6 +11,7 @@ import { criarLimitador } from "../config/rateLimit.js";
 import { isoDe } from "../config/firebase.js";
 import { mensagens, usuarios, xp } from "../services/dados.js";
 import { XP_IMPORTACAO_MAXIMA, XP_REGRAS, concederXP } from "../services/xp.js";
+import { IDS_JOGOS } from "../services/catalogoJogos.js";
 import { desconectarUsuario, emitirParaTodos, estaOnline } from "../socket.js";
 
 // =====================================================
@@ -19,7 +20,7 @@ import { desconectarUsuario, emitirParaTodos, estaOnline } from "../socket.js";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AVATAR_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const AVATAR_MAX = 350_000; // ~250 KB de imagem (o front reduz para 256x256)
-const JOGOS_FAVORITOS = ["catan", "dd", "ttr", "war"];
+// Qualquer jogo do catálogo próprio (services/catalogoJogos.js) pode ir para a estante
 
 const normalizarEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "");
 const texto = (valor) => (typeof valor === "string" ? valor.trim() : "");
@@ -215,7 +216,7 @@ export default function createUserRoutes() {
       !Array.isArray(favoritos) ||
       favoritos.length > 3 ||
       new Set(favoritos).size !== favoritos.length ||
-      !favoritos.every((f) => JOGOS_FAVORITOS.includes(f))
+      !favoritos.every((f) => IDS_JOGOS.has(f))
     ) {
       return res.status(400).json({ error: "Escolha até 3 jogos válidos." });
     }
@@ -231,6 +232,27 @@ export default function createUserRoutes() {
 
 
   // Eventos de XP que o cliente pode solicitar; valor e limites são decididos aqui
+  // Progresso de XP de hoje: quanto de cada evento já foi ganho e o máximo possível
+  router.get("/xp/hoje", autenticarHttp, async (req, res) => {
+    try {
+      const feitos = await xp.hoje(req.usuario.id, XP_REGRAS);
+      const eventos = Object.fromEntries(Object.entries(XP_REGRAS).map(([evento, r]) => {
+        const limite = r.unico ? 1 : r.limiteDiario;
+        return [evento, { feitos: Math.min(feitos[evento] || 0, limite), limite, xp: r.xp, unico: Boolean(r.unico) }];
+      }));
+      const diarios = Object.values(eventos).filter((e) => !e.unico);
+      res.json({
+        eventos,
+        ganhoHoje: diarios.reduce((s, e) => s + e.feitos * e.xp, 0),
+        maximoHoje: diarios.reduce((s, e) => s + e.limite * e.xp, 0),
+      });
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao ler XP de hoje:", error.message);
+      res.status(500).json({ error: "Erro ao ler o XP de hoje." });
+    }
+  });
+
   router.post("/xp", autenticarHttp, async (req, res) => {
     const evento = req.body?.evento;
     if (!XP_REGRAS[evento]?.cliente) return res.status(400).json({ error: "Evento de XP inválido." });

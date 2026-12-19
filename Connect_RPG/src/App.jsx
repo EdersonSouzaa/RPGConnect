@@ -29,7 +29,7 @@ import { importarXPLocal } from "./js/xp";
 // Páginas carregadas sob demanda (o mapa e o chat trazem bibliotecas pesadas)
 const Painel = lazy(() => import("./paginas/Painel"));
 const Mapa = lazy(() => import("./components/Mapa"));
-const Perfil = lazy(() => import("./components/Perfil"));
+const Perfil = lazy(() => import("./paginas/Perfil"));
 const Chat = lazy(() => import("./components/Chat"));
 const Guia = lazy(() => import("./paginas/Guia"));
 
