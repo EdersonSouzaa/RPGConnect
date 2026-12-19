@@ -130,3 +130,17 @@
   .dp.chat-dp .chat-layout.tem-conversa > .sidebar { display: none; }
   .chat-dp__voltar { display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--dp-vidro-borda); background: transparent; color: var(--dp-branco); margin-right: 4px; }
 }
+
+/* Topo da conversa: avatar sempre redondo, nome e subtítulo numa linha só (com "…") */
+.dp.chat-dp .chat-header-top { display: flex; align-items: center; gap: 12px; }
+.dp.chat-dp .chat-header-avatar { flex: 0 0 auto; aspect-ratio: 1; border-radius: 50%; }
+.dp.chat-dp .chat-header-info { flex: 1; min-width: 0; }
+.dp.chat-dp .chat-header-info h5 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dp.chat-dp .chat-header-info p { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .dp.chat-dp .chat-header-top { padding: 12px 14px; gap: 10px; }
+  .dp.chat-dp .chat-header-avatar { width: 44px; height: 44px; font-size: 1.1rem; }
+  .dp.chat-dp .chat-header-info h5 { font-size: 1rem; }
+  .dp.chat-dp .chat-header-info p { font-size: 0.82rem; }
+  .dp.chat-dp .chat-header-info .chat-level-badge { flex-shrink: 0; font-size: 0.7rem; padding: 2px 8px; }
+}
