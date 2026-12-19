@@ -54,9 +54,37 @@
 @media (max-width: 760px) {
   .painel-dp__topo, .painel-dp__grade { grid-template-columns: 1fr; }
   .painel-dp__nivel { flex-direction: column; align-items: stretch; text-align: left; }
-  .painel-dp__nivel-dado { align-self: center; }
+  .painel-dp__retrato { align-self: center; }
   .painel-dp__escolhas { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .painel-dp__passes { grid-template-columns: 1fr; }
 }
+
+/* Oficina do herÃ³i (D&D 5e API) */
+.oficina-dp { display: grid; grid-template-columns: 1fr; }
+.oficina-dp__passo { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dp-lima); }
+.oficina-dp__fonte { margin-top: auto; font-size: 0.72rem; color: var(--dp-texto-2); }
+.oficina-dp__controles { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.oficina-dp__select { flex: 1; min-width: 200px; height: 42px; }
+.oficina-dp__vazio { padding: 24px 0; text-align: center; }
+.oficina-dp__ficha { display: flex; flex-direction: column; gap: 16px; transition: opacity 200ms; }
+.oficina-dp__ficha.carregando { opacity: 0.5; }
+.oficina-dp__dados { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.oficina-dp__dados > div { padding: 12px; border-radius: var(--dp-raio-sm); border: 1px solid var(--dp-vidro-borda); }
+.oficina-dp__dados dt { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: var(--dp-texto-2); }
+.oficina-dp__dados dd { margin: 6px 0 0; font-weight: 700; color: var(--dp-branco); }
+.oficina-dp__grupo { display: flex; flex-direction: column; gap: 8px; }
+.oficina-dp__grupo > span { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 1080px) { .oficina-dp__dados { grid-template-columns: 1fr 1fr; } }
+
+
+/* Avatar de aventureiro (DiceBear) no card de nÃ­vel */
+.painel-dp__retrato { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.painel-dp__retrato-foto { position: relative; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; background: var(--dp-noite-3); box-shadow: 0 0 0 4px var(--dp-noite), 0 0 0 6px var(--dp-lima); }
+.painel-dp__retrato-foto img { width: 100%; height: 100%; object-fit: cover; transition: opacity 300ms; }
+.painel-dp__retrato-foto.carregando img { opacity: 0.25; }
+.painel-dp__retrato-aviso { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; font-weight: 600; color: var(--dp-lima); animation: retrato-pulso 1.2s ease-in-out infinite; }
+.painel-dp__retrato-vazio { width: 100%; height: 100%; display: grid; place-items: center; color: var(--dp-lima); }
+.painel-dp__retrato > .dp-pequeno { max-width: 160px; text-align: center; }
+@keyframes retrato-pulso { 50% { opacity: 0.4; } }

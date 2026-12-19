@@ -1,4 +1,4 @@
-/* Página inicial no design system Arena */
+﻿/* Página inicial no design system Arena */
 
 /* ---------- Hero ---------- */
 .inicio-dp__hero { position: relative; overflow: hidden; padding-bottom: 0; }
@@ -47,7 +47,7 @@
 
 /* ---------- Jogos em alta ---------- */
 .inicio-dp__alta { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.inicio-dp__jogos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.inicio-dp__jogos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .inicio-dp__jogo { margin: 0; aspect-ratio: 5 / 4; border-radius: var(--dp-raio); background: var(--fundo); display: grid; place-items: center; overflow: hidden; }
 .inicio-dp__jogo img { width: 62%; height: 80%; object-fit: contain; filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.35)); transition: transform 400ms var(--dp-curva); }
 .inicio-dp__jogo:hover img { transform: scale(1.08) rotate(-3deg); }

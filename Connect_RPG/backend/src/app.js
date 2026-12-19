@@ -11,6 +11,7 @@ import { exigirCabecalhoCliente } from "./config/auth.js";
 import { configurarSocket } from "./socket.js";
 import createUserRoutes from "./routes/usuarioRoutes.js";
 import createGrupoRoutes from "./routes/grupoRoutes.js";
+import { createAvatarRoutes } from "./routes/avatarRoutes.js";
 
 const app = express();
 
@@ -54,6 +55,7 @@ configurarSocket(io);
 // =====================================================
 app.use("/usuarios", createUserRoutes());
 app.use("/grupos", createGrupoRoutes());
+app.use("/avatar", createAvatarRoutes());
 
 // Situação do servidor e consumo da cota diária do Firestore
 app.get("/health", (req, res) => res.json({ status: "ok", firestore: situacao() }));

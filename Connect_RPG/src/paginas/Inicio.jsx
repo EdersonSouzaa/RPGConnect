@@ -181,7 +181,7 @@ export default function Inicio() {
         <div className="dp-container inicio-dp__alta">
           <div className="inicio-dp__jogos">
             {JOGOS.map((j, i) => (
-              <div key={j.id} data-parallax={String([0.1, 0.55, 0.35, 0.8][i])}>
+              <div key={j.id} data-parallax="0.25">
                 <figure className="inicio-dp__jogo dp-inclinavel dp-revelar" data-revelar="zoom" style={{ "--fundo": FUNDOS_JOGO[i], "--atraso-r": `${i * 100}ms` }}>
                   <img src={j.imagem} alt={`Caixa do jogo ${j.nome}`} loading="lazy" />
                 </figure>

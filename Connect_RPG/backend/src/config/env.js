@@ -14,6 +14,8 @@ export const config = {
   corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:5173")
     .split(",")
     .map((o) => o.trim())
-    .filter(Boolean),
+    .filter(Boolean)
+    // Em desenvolvimento o Vite pode subir em outra porta (5174, 5175...) se a 5173 estiver ocupada
+    .concat(process.env.NODE_ENV === "production" ? [] : [/^http:\/\/(localhost|127\.0\.0\.1):\d+$/]),
   producao: process.env.NODE_ENV === "production",
 };

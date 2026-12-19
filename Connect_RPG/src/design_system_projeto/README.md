@@ -61,4 +61,4 @@ Classes de apoio: `dp-chip` (com `--aberto` pulsando), `dp-filtro`, `dp-input`, 
 | `/login`, `/signup` | Palco com título gigante, dados e caixa de jogo + formulário de vidro |
 | `/dashboard` | Saudação com nome em degradê, nível dentro de um d20, locais abertos como cards de passe, estante, ficha da classe, como ganhar XP e curiosidade |
 
-Todos os números vêm dos dados reais (locais, horário de Fortaleza, classes e regras de XP do servidor). Chat, Mapa, Perfil e Guia ainda estão no visual antigo.
+Todos os números vêm dos dados reais (locais, horário de Fortaleza, classes e regras de XP do servidor). `/guia` também usa o Arena (pilares, sistemas em cards de passe, primeira sessão, dica e download do PDF). Chat, Mapa e Perfil ainda estão no visual antigo.

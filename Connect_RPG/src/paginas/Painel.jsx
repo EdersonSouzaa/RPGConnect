@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Axe, BookOpen, Castle, Check, Compass, Feather, KeyRound, Moon, Plus, Sun, Swords, WandSparkles, X } from "lucide-react";
+import { Axe, BookOpen, Castle, Check, Compass, Feather, KeyRound, Moon, Plus, RefreshCw, Sun, Swords, WandSparkles, X } from "lucide-react";
 import NavApp from "../design_system_projeto/NavApp";
-import Dado from "../design_system_projeto/Dado";
+import { gerarRetratoRpg } from "../js/apisExternas";
 import { Barra, Botao, LinkSeta, TextoVivo } from "../design_system_projeto/ui";
 import { useInclinar, useMovimento } from "../design_system_projeto/movimento";
 import { getLevelInfo, registrarXP } from "../js/xp";
@@ -12,6 +12,7 @@ import { calcularStatusReal, formatarHorario, locaisRPG } from "../js/locais";
 import { categoriaDe } from "../js/categorias";
 import { JOGOS, jogoPorId } from "./jogos";
 import { REGRAS_XP } from "./dados";
+import OficinaHeroi from "./OficinaHeroi";
 import "./painel.css";
 
 const EMBLEMAS = {
@@ -23,6 +24,7 @@ const FUNDOS_JOGO = { catan: "#ff9d42", dd: "#6f9ce0", ttr: "#d9f45a", war: "#8b
 const VARIANTES_PASSE = ["ceu", "escuro", "lima", "escuro"];
 
 // Favoritos são guardados por id; a imagem (em alta) vem sempre da lista atual
+const ESPERA_AVATAR = 46; // limite atual da Pollinations gratuita: 1 imagem a cada 45s
 const jogosPorIds = (ids = []) => ids.map(jogoPorId).filter(Boolean);
 
 export default function Painel() {
@@ -34,6 +36,43 @@ export default function Painel() {
   const [modalAberto, setModalAberto] = useState(false);
   const [avisoModal, setAvisoModal] = useState("");
   const [curiosidade, setCuriosidade] = useState(0);
+  // Retrato de RPG (Pollinations.ai via backend): o último retrato bom fica guardado no navegador,
+  // então abrir a página não gasta pedido e nunca mostra a imagem de "limite atingido".
+  const [avatar, setAvatar] = useState(() => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem("rpg_avatar") || "null");
+      if (salvo?.imagem?.startsWith("data:image/")) return salvo;
+    } catch { /* ignora valor inválido */ }
+    return null;
+  });
+  const [avatarCarregando, setAvatarCarregando] = useState(false);
+  const [avatarErro, setAvatarErro] = useState("");
+  // Contagem até poder pedir de novo (o plano gratuito aceita 1 imagem a cada 45s)
+  const [liberaEm, setLiberaEm] = useState(0);
+  const [agora, setAgora] = useState(() => Date.now());
+  const espera = Math.max(0, Math.ceil((liberaEm - agora) / 1000));
+  useEffect(() => {
+    if (espera <= 0) return;
+    const id = setInterval(() => setAgora(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [espera]);
+  const gerarAvatar = async () => {
+    if (espera > 0 || avatarCarregando) return;
+    setAvatarErro("");
+    setAvatarCarregando(true);
+    try {
+      const novo = await gerarRetratoRpg();
+      setAvatar(novo);
+      try { localStorage.setItem("rpg_avatar", JSON.stringify(novo)); } catch { /* armazenamento cheio */ }
+      setLiberaEm(Date.now() + ESPERA_AVATAR * 1000);
+    } catch (err) {
+      setAvatarErro(err.message);
+      setLiberaEm(Date.now() + (err.espera || 5) * 1000);
+    } finally {
+      setAgora(Date.now());
+      setAvatarCarregando(false);
+    }
+  };
   useMovimento();
   useInclinar();
 
@@ -124,7 +163,20 @@ export default function Painel() {
             </div>
           </div>
           <aside className="dp-vidro painel-dp__nivel dp-inclinavel dp-revelar" data-revelar="direita" data-parallax="-0.25" aria-label="Seu progresso" style={{ "--atraso-r": "300ms" }}>
-            <Dado cor="lima" tamanho={120} numero={nivel.level} className="dp-flutuar painel-dp__nivel-dado" />
+            <div className="painel-dp__retrato">
+              <div className={`painel-dp__retrato-foto ${avatarCarregando ? "carregando" : ""}`}>
+                {avatar
+                  ? <img src={avatar.imagem} alt={`Retrato de ${avatar.raca[1]} ${avatar.classe[1]}`} width="120" height="120" />
+                  : <span className="painel-dp__retrato-vazio"><Swords size={40} strokeWidth={1.4} aria-hidden="true" /></span>}
+                {avatarCarregando && <span className="painel-dp__retrato-aviso">Invocando…</span>}
+              </div>
+              <span className="dp-pequeno" role="status">
+                {avatarErro || (avatar ? `${avatar.raca[1]} · ${avatar.classe[1]}` : "Gere seu retrato de herói")}
+              </span>
+              <Botao pequeno variante="contorno" onClick={gerarAvatar} disabled={avatarCarregando || espera > 0} aria-live="polite">
+                <RefreshCw size={14} aria-hidden="true" /> {avatarCarregando ? "Gerando…" : espera > 0 ? `Novo em ${espera}s` : "Gerar avatar"}
+              </Botao>
+            </div>
             <div className="dp-pilha" style={{ gap: 10, flex: 1 }}>
               <span className="dp-pequeno">Nível atual</span>
               <span className="dp-display dp-display--md">Nível {nivel.level}</span>
@@ -162,6 +214,9 @@ export default function Painel() {
           </div>
         )}
       </section>
+
+      {/* ============ Oficina do herói (D&D 5e API) ============ */}
+      <OficinaHeroi />
 
       <div className="dp-container painel-dp__grade">
         {/* ============ Estante ============ */}

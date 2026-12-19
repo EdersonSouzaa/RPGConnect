@@ -31,7 +31,7 @@ const Painel = lazy(() => import("./paginas/Painel"));
 const Mapa = lazy(() => import("./components/Mapa"));
 const Perfil = lazy(() => import("./components/Perfil"));
 const Chat = lazy(() => import("./components/Chat"));
-const Guia = lazy(() => import("./components/Guia"));
+const Guia = lazy(() => import("./paginas/Guia"));
 
 // Só renderiza a página se houver sessão; o servidor ainda valida o cookie em cada chamada
 function RotaProtegida({ children }) {
