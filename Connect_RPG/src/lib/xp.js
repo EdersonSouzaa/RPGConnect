@@ -1,17 +1,17 @@
 /**
  * Experiência (XP) do RPGConnect.
  * O valor oficial fica no servidor (usuarios.xp); o navegador só mostra e pede eventos.
- * Cada 100 XP = 1 nível.
+ * Cada nível pede mais XP que o anterior (curva em shared/xp.js).
  */
 import { api, getUsuarioLogado, salvarUsuarioLogado } from "./auth";
-import { XP_POR_NIVEL, nivelDe } from "@shared/xp.js";
+import { infoNivel, nivelDe } from "@shared/xp.js";
 
 export { nivelDe };
 
 
 export const getLevelInfo = () => {
   const xp = Number(getUsuarioLogado()?.xp) || 0;
-  return { xp, level: nivelDe(xp), xpToNext: XP_POR_NIVEL, progress: xp % XP_POR_NIVEL };
+  return { xp, ...infoNivel(xp) };
 };
 
 // Nível de qualquer usuário a partir do XP enviado pelo servidor

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIMITES, normalizarEmail, validarBio, validarEmail, validarMensagem, validarNome, validarNomeGrupo, validarSenha } from "./regras.js";
-import { XP_POR_NIVEL, XP_REGRAS, nivelDe, textoLimite } from "./xp.js";
+import { XP_REGRAS, infoNivel, nivelDe, textoLimite, xpDaSequencia, xpParaProximo } from "./xp.js";
 
 describe("regras compartilhadas", () => {
   it("senha: mínimo de 8 e máximo de 72 caracteres", () => {
@@ -29,13 +29,32 @@ describe("regras compartilhadas", () => {
     expect(validarNomeGrupo("Mesa de sexta")).toBeNull();
   });
 
-  it("XP: nível a cada 100 XP e textos de limite", () => {
+  it("XP: curva de níveis crescente", () => {
+    expect(xpParaProximo(1)).toBe(100);
+    expect(xpParaProximo(5)).toBe(1118);
+    expect(xpParaProximo(10)).toBe(3162);
     expect(nivelDe(0)).toBe(1);
-    expect(nivelDe(XP_POR_NIVEL - 1)).toBe(1);
-    expect(nivelDe(XP_POR_NIVEL)).toBe(2);
-    expect(textoLimite(XP_REGRAS.visita_diaria)).toBe("1 vez por dia");
+    expect(nivelDe(99)).toBe(1);
+    expect(nivelDe(100)).toBe(2);
+    expect(nivelDe(100 + 283)).toBe(3); // nível 2 pede 283
+    expect(infoNivel(150)).toEqual({ level: 2, progress: 50, xpToNext: 283 });
+    expect(nivelDe(-10)).toBe(1);
+  });
+
+  it("XP: sequência de dias vai de 20 a 50", () => {
+    expect(xpDaSequencia(1)).toBe(20);
+    expect(xpDaSequencia(3)).toBe(30);
+    expect(xpDaSequencia(7)).toBe(50);
+    expect(xpDaSequencia(30)).toBe(50);
+    expect(xpDaSequencia(0)).toBe(20);
+  });
+
+  it("XP: textos de limite", () => {
+    expect(textoLimite(XP_REGRAS.visita_diaria)).toBe("até 50 XP com dias seguidos");
     expect(textoLimite(XP_REGRAS.busca_mapa)).toBe("até 5 por dia");
     expect(textoLimite(XP_REGRAS.favoritos_completos)).toBe("uma única vez");
+    expect(textoLimite(XP_REGRAS.conversa_nova)).toBe("1 vez por pessoa");
+    expect(textoLimite(XP_REGRAS.grupo_entrar)).toBe("1 vez por grupo");
   });
 
   it("as regras não podem ser alteradas em tempo de execução", () => {

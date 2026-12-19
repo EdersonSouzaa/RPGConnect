@@ -3,6 +3,7 @@ import { autenticarHttp } from "../config/auth.js";
 import { CotaExcedida } from "../config/cota.js";
 import { grupos, usuarios } from "../services/dados.js";
 import { adicionarMembrosAoGrupo, emitirParaUsuario, toId } from "../socket.js";
+import { concederXP } from "../services/xp.js";
 import { LIMITES, validarNomeGrupo } from "../../../shared/regras.js";
 
 const MIN_PARTICIPANTES = LIMITES.grupoMinParticipantes; // shared/regras.js
@@ -44,6 +45,14 @@ export default function createGrupoRoutes() {
       adicionarMembrosAoGrupo(grupoId, todos);
       todos.forEach((id) => emitirParaUsuario(id, "grupo_criado", criado));
       res.status(201).json(criado);
+
+      // XP depois da resposta (não atrasa a criação): criar vale até 2×/dia; entrar, 1× por grupo
+      const darXP = (id, evento, alvo) =>
+        concederXP(id, evento, alvo)
+          .then(({ concedido, xp }) => concedido && emitirParaUsuario(id, "xp_atualizado", { xp, ganho: concedido }))
+          .catch((err) => { if (!(err instanceof CotaExcedida)) console.error("❌ Erro ao conceder XP de grupo:", err.message); });
+      darXP(req.usuario.id, "grupo_criado");
+      outros.forEach((id) => darXP(id, "grupo_entrar", grupoId));
     } catch (error) {
       if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
       console.error("Erro ao criar grupo:", error.message);

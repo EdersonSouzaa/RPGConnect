@@ -280,12 +280,13 @@ export default function Painel() {
             {REGRAS_XP.map((r) => {
               const ev = xpHoje?.eventos[r.evento];
               const feito = r.id === "favoritos" ? qtdFavoritos === 3 || ev?.feitos >= 1 : ev ? ev.feitos >= ev.limite : false;
+              const sequencia = r.id === "visita" && xpHoje?.sequencia > 1 ? `sequência de ${xpHoje.sequencia} dias` : null;
               const contagem = ev && !ev.unico && ev.limite > 1 ? `${ev.feitos}/${ev.limite} hoje` : r.limite;
               return (
                 <li key={r.id} className={feito ? "feito" : ""}>
                   <span className="painel-dp__xp-marca" aria-hidden="true">{feito && <Check size={13} strokeWidth={3} />}</span>
-                  <span className="painel-dp__xp-texto">{r.acao}<small>{feito ? (ev?.unico ? "concluído" : "concluído hoje") : contagem}</small></span>
-                  <strong>+{r.xp}</strong>
+                  <span className="painel-dp__xp-texto">{r.acao}<small>{feito ? (ev?.unico ? "concluído" : sequencia ? `concluído hoje · ${sequencia}` : "concluído hoje") : contagem}</small></span>
+                  <strong>+{ev?.xp ?? r.xp}</strong>
                 </li>
               );
             })}

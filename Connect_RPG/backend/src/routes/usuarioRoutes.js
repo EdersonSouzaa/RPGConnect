@@ -11,7 +11,8 @@ import {
 import { criarLimitador } from "../config/rateLimit.js";
 import { isoDe } from "../config/firebase.js";
 import { mensagens, usuarios, xp } from "../services/dados.js";
-import { XP_IMPORTACAO_MAXIMA, XP_REGRAS, concederXP } from "../services/xp.js";
+import { XP_IMPORTACAO_MAXIMA, XP_REGRAS, REGRAS_DO_DIA, concederXP } from "../services/xp.js";
+import { xpDaSequencia } from "../../../shared/xp.js";
 import { IDS_JOGOS } from "../services/catalogoJogos.js";
 import { enviarConfirmacao, enviarRecuperacao } from "../services/email.js";
 import { consumirCampos, gerarTokenConta, validarTokenConta } from "../services/tokensConta.js";
@@ -355,16 +356,22 @@ export default function createUserRoutes() {
   // Progresso de XP de hoje: quanto de cada evento já foi ganho e o máximo possível
   router.get("/xp/hoje", autenticarHttp, async (req, res) => {
     try {
-      const feitos = await xp.hoje(req.usuario.id, XP_REGRAS);
-      const eventos = Object.fromEntries(Object.entries(XP_REGRAS).map(([evento, r]) => {
+      const [feitos, eu] = await Promise.all([xp.hoje(req.usuario.id, REGRAS_DO_DIA), usuarios.buscar(req.usuario.id)]);
+      // Visita: vale o XP da sequência (de hoje, se já entrou; senão o do próximo dia seguido)
+      const sequencia = eu ? usuarios.publico(eu).sequencia : 0;
+      const visitou = (feitos.visita_diaria || 0) >= 1;
+      const xpVisita = xpDaSequencia(visitou ? sequencia : sequencia + 1);
+      const eventos = Object.fromEntries(Object.entries(REGRAS_DO_DIA).map(([evento, r]) => {
         const limite = r.unico ? 1 : r.limiteDiario;
-        return [evento, { feitos: Math.min(feitos[evento] || 0, limite), limite, xp: r.xp, unico: Boolean(r.unico) }];
+        const valor = evento === "visita_diaria" ? xpVisita : r.xp;
+        return [evento, { feitos: Math.min(feitos[evento] || 0, limite), limite, xp: valor, unico: Boolean(r.unico) }];
       }));
       const diarios = Object.values(eventos).filter((e) => !e.unico);
       res.json({
         eventos,
         ganhoHoje: diarios.reduce((s, e) => s + e.feitos * e.xp, 0),
         maximoHoje: diarios.reduce((s, e) => s + e.limite * e.xp, 0),
+        sequencia: visitou ? sequencia : 0,
       });
     } catch (error) {
       if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });

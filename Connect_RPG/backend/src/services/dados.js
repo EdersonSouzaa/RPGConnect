@@ -112,7 +112,7 @@ const transacao = async (leituras, escritas, fn) => {
 const comId = (id, dados) => (dados ? { ...dados, id: Number(id) } : null);
 
 // ---------------- Usuários ----------------
-export const CAMPOS_PUBLICOS = ["id", "nome", "email", "jogos", "avatar", "bio", "xp", "favoritos", "emailVerificado"];
+export const CAMPOS_PUBLICOS = ["id", "nome", "email", "jogos", "avatar", "bio", "xp", "favoritos", "emailVerificado", "sequencia"];
 
 const publico = (u) =>
   u && {
@@ -125,7 +125,15 @@ const publico = (u) =>
     xp: u.xp ?? 0,
     favoritos: u.favoritos ?? [],
     emailVerificado: Boolean(u.emailVerificado),
+    sequencia: sequenciaAtual(u),
   };
+
+// Dias seguidos de visita; vale 0 se a última visita foi antes de ontem (a sequência quebrou)
+const sequenciaAtual = (u) => {
+  if (!u.ultimaVisita) return 0;
+  const ontem = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza" }).format(new Date(Date.now() - 86_400_000));
+  return u.ultimaVisita === diaAtual() || u.ultimaVisita === ontem ? Number(u.sequencia) || 0 : 0;
+};
 
 const atualizarCacheUsuario = (id, campos) => {
   const atual = cache.usuarios.get(String(id));
@@ -225,12 +233,15 @@ export const mensagens = {
   formatar: formatarPrivada,
 
   // Grava uma única vez por (remetente, clientId) e atualiza o resumo da conversa na mesma transação.
-  // Retorna { mensagem, duplicada }.
+  // Retorna { mensagem, duplicada, resposta }.
   async salvar({ remetenteId, destinatarioId, conteudo, clientId }) {
     const id = `${remetenteId}_${clientId}`;
     const ref = col.mensagens().doc(id);
     const conversa = chaveConversa(remetenteId, destinatarioId);
     let resumoNovo = null;
+    // É resposta se a mensagem anterior da conversa veio da outra pessoa (lido do cache, sem custo)
+    const anterior = cache.pronto ? cache.conversas.get(conversa) : null;
+    const resposta = Number(anterior?.ultimoRemetenteId) === Number(destinatarioId);
 
     const resultado = await transacao(1, 2, async (tx) => {
       const existente = await tx.get(ref);
@@ -258,7 +269,7 @@ export const mensagens = {
       const naoLidas = { ...atual.naoLidas, [destinatarioId]: (Number(atual.naoLidas?.[destinatarioId]) || 0) + 1 };
       cache.conversas.set(conversa, { ...atual, ...resumoNovo, naoLidas });
     }
-    return resultado;
+    return { ...resultado, resposta: !resultado.duplicada && resposta };
   },
 
   // Últimas LIMITE_HISTORICO mensagens, em ordem cronológica
@@ -413,8 +424,9 @@ const eventosEsgotados = new Set();
 
 export const xp = {
   // Registra o evento se o limite permitir e soma o XP. Retorna { concedido, xp }.
-  async conceder(usuarioId, evento, valor, limite, unico) {
-    const dia = unico ? "sempre" : diaAtual();
+  // "alvo" (ex.: "p7" = pessoa 7, "g3" = grupo 3) torna o evento único por alvo, para sempre.
+  async conceder(usuarioId, evento, valor, limite, unico, alvo = null) {
+    const dia = alvo ? `${alvo}_sempre` : unico ? "sempre" : diaAtual();
     const chave = `${usuarioId}_${evento}_${dia}`;
     const xpEmCache = Number(cache.usuarios.get(String(usuarioId))?.xp) || 0;
     if (eventosEsgotados.has(chave)) return { concedido: 0, xp: xpEmCache };
@@ -434,6 +446,34 @@ export const xp = {
     if (resultado.esgotado) eventosEsgotados.add(chave);
     if (resultado.concedido) atualizarCacheUsuario(usuarioId, { xp: resultado.xp });
     return { concedido: resultado.concedido, xp: resultado.xp };
+  },
+
+  // Visita do dia com sequência: dias seguidos aumentam o XP (regra em shared/xp.js).
+  // Retorna { concedido, xp, sequencia }.
+  async visitaDiaria(usuarioId, xpDaSequencia) {
+    const dia = diaAtual();
+    const ontem = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza" }).format(new Date(Date.now() - 86_400_000));
+    const chave = `${usuarioId}_visita_diaria_${dia}`;
+    const emCache = cache.usuarios.get(String(usuarioId));
+    if (eventosEsgotados.has(chave)) return { concedido: 0, xp: Number(emCache?.xp) || 0, sequencia: Number(emCache?.sequencia) || 1 };
+
+    const eventoRef = col.xpEventos().doc(chave);
+    const usuarioRef = col.usuarios().doc(String(usuarioId));
+    const resultado = await transacao(2, 2, async (tx) => {
+      const [evSnap, uSnap] = await Promise.all([tx.get(eventoRef), tx.get(usuarioRef)]);
+      const u = uSnap.data() || {};
+      const atual = Number(u.xp) || 0;
+      if (evSnap.exists) return { concedido: 0, xp: atual, sequencia: Number(u.sequencia) || 1 };
+      const sequencia = u.ultimaVisita === ontem ? (Number(u.sequencia) || 0) + 1 : 1;
+      const valor = xpDaSequencia(sequencia);
+      tx.set(eventoRef, { usuarioId, evento: "visita_diaria", dia, quantidade: 1, xp: valor });
+      tx.update(usuarioRef, { xp: atual + valor, sequencia, ultimaVisita: dia });
+      return { concedido: valor, xp: atual + valor, sequencia };
+    });
+
+    eventosEsgotados.add(chave);
+    if (resultado.concedido) atualizarCacheUsuario(usuarioId, { xp: resultado.xp, sequencia: resultado.sequencia, ultimaVisita: dia });
+    return resultado;
   },
 
   // Quantas vezes cada evento já foi concedido hoje (e os únicos, desde sempre). Retorna { evento: quantidade }.

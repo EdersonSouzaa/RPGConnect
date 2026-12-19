@@ -2,7 +2,10 @@
 import { XP_REGRAS, textoLimite } from "@shared/xp.js";
 
 // id curto usado nas telas -> evento no servidor
-const ORDEM = [["visita", "visita_diaria"], ["mensagem", "mensagem"], ["busca", "busca_mapa"], ["rota", "rota_mapa"], ["favoritos", "favoritos_completos"]];
+const ORDEM = [
+  ["visita", "visita_diaria"], ["mensagem", "mensagem"], ["conversa", "conversa_nova"], ["grupo", "grupo_criado"],
+  ["entrar-grupo", "grupo_entrar"], ["busca", "busca_mapa"], ["rota", "rota_mapa"], ["favoritos", "favoritos_completos"],
+];
 
 export const REGRAS_XP = ORDEM.map(([id, evento]) => ({
   id,

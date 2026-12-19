@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { Logo } from "./Marca";
 import { BotaoMenu, LinksNav } from "./Navegacao";
-import NotificationSystem from "../shared/components/NotificationSystem";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -35,7 +34,6 @@ export default function NavApp() {
         <Logo para="/dashboard" />
         <LinksNav links={LINKS_APP} aberto={aberto} fechar={() => setAberto(false)} />
         <div className="dp-nav__acoes">
-          <NotificationSystem />
           <Link to="/perfil" className="dp-nav__perfil" title="Meu perfil">
             <img src={avatarDe(usuario)} alt="" />
             <span>Nível {level}</span>

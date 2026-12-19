@@ -19,6 +19,9 @@ const limiteMensagens = criarLimitador({ max: 10, janelaMs: 10_000 });
 export const salaUsuario = (id) => `usuario:${id}`;
 export const salaGrupo = (id) => `grupo:${id}`;
 
+// Último autor de cada grupo (memória): mensagem de grupo só rende XP se responder outra pessoa
+const ultimoRemetenteGrupo = new Map();
+
 // Presença: usuarioId -> conjunto de sockets abertos (várias abas contam como um usuário)
 const conexoes = new Map();
 export const estaOnline = (id) => conexoes.has(Number(id));
@@ -108,11 +111,11 @@ export function configurarSocket(io) {
       socket.emit("acesso_negado", { evento: "join" });
     }));
 
-    // XP por mensagem aceita (com limite diário)
-    const concederXPMensagem = async () => {
+    // Concede XP a um usuário e avisa todas as abas dele (o servidor aplica valores e limites)
+    const darXP = async (usuarioId, evento, alvo = null) => {
       try {
-        const { concedido, xp } = await concederXP(usuario.id, "mensagem");
-        if (concedido) io.to(salaPropria).emit("xp_atualizado", { xp, ganho: concedido });
+        const { concedido, xp } = await concederXP(usuarioId, evento, alvo);
+        if (concedido) io.to(salaUsuario(usuarioId)).emit("xp_atualizado", { xp, ganho: concedido });
       } catch (err) {
         if (err instanceof CotaExcedida) return; // XP é dispensável quando a cota acaba
         console.error("❌ Erro ao conceder XP:", err.message);
@@ -146,7 +149,7 @@ export function configurarSocket(io) {
         if (!(remetenteId in nomes)) return expirarSessao();
 
         // Grava uma única vez por (remetente, clientId), com o horário oficial definido pelo servidor
-        const { mensagem: salva, duplicada } = await mensagens.salvar({ remetenteId, destinatarioId, conteudo, clientId });
+        const { mensagem: salva, duplicada, resposta } = await mensagens.salvar({ remetenteId, destinatarioId, conteudo, clientId });
         const mensagem = { ...salva, remetenteNome: nomes[remetenteId] };
 
         if (duplicada) {
@@ -158,7 +161,13 @@ export function configurarSocket(io) {
         // Uma única emissão para as duas salas: cada socket recebe a mensagem só uma vez
         io.to(salaUsuario(destinatarioId)).to(salaPropria).emit("receber_mensagem", mensagem);
         console.log(`📩 Mensagem ${mensagem.id}: ${remetenteId} → ${destinatarioId} (${conteudo.length} caracteres)`);
-        concederXPMensagem(); // fora da fila: não atrasa a próxima mensagem
+        // XP só para respostas (mandar várias mensagens seguidas sem retorno não rende XP).
+        // A primeira resposta também dá o bônus de conversa nova aos dois, uma vez por par.
+        if (resposta) {
+          darXP(remetenteId, "mensagem"); // fora da fila: não atrasa a próxima mensagem
+          darXP(remetenteId, "conversa_nova", destinatarioId);
+          darXP(destinatarioId, "conversa_nova", remetenteId);
+        }
       } catch (err) {
         if (err instanceof CotaExcedida) return recusar(err.message);
         console.error("❌ Erro ao salvar mensagem no banco:", err.message);
@@ -196,7 +205,10 @@ export function configurarSocket(io) {
 
         io.to(salaGrupo(grupoId)).to(salaPropria).emit("receber_mensagem_grupo", mensagem);
         console.log(`📩 Mensagem de grupo ${mensagem.id}: ${usuario.id} → grupo ${grupoId}`);
-        concederXPMensagem(); // fora da fila: não atrasa a próxima mensagem
+        // No grupo, também só conta quem responde: a mensagem anterior precisa ser de outra pessoa
+        const anterior = ultimoRemetenteGrupo.get(grupoId);
+        ultimoRemetenteGrupo.set(grupoId, usuario.id);
+        if (anterior && anterior !== usuario.id) darXP(usuario.id, "mensagem");
       } catch (err) {
         if (err instanceof CotaExcedida) return recusar(err.message);
         console.error("❌ Erro ao salvar mensagem de grupo:", err.message);

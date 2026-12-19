@@ -1,7 +1,6 @@
 // Estilos de todas as páginas, carregados de uma vez e na ordem original:
 // as páginas compartilham regras entre si (ex: títulos do dashboard), então a cascata precisa ser a mesma
 // mesmo com o JavaScript das páginas carregado sob demanda.
-import "../shared/components/notification_system.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";

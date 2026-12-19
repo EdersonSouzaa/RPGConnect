@@ -331,6 +331,11 @@ test("grupos: criação, mensagens só para membros e histórico protegido", asy
   const grupoId = criado.dados.id;
   await esperar(300);
 
+  // XP de grupo: quem cria ganha 40; quem entra ganha 15 (uma vez por grupo)
+  assert.ok(await ate(async () => (await requisicao("/usuarios/me", { cookie: carol.cookie })).dados.xp >= 15), "membro ganha XP ao entrar");
+  const xpBob = (await requisicao("/usuarios/me", { cookie: bob.cookie })).dados.xp;
+  assert.ok(xpBob >= 40, `criador ganha XP (tem ${xpBob})`);
+
   const cid = randomUUID();
   B.s.emit("enviar_mensagem_grupo", { clientId: cid, grupoId, conteudo: "olá grupo" });
   const intruso = randomUUID();
@@ -357,6 +362,7 @@ test("grupos: criação, mensagens só para membros e histórico protegido", asy
 // ---------- XP ----------
 test("XP: controlado pelo servidor, com limites", async () => {
   const carol = await login("carol@t.com");
+  const xpInicial = (await requisicao("/usuarios/me", { cookie: carol.cookie })).dados.xp;
   const ganhos = [];
   for (let i = 0; i < 7; i++) {
     ganhos.push((await requisicao("/usuarios/xp", { method: "POST", cookie: carol.cookie, body: { evento: "busca_mapa" } })).dados.concedido);
@@ -377,7 +383,48 @@ test("XP: controlado pelo servidor, com limites", async () => {
   assert.equal(imp1.dados.importado, 500, "importação com teto");
   assert.equal(imp2.dados.importado, 0, "importação única");
   const me = await requisicao("/usuarios/me", { cookie: carol.cookie });
-  assert.equal(me.dados.xp, 50 + 50 + 500);
+  assert.equal(me.dados.xp - xpInicial, 50 + 50 + 500);
+});
+
+test("XP: no chat só respostas rendem XP (e a conversa nova dá bônus aos dois)", async () => {
+  const eve = await login("eve@t.com");
+  const bob2 = await login("bob2@t.com");
+  const E = await conectar(eve.cookie);
+  const B = await conectar(bob2.cookie);
+  const xpDe = async (u) => (await requisicao("/usuarios/me", { cookie: u.cookie })).dados.xp;
+
+  // Eve manda a primeira (pode ou não ser resposta a algo antigo) e depois mais duas seguidas
+  enviar(E.s, 4, "oi");
+  assert.ok(await ate(() => B.c.msgs.length >= 1));
+  await esperar(2500); // o XP é concedido em segundo plano; espera assentar
+  const eveAntes = await xpDe(eve);
+  enviar(E.s, 4, "tudo bem?");
+  enviar(E.s, 4, "bora jogar?");
+  assert.ok(await ate(() => B.c.msgs.length >= 3));
+  await esperar(1500);
+  assert.equal(await xpDe(eve), eveAntes, "mensagens seguidas sem resposta não rendem XP");
+
+  // Bob2 responde: ganha o XP da mensagem (e o bônus de conversa nova, se for a primeira vez do par)
+  const bobAntes = await xpDe(bob2);
+  enviar(B.s, 3, "bora!");
+  assert.ok(await ate(async () => (await xpDe(bob2)) >= bobAntes + 5), "resposta rende XP");
+
+  // Eve responde de volta: agora conta
+  enviar(E.s, 4, "fechado");
+  assert.ok(await ate(async () => (await xpDe(eve)) >= eveAntes + 5), "responder rende XP");
+});
+
+test("XP: visita do dia com sequência", async () => {
+  const bob2 = await login("bob2@t.com");
+  const v1 = await requisicao("/usuarios/xp", { method: "POST", cookie: bob2.cookie, body: { evento: "visita_diaria" } });
+  const v2 = await requisicao("/usuarios/xp", { method: "POST", cookie: bob2.cookie, body: { evento: "visita_diaria" } });
+  assert.equal(v1.dados.concedido, 20, "primeiro dia vale 20");
+  assert.equal(v2.dados.concedido, 0, "1 vez por dia");
+  const hoje = await requisicao("/usuarios/xp/hoje", { cookie: bob2.cookie });
+  assert.equal(hoje.dados.sequencia, 1);
+  assert.equal(hoje.dados.eventos.visita_diaria.feitos, 1);
+  assert.equal(hoje.dados.eventos.conversa_nova, undefined, "eventos por pessoa ficam fora do progresso do dia");
+  assert.equal((await requisicao("/usuarios/xp", { method: "POST", cookie: bob2.cookie, body: { evento: "conversa_nova" } })).status, 400, "cliente não pede XP social");
 });
 
 // ---------- perfil ----------
