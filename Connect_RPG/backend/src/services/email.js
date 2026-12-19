@@ -4,7 +4,8 @@ import { config } from "../config/env.js";
 // =====================================================
 // ENVIO DE E-MAILS (confirmação de conta e recuperação de senha)
 // =====================================================
-// Configure no backend/.env.local: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_REMETENTE
+// Em hospedagem que bloqueia SMTP (Render grátis), use BREVO_API_KEY (API HTTPS) + EMAIL_REMETENTE.
+// Ou configure no backend/.env.local: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_REMETENTE
 // e FRONTEND_URL (endereço do site, usado nos links). Qualquer SMTP serve (Gmail com senha de app,
 // Brevo, Mailtrap, SendGrid...).
 // Sem SMTP em desenvolvimento, o link é mostrado no console do servidor para testes.
@@ -42,7 +43,28 @@ const modelo = ({ nome, titulo, texto, botao, link, rodape }) => `
   <p style="color:#8f8c99;font-size:12px">Se o botão não funcionar, copie este endereço no navegador:<br>${link}</p>
 </div>`;
 
+// Remetente "Nome <email>" -> { name, email }
+const remetente = () => {
+  const r = process.env.EMAIL_REMETENTE || process.env.SMTP_USER || "";
+  const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(r);
+  return m ? { name: m[1] || "RPGConnect", email: m[2] } : { name: "RPGConnect", email: r.trim() };
+};
+
+// Brevo (API HTTPS, porta 443). Usado quando BREVO_API_KEY existe: hospedagens grátis como o
+// Render bloqueiam as portas de SMTP (25/465/587), mas não HTTPS.
+async function enviarPorBrevo({ para, assunto, html }) {
+  const resp = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: remetente(), to: [{ email: para }], subject: assunto, htmlContent: html }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!resp.ok) throw new Error(`Brevo respondeu ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+  return true;
+}
+
 async function enviar({ para, assunto, html, link, tipo }) {
+  if (process.env.BREVO_API_KEY) return enviarPorBrevo({ para, assunto, html });
   if (!smtpConfigurado()) {
     if (!config.producao) console.log(`✉️  [dev] SMTP não configurado — link de ${tipo} para ${para}:\n    ${link}`);
     else console.error(`❌ SMTP não configurado: e-mail de ${tipo} não enviado.`);
