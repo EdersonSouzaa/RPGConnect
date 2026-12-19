@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
@@ -15,7 +15,7 @@ function cspProducao() {
     apply: 'build',
     transformIndexHtml(html) {
       // A API é o próprio site (/api, repassado pelo Vercel); o chat conecta direto no servidor (Render)
-      const socket = process.env.VITE_SOCKET_URL || 'http://localhost:8080'
+      const socket = process.env.VITE_SOCKET_URL || loadEnv('production', process.cwd(), 'VITE_').VITE_SOCKET_URL || 'http://localhost:8080'
       const ws = socket.replace(/^http/, 'ws')
       const politica = [
         "default-src 'self'",
