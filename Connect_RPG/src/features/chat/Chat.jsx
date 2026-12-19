@@ -14,7 +14,7 @@ import {
 import "./chat.css";
 import { LIMITES } from "@shared/regras.js";
 import "./chat-arena.css";
-import { MessagesSquare, Search, Swords, Users } from "lucide-react";
+import { ArrowLeft, MessagesSquare, Search, Swords, Users } from "lucide-react";
 import NavApp from "../../design-system/NavApp";
 
 /* ===== ATIVOS ===== */
@@ -675,7 +675,7 @@ export default function ChatPage() {
     <div className="dp chat-dp chat-app-container">
       <NavApp />
 
-      <section className="chat-layout">
+      <section className={`chat-layout ${usuarioSelecionado ? "tem-conversa" : ""}`}>
         <aside className="sidebar">
           <div className="mb-3 d-grid">
             <button className="botao_criar_grupo" onClick={() => setShowModal(true)}>＋ Criar grupo</button>
@@ -816,6 +816,7 @@ export default function ChatPage() {
             ) : usuarioSelecionado.isGroup ? (
               <div className="chat-window group-window">
                 <div className="chat-header-top">
+                  <button type="button" className="chat-dp__voltar" aria-label="Voltar para a lista" onClick={() => setUsuarioSelecionado(null)}><ArrowLeft size={18} /></button>
                   <div className="chat-header-avatar" style={{ background: 'linear-gradient(135deg, #ff5ca8, #ff9d42)' }}>
                     <span style={{ fontSize: '1.3rem' }}>G</span>
                   </div>
@@ -837,6 +838,7 @@ export default function ChatPage() {
             ) : (
               <div className="chat-window">
                 <div className="chat-header-top">
+                  <button type="button" className="chat-dp__voltar" aria-label="Voltar para a lista" onClick={() => setUsuarioSelecionado(null)}><ArrowLeft size={18} /></button>
                   <div className="chat-header-avatar">
                      {usuarioSelecionado.avatar ? (
                        <img src={usuarioSelecionado.avatar} alt="" style={{width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover'}} />

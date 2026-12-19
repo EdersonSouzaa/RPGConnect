@@ -119,3 +119,14 @@
 @media (max-width: 992px) {
   .dp.chat-dp .chat-layout { grid-template-columns: 1fr; }
 }
+
+/* Celular: mostra a lista OU a conversa, ocupando a tela toda, com botão de voltar */
+.chat-dp__voltar { display: none; }
+@media (max-width: 760px) {
+  .dp.chat-dp { height: 100dvh; }
+  .dp.chat-dp .chat-layout { display: flex; flex-direction: column; padding-bottom: 12px; }
+  .dp.chat-dp .chat-layout > .sidebar, .dp.chat-dp .chat-layout > .content { flex: 1; min-height: 0; }
+  .dp.chat-dp .chat-layout:not(.tem-conversa) > .content { display: none; }
+  .dp.chat-dp .chat-layout.tem-conversa > .sidebar { display: none; }
+  .chat-dp__voltar { display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--dp-vidro-borda); background: transparent; color: var(--dp-branco); margin-right: 4px; }
+}

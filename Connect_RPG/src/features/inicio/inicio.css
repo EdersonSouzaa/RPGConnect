@@ -106,3 +106,12 @@
 @media (max-width: 520px) {
   .inicio-dp__objeto--dir { opacity: 0.35; }
 }
+
+/* Celular: decorações do topo não cobrem título nem botões */
+@media (max-width: 560px) {
+  .inicio-dp__palco { padding-bottom: 110px; min-height: 0; }
+  .inicio-dp__objeto { width: 96px; opacity: 0.3; pointer-events: none; }
+  .inicio-dp__objeto--esq { left: -36px; bottom: 20px; }
+  .inicio-dp__objeto--dir { right: -30px; top: 0; }
+  .inicio-dp__dado, .inicio-dp__stat { display: none; }
+}

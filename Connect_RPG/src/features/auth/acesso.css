@@ -41,3 +41,10 @@
 /* Link "Esqueci minha senha" (abaixo do campo de senha) */
 .acesso-dp__esqueci { align-self: flex-end; margin-top: -8px; font-size: 0.85rem; font-weight: 600; color: var(--dp-lima); text-decoration: none; }
 .acesso-dp__esqueci:hover { text-decoration: underline; }
+
+/* Celular: caixa e dado decorativos ficam discretos, longe do cabeçalho e do título */
+@media (max-width: 560px) {
+  .acesso-dp__palco { min-height: 0; }
+  .acesso-dp__caixa { width: 90px; top: auto; bottom: 16px; right: -18px; opacity: 0.35; }
+  .acesso-dp__d1 { display: none; }
+}
