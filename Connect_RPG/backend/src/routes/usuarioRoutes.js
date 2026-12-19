@@ -46,8 +46,12 @@ const limiteReenvio = criarLimitador({ max: 3, janelaMs: 60 * 60_000 });
 const senhaInvalida = validarSenha;
 
 // Envia o e-mail sem atrasar nem derrubar a resposta (falha de SMTP não impede o cadastro)
+// E-mail mascarado para os logs (ex.: ed***@gmail.com)
+const mascarar = (email) => String(email).replace(/^(.{2}).*(@.*)$/, "$1***$2");
 const enviarEmSegundoPlano = (promessa, tipo) =>
-  promessa.catch((err) => console.error(`❌ Falha ao enviar e-mail de ${tipo}:`, err.message));
+  promessa
+    .then((enviado) => enviado && console.log(`✉️  E-mail de ${tipo} enviado.`))
+    .catch((err) => console.error(`❌ Falha ao enviar e-mail de ${tipo}:`, err.message));
 
 export default function createUserRoutes() {
   const router = express.Router();
@@ -128,7 +132,9 @@ export default function createUserRoutes() {
     const resposta = { message: "Se este e-mail tiver uma conta, enviamos um link para criar uma nova senha." };
     try {
       const usuario = await usuarios.buscarPorEmail(email);
-      if (usuario && limiteRecuperacaoEmail.consumir(email)) {
+      if (!usuario) console.log(`✉️  Recuperação pedida para ${mascarar(email)}: nenhuma conta com esse e-mail.`);
+      if (usuario && !limiteRecuperacaoEmail.consumir(email)) console.warn(`✉️  Recuperação para ${mascarar(email)} bloqueada: limite de pedidos por e-mail.`);
+      else if (usuario) {
         const token = await gerarTokenConta(usuario.id, "recuperacao");
         enviarEmSegundoPlano(enviarRecuperacao(usuario, token), "recuperação de senha");
       }
