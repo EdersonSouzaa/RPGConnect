@@ -37,7 +37,9 @@ services:
         sync: false
       - key: SMTP_PASS
         sync: false                  # senha de app do Gmail
-      - key: BREVO_API_KEY
-        sync: false                  # chave da API do Brevo (o Render grátis bloqueia SMTP)
+      - key: APPS_SCRIPT_URL
+        sync: false                  # link do Google Apps Script que envia os e-mails (o Render grátis bloqueia SMTP)
+      - key: APPS_SCRIPT_SEGREDO
+        sync: false                  # mesma senha escrita no script
       - key: EMAIL_REMETENTE
         sync: false

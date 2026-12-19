@@ -4,7 +4,7 @@ import { config } from "../config/env.js";
 // =====================================================
 // ENVIO DE E-MAILS (confirmação de conta e recuperação de senha)
 // =====================================================
-// Em hospedagem que bloqueia SMTP (Render grátis), use BREVO_API_KEY (API HTTPS) + EMAIL_REMETENTE.
+// Em hospedagem que bloqueia SMTP (Render grátis), use APPS_SCRIPT_URL + APPS_SCRIPT_SEGREDO (Google Apps Script).
 // Ou configure no backend/.env.local: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_REMETENTE
 // e FRONTEND_URL (endereço do site, usado nos links). Qualquer SMTP serve (Gmail com senha de app,
 // Brevo, Mailtrap, SendGrid...).
@@ -50,21 +50,25 @@ const remetente = () => {
   return m ? { name: m[1] || "RPGConnect", email: m[2] } : { name: "RPGConnect", email: r.trim() };
 };
 
-// Brevo (API HTTPS, porta 443). Usado quando BREVO_API_KEY existe: hospedagens grátis como o
-// Render bloqueiam as portas de SMTP (25/465/587), mas não HTTPS.
-async function enviarPorBrevo({ para, assunto, html }) {
-  const resp = await fetch("https://api.brevo.com/v3/smtp/email", {
+// Google Apps Script (HTTPS, porta 443): um script na conta Gmail do projeto envia o e-mail com o
+// próprio Gmail (grátis, ~100/dia). Usado quando APPS_SCRIPT_URL existe: hospedagens grátis como o
+// Render bloqueiam as portas de SMTP (25/465/587), mas não HTTPS. O segredo impede que outra pessoa
+// use o script para mandar e-mails.
+async function enviarPorAppsScript({ para, assunto, html }) {
+  const resp = await fetch(process.env.APPS_SCRIPT_URL, {
     method: "POST",
-    headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: remetente(), to: [{ email: para }], subject: assunto, htmlContent: html }),
-    signal: AbortSignal.timeout(15_000),
+    headers: { "content-type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ segredo: process.env.APPS_SCRIPT_SEGREDO, para, assunto, html, nome: remetente().name }),
+    redirect: "follow",
+    signal: AbortSignal.timeout(20_000),
   });
-  if (!resp.ok) throw new Error(`Brevo respondeu ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
+  const corpo = await resp.json().catch(() => null);
+  if (!resp.ok || !corpo?.ok) throw new Error(`Apps Script respondeu ${resp.status}: ${corpo?.erro || "resposta inválida"}`);
   return true;
 }
 
 async function enviar({ para, assunto, html, link, tipo }) {
-  if (process.env.BREVO_API_KEY) return enviarPorBrevo({ para, assunto, html });
+  if (process.env.APPS_SCRIPT_URL) return enviarPorAppsScript({ para, assunto, html });
   if (!smtpConfigurado()) {
     if (!config.producao) console.log(`✉️  [dev] SMTP não configurado — link de ${tipo} para ${para}:\n    ${link}`);
     else console.error(`❌ SMTP não configurado: e-mail de ${tipo} não enviado.`);
