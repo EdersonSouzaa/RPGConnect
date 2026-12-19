@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import {
   autenticarHttp,
   definirCookieSessao,
+  gerarPasseSocket,
   gerarToken,
   limparCookieSessao,
 } from "../config/auth.js";
@@ -214,6 +215,12 @@ export default function createUserRoutes() {
     res.json({ message: "Sessão encerrada." });
   });
 
+
+  // Passe de 2 minutos para conectar ao chat em tempo real (ver gerarPasseSocket)
+  router.get("/socket-token", autenticarHttp, (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ token: gerarPasseSocket(req.usuario) });
+  });
 
   router.get("/me", autenticarHttp, async (req, res) => {
     try {

@@ -598,3 +598,23 @@ test("confirmação de e-mail: cadastro envia link e o link confirma uma única 
   assert.equal((await requisicao("/usuarios/reenviar-confirmacao", { method: "POST", cookie: gil.cookie })).status, 400, "já confirmado");
   assert.equal((await requisicao("/usuarios/reenviar-confirmacao", { method: "POST" })).status, 401, "reenvio exige login");
 });
+
+// ---------- passe temporário do chat (produção: site e servidor em domínios diferentes) ----------
+test("passe de socket: abre o chat sem cookie e não se confunde com a sessão", async () => {
+  const bob = await login("bob@t.com");
+  assert.equal((await requisicao("/usuarios/socket-token")).status, 401, "passe exige login");
+  const { dados } = await requisicao("/usuarios/socket-token", { cookie: bob.cookie });
+  assert.ok(dados.token, "passe emitido");
+
+  const conectarComAuth = (auth) => new Promise((resolve) => {
+    const s = ioClient(API, { transports: ["websocket"], reconnection: false, auth });
+    sockets.push(s);
+    s.on("connect", () => resolve(true));
+    s.on("connect_error", () => resolve(false));
+  });
+  assert.equal(await conectarComAuth({ token: dados.token }), true, "passe válido conecta sem cookie");
+  const tokenDaSessao = bob.cookie.split("=")[1];
+  assert.equal(await conectarComAuth({ token: tokenDaSessao }), false, "token de sessão não vale como passe");
+  assert.equal(await conectarComAuth({ token: dados.token.slice(0, -3) + "abc" }), false, "passe adulterado é recusado");
+  assert.equal((await requisicao("/usuarios/me", { cookie: `rpg_token=${dados.token}` })).status, 401, "passe não vale como sessão");
+});

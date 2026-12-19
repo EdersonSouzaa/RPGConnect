@@ -1,0 +1,13 @@
+# O Vercel publica só o site (frontend). Nada do servidor nem de segredos é enviado.
+backend/
+**/serviceAccountKey.json
+**/*firebase-adminsdk*.json
+**/.env
+**/.env.*
+!**/.env.example
+*.local
+node_modules/
+dist/
+imagens_projeto/
+scripts/
+SEGURANCA.md

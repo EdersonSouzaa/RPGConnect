@@ -14,15 +14,16 @@ function cspProducao() {
     name: 'csp-producao',
     apply: 'build',
     transformIndexHtml(html) {
-      const api = process.env.VITE_API_URL || 'http://localhost:8080'
-      const ws = api.replace(/^http/, 'ws')
+      // A API é o próprio site (/api, repassado pelo Vercel); o chat conecta direto no servidor (Render)
+      const socket = process.env.VITE_SOCKET_URL || 'http://localhost:8080'
+      const ws = socket.replace(/^http/, 'ws')
       const politica = [
         "default-src 'self'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // atributos style do React e do Leaflet
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: blob: https://ui-avatars.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://i.imgur.com https://lh3.googleusercontent.com",
-        `connect-src 'self' ${api} ${ws} https://www.dnd5eapi.co https://router.project-osrm.org`,
+        `connect-src 'self' ${socket} ${ws} https://www.dnd5eapi.co https://router.project-osrm.org`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

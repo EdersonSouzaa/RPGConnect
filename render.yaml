@@ -1,0 +1,41 @@
+# Blueprint do Render: cria o servidor do RPGConnect (Node.js + Socket.IO) conectado ao Firestore.
+# Site no Vercel (Connect_RPG/vercel.json repassa /api para cá) e banco no Firebase.
+# Segredos marcados com "sync: false" são preenchidos no painel do Render, nunca neste arquivo.
+services:
+  - type: web
+    name: rpgconnect-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: Connect_RPG            # o servidor importa Connect_RPG/shared (regras compartilhadas)
+    buildCommand: npm ci --prefix backend
+    startCommand: node backend/src/app.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true          # segredo forte e aleatório gerado pelo Render
+      - key: FIREBASE_PROJECT_ID
+        value: rpgconnect-f23fe
+      - key: FIREBASE_SERVICE_ACCOUNT
+        value: /etc/secrets/serviceAccountKey.json   # enviar a chave como "Secret File" no painel
+      - key: CORS_ORIGIN
+        sync: false                  # endereço do site no Vercel (ex.: https://rpgconnect.vercel.app)
+      - key: FRONTEND_URL
+        sync: false                  # mesmo endereço do site (usado nos links dos e-mails)
+      - key: TRUST_PROXY
+        value: "2"                   # Vercel + balanceador do Render: IP real do visitante
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false                  # senha de app do Gmail
+      - key: EMAIL_REMETENTE
+        sync: false

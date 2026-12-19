@@ -5,9 +5,14 @@ import { io } from "socket.io-client";
  * O token JWT fica num cookie httpOnly definido pelo servidor no login: o JavaScript não o lê.
  * No navegador guardamos apenas os dados públicos do perfil (usuarioLogado) para a interface.
  */
-// Sem VITE_API_URL, usa o mesmo endereço em que o site foi aberto, na porta 8080. Assim o site funciona
-// tanto em http://localhost quanto de outro aparelho da rede (ex.: http://192.168.0.10:5173).
-export const API_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8080`;
+// Desenvolvimento: o servidor roda no mesmo endereço do site, na porta 8080 (funciona também de
+// outro aparelho da rede, ex.: http://192.168.0.10:5173).
+// Produção (Vercel): as chamadas vão para /api, que o Vercel repassa ao servidor no Render. Assim o
+// cookie de sessão é do próprio site (cookies "de terceiros" são bloqueados por vários navegadores).
+const API_DEV = `${window.location.protocol}//${window.location.hostname}:8080`;
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : API_DEV);
+// O chat em tempo real conecta direto no servidor (o repasse do Vercel não mantém conexões abertas)
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? "" : API_DEV);
 
 // Chaves locais de versões antigas e caches por usuário: removidas no logout
 const PREFIXOS_LOCAIS = [
@@ -93,8 +98,14 @@ export const logout = async () => {
 };
 
 // Socket autenticado pelo cookie de sessão (enviado automaticamente no handshake)
+// A cada conexão (e reconexão) o site pede um passe de 2 minutos ao servidor e o envia no handshake
 export const criarSocket = () =>
-  io(API_URL, {
+  io(SOCKET_URL || undefined, {
     withCredentials: true,
-    transports: ["polling", "websocket"],
+    transports: ["websocket", "polling"],
+    auth: (enviar) => {
+      api("/usuarios/socket-token")
+        .then(({ token }) => enviar({ token }))
+        .catch(() => enviar({}));
+    },
   });

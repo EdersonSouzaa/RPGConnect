@@ -27,6 +27,10 @@ const app = express();
 // SEGURANÇA E PARSERS
 // =====================================================
 app.disable("x-powered-by");
+// Atrás de proxies (Vercel repassa /api para o Render, que tem o próprio balanceador): o IP real do
+// visitante vem do X-Forwarded-For. Confia só no número exato de saltos, para o IP não ser falsificável.
+const saltosProxy = Number(process.env.TRUST_PROXY ?? (config.producao ? 2 : 0));
+if (saltosProxy > 0) app.set("trust proxy", saltosProxy);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
 
 // CORS para requisições HTTP normais (REST); o cookie de sessão exige credentials

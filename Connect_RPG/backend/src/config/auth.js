@@ -40,6 +40,18 @@ export const gerarToken = (usuario) =>
     algorithm: "HS256",
   });
 
+// Passe curto para o chat em tempo real (Socket.IO). Em produção o chat conecta direto no servidor
+// (outro domínio), onde o cookie de sessão seria "de terceiros" e bloqueado por vários navegadores.
+// O site pede este passe pela API (com o cookie, no próprio domínio) e o envia ao conectar.
+// Vale 2 minutos, só serve para o socket ("aud") e carrega a expiração da sessão original.
+export const gerarPasseSocket = (usuario) =>
+  jwt.sign({ ver: Number(usuario.tokenVersion) || 0, sessExp: usuario.exp }, segredo(), {
+    subject: String(usuario.id),
+    audience: "socket",
+    expiresIn: "2m",
+    algorithm: "HS256",
+  });
+
 const opcoesCookie = () => ({
   httpOnly: true,
   sameSite: sameSite(),
@@ -58,11 +70,15 @@ class SessaoInvalida extends Error {}
 
 // Valida assinatura e expiração e confere no banco se o usuário existe e a sessão não foi revogada.
 // Retorna { id, nome, exp }. Lança SessaoInvalida (token ruim) ou o erro do banco (indisponível).
-export const verificarToken = async (token) => {
+export const verificarToken = async (token, tipo = "sessao") => {
   let payload;
   try {
     if (typeof token !== "string" || !token) throw new Error("token ausente");
-    payload = jwt.verify(token, segredo(), { algorithms: ["HS256"] });
+    payload = tipo === "socket"
+      ? jwt.verify(token, segredo(), { algorithms: ["HS256"], audience: "socket" })
+      : jwt.verify(token, segredo(), { algorithms: ["HS256"] });
+    // Um passe de socket nunca vale como sessão (e vice-versa, pela checagem de "aud" acima)
+    if (tipo === "sessao" && payload.aud) throw new Error("token de outro tipo");
   } catch (err) {
     throw new SessaoInvalida(err.message);
   }
@@ -73,7 +89,7 @@ export const verificarToken = async (token) => {
   if (!usuario || Number(usuario.tokenVersion) !== Number(payload.ver ?? 0)) {
     throw new SessaoInvalida("sessão revogada");
   }
-  return { id, nome: usuario.nome, exp: payload.exp };
+  return { id, nome: usuario.nome, tokenVersion: usuario.tokenVersion, exp: payload.sessExp ?? payload.exp };
 };
 
 export const tokenDoCookie = (cabecalho) => parseCookie(cabecalho || "")[COOKIE_NOME];
@@ -96,7 +112,11 @@ export const autenticarHttp = async (req, res, next) => {
 // Middleware Socket.IO: valida o cookie do handshake e associa a identidade ao socket
 export const autenticarSocket = async (socket, next) => {
   try {
-    socket.data.usuario = await verificarToken(tokenDoCookie(socket.handshake.headers.cookie));
+    // Passe temporário (produção, outro domínio) ou cookie de sessão (desenvolvimento, mesmo domínio)
+    const passe = socket.handshake.auth?.token;
+    socket.data.usuario = passe
+      ? await verificarToken(passe, "socket")
+      : await verificarToken(tokenDoCookie(socket.handshake.headers.cookie));
     next();
   } catch (err) {
     if (!(err instanceof SessaoInvalida)) console.error("❌ Erro ao validar sessão do socket:", err.message);

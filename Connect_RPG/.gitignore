@@ -30,3 +30,8 @@ backend/.env.local
 # Chave da conta de serviço do Firebase (NUNCA versionar)
 backend/serviceAccountKey.json
 *firebase-adminsdk*.json
+
+# Vínculo local com o projeto do Vercel
+.vercel
+.vercel
+.env*
