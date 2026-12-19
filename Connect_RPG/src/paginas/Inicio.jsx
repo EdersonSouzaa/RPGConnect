@@ -1,14 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Axe, BookOpen, Castle, Check, Compass, Feather, KeyRound, MapPin, Moon, Sun, Swords, WandSparkles } from "lucide-react";
+import { Axe, BookOpen, Castle, Check, Compass, Feather, KeyRound, Library, MapPin, Moon, TrendingUp, UserPlus, Sun, Swords, WandSparkles } from "lucide-react";
 import { NavPublica } from "../design_system_projeto/Navegacao";
 import { Logo } from "../design_system_projeto/Marca";
 import Dado from "../design_system_projeto/Dado";
 import { Botao, Faixa, LinkSeta, TextoVivo } from "../design_system_projeto/ui";
 import { useInclinar, useMouseParallax, useMovimento } from "../design_system_projeto/movimento";
 import { getUsuarioLogado } from "../js/auth";
-import { CATEGORIAS, calcularStatusReal, formatarHorario, locaisRPG } from "../js/locais";
-import { CATEGORIAS_LOCAL, categoriaDe } from "../js/categorias";
+import { calcularStatusReal, locaisRPG } from "../js/locais";
 import { ATRIBUTOS, CLASSES_RPG } from "../js/classes";
 import { JOGOS } from "./jogos";
 import { REGRAS_XP } from "./dados";
@@ -30,15 +29,13 @@ export default function Inicio() {
   const comecar = usuario ? "/dashboard" : "/signup";
   const navigate = useNavigate();
   const heroRef = useRef(null);
-  const [categoria, setCategoria] = useState("todas");
   const [email, setEmail] = useState("");
-  useMovimento(categoria);
+  useMovimento();
   useMouseParallax(heroRef);
   useInclinar();
 
   const status = useMemo(() => new Map(locaisRPG.map((l) => [l.nome, calcularStatusReal(l).aberto])), []);
   const abertos = locaisRPG.filter((l) => status.get(l.nome));
-  const vitrine = (categoria === "todas" ? abertos : locaisRPG.filter((l) => l.categoria === categoria)).slice(0, 4);
 
   const convidar = (e) => {
     e.preventDefault();
@@ -50,7 +47,7 @@ export default function Inicio() {
       {/* ================= HERO ================= */}
       <section ref={heroRef} className="dp-grade inicio-dp__hero">
         <NavPublica links={[
-          { href: "#locais", rotulo: "Locais" },
+          { href: "#como-funciona", rotulo: "Como funciona" },
           { href: "#classes", rotulo: "Classes" },
           { para: "/guia", rotulo: "Guia do Mestre" },
         ]} />
@@ -74,9 +71,9 @@ export default function Inicio() {
             <p className="inicio-dp__sub dp-revelar" style={{ "--atraso-r": "700ms" }}>Taberna em tempo real · {locaisRPG.length} locais · {CLASSES_RPG.length} classes</p>
             <div className="dp-linha dp-revelar" style={{ gap: 20, justifyContent: "center", "--atraso-r": "850ms" }}>
               <Botao variante="branco" para={comecar}>{usuario ? "Meu painel" : "Começar a jogar"}</Botao>
-              <a href="#locais" className="dp-play">
+              <a href="#como-funciona" className="dp-play">
                 <span className="dp-play__circulo"><MapPin size={20} aria-hidden="true" /></span>
-                Ver locais abertos
+                Como funciona
               </a>
             </div>
           </div>
@@ -98,46 +95,37 @@ export default function Inicio() {
 
       <Faixa itens={["Vamos jogar", "Role os dados", "Monte sua party", "Ache sua mesa"]} velocidade={70} />
 
-      {/* ================= LOCAIS (cards de passe) ================= */}
-      <section id="locais" className="dp-secao">
+      {/* ================= COMO FUNCIONA (4 passos) ================= */}
+      <section id="como-funciona" className="dp-secao">
         <div className="dp-container">
           <div className="inicio-dp__locais-topo">
             <div className="dp-linha" style={{ gap: 18, alignItems: "flex-end" }} data-parallax="0.2">
-              <TextoVivo className="dp-display dp-display--lg" linhas={[[["Mesas", "dp-vazado"], "abertas"], ["agora"]]} />
+              <TextoVivo className="dp-display dp-display--lg" linhas={[[["Como", "dp-vazado"], "funciona"]]} />
               <span className="inicio-dp__asterisco dp-girar-lento" aria-hidden="true">✳</span>
             </div>
-            <div className="dp-linha inicio-dp__filtros dp-revelar" data-revelar="direita" role="group" aria-label="Filtrar por tipo de local">
-              <button type="button" className="dp-filtro" aria-pressed={categoria === "todas"} onClick={() => setCategoria("todas")}>Abertos agora</button>
-              {CATEGORIAS.slice(0, 5).map((c) => (
-                <button key={c} type="button" className="dp-filtro" aria-pressed={categoria === c} onClick={() => setCategoria(c)}>{CATEGORIAS_LOCAL[c]?.nome || c}</button>
-              ))}
-            </div>
+            <p className="dp-lead dp-revelar" data-revelar="direita" style={{ maxWidth: 380 }}>Do cadastro à primeira sessão em quatro passos.</p>
           </div>
 
-          {vitrine.length === 0 ? (
-            <p className="dp-lead">Nenhum local aberto neste horário. Veja todos no <Link to="/mapa" className="dp-link">mapa</Link>.</p>
-          ) : (
-            <div className="inicio-dp__passes">
-              {vitrine.map((l, i) => {
-                const { Icone, nome } = categoriaDe(l);
-                const aberto = status.get(l.nome);
-                return (
-                  <div key={`${categoria}-${l.nome}`} data-parallax={String(RITMOS[i] - 0.1)}>
-                    <article className={`dp-passe dp-passe--${VARIANTES_PASSE[i % 4]} dp-inclinavel dp-revelar`} data-revelar="zoom" style={{ "--atraso-r": `${i * 90}ms` }}>
-                      <Icone size={150} strokeWidth={1} className="dp-passe__marca" aria-hidden="true" />
-                      <span className="dp-passe__tipo">{nome} · {aberto ? "aberto agora" : "fechado"}</span>
-                      <h3 className="dp-passe__nome">{l.nome}</h3>
-                      <div className="dp-passe__rodape">
-                        <span className="dp-passe__hora"><small>Horário</small>{formatarHorario(l)}</span>
-                        <Botao para="/mapa" variante="escuro">Rota</Botao>
-                      </div>
-                    </article>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          <div className="inicio-dp__ver-todos dp-revelar" data-revelar="esquerda"><LinkSeta para="/mapa">Ver os {locaisRPG.length} locais no mapa</LinkSeta></div>
+          <div className="inicio-dp__passes" data-parallax="0.15">
+            {[
+              { Icone: UserPlus, titulo: "Crie seu herói", texto: "Cadastro em 30 segundos. Gere seu retrato de RPG e escolha uma classe de D&D.", botao: usuario ? ["Meu painel", "/dashboard"] : ["Criar conta", "/signup"] },
+              { Icone: Library, titulo: "Monte sua estante", texto: "Escolha seus 3 jogos favoritos entre quase 50 do catálogo." },
+              { Icone: MapPin, titulo: "Ache sua mesa", texto: `Encontre ${locaisRPG.length} locais pelo mapa ou converse com a comunidade na Taberna.`, botao: ["Ver mapa", "/mapa"] },
+              { Icone: TrendingUp, titulo: "Suba de nível", texto: "Cada mensagem, busca e rota rende XP. Veja seu progresso todo dia." },
+            ].map(({ Icone, titulo, texto, botao }, i) => (
+              <article key={titulo} className={`dp-passe dp-passe--${VARIANTES_PASSE[i]} inicio-dp__passo dp-inclinavel dp-revelar`} data-revelar="zoom" style={{ "--atraso-r": `${i * 90}ms` }}>
+                <Icone size={150} strokeWidth={1} className="dp-passe__marca" aria-hidden="true" />
+                <span className="inicio-dp__passo-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="dp-passe__nome">{titulo}</h3>
+                <p className="inicio-dp__passo-texto">{texto}</p>
+                {botao && <div className="dp-passe__rodape"><Botao para={botao[1]} variante="escuro">{botao[0]}</Botao></div>}
+              </article>
+            ))}
+          </div>
+
+          <div className="inicio-dp__ver-todos dp-revelar" data-revelar="zoom">
+            <Botao para={comecar} seta>{usuario ? "Ir para o meu painel" : "Começar agora"}</Botao>
+          </div>
         </div>
       </section>
 
@@ -252,7 +240,7 @@ export default function Inicio() {
             </div>
             {[
               ["Jogar", [["/chat", "Taberna"], ["/mapa", "Mapa"], ["/dashboard", "Painel"]]],
-              ["Aprender", [["/guia", "Guia do Mestre"], ["#classes", "Classes"], ["#locais", "Locais"]]],
+              ["Aprender", [["/guia", "Guia do Mestre"], ["#classes", "Classes"], ["#como-funciona", "Como funciona"]]],
               ["Conta", [["/login", "Entrar"], ["/signup", "Criar conta"], ["/perfil", "Perfil"]]],
             ].map(([titulo, links], i) => (
               <div key={titulo} className="dp-revelar" style={{ "--atraso-r": `${(i + 1) * 90}ms` }}>

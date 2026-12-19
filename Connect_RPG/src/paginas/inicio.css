@@ -95,3 +95,9 @@
   .inicio-dp__dado--1 { display: none; }
   .inicio-dp__convite-form { flex-direction: column; border-radius: var(--dp-raio); }
 }
+
+/* Como funciona (4 passos) */
+.inicio-dp__passo { min-height: 280px; }
+.inicio-dp__passo-num { font-family: var(--dp-display); font-size: 2.6rem; line-height: 1; opacity: 0.55; }
+.inicio-dp__passo-texto { position: relative; font-size: 0.95rem; line-height: 1.55; font-weight: 500; opacity: 0.85; }
+.inicio-dp__passo .dp-passe__nome { position: relative; }
