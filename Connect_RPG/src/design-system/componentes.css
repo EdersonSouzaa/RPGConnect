@@ -255,3 +255,8 @@
 @media (max-width: 400px) {
   .dp-logo > :not(.dp-logo__selo) { display: none; }
 }
+
+/* Telas de toque: sem brilho de mouse (no celular ele ficava parado como uma mancha depois do toque) */
+@media (hover: none) {
+  .dp-inclinavel::after { display: none; }
+}

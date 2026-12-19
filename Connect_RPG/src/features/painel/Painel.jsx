@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Axe, BookOpen, Check, Compass, KeyRound, Hand, Leaf, MailWarning, Map, MessagesSquare, Moon, Music, Shield, Sparkles, RefreshCw, Sun, Swords, UserRound, WandSparkles } from "lucide-react";
+import { ArrowUpRight, Axe, BookOpen, Check, Compass, KeyRound, Hand, Leaf, Map, MessagesSquare, Moon, Music, Shield, Sparkles, RefreshCw, Sun, Swords, UserRound, WandSparkles } from "lucide-react";
 import NavApp from "../../design-system/NavApp";
 import { fichaClasseDnd, gerarRetratoRpg } from "../../lib/apisExternas";
 import { Barra, Botao, TextoVivo } from "../../design-system/ui";
@@ -36,19 +36,6 @@ export default function Painel() {
   const [erroFicha, setErroFicha] = useState("");
   const carregandoFicha = Boolean(indiceDnd) && ficha?.index !== indiceDnd && !erroFicha;
   const [naoLidas, setNaoLidas] = useState(0);
-  const [avisoEmail, setAvisoEmail] = useState("");
-  const [reenviando, setReenviando] = useState(false);
-  const reenviarConfirmacao = async () => {
-    setReenviando(true);
-    try {
-      const { message } = await api("/usuarios/reenviar-confirmacao", { method: "POST" });
-      setAvisoEmail(`${message} Confira também a caixa de spam.`);
-    } catch (err) {
-      setAvisoEmail(err.message);
-    } finally {
-      setReenviando(false);
-    }
-  };
   const [curiosidade, setCuriosidade] = useState(0);
   // Retrato de RPG (Pollinations.ai via backend): o último retrato bom fica guardado no navegador,
   // então abrir a página não gasta pedido e nunca mostra a imagem de "limite atingido".
@@ -146,17 +133,6 @@ export default function Painel() {
     <div className="dp painel-dp">
       <div className="dp-grade">
         <NavApp />
-
-        {/* ============ Aviso: e-mail ainda não confirmado ============ */}
-        {usuario.id && usuario.emailVerificado === false && (
-          <div className="dp-container">
-            <div className="painel-dp__aviso-email" role="status">
-              <MailWarning size={20} aria-hidden="true" />
-              <span>{avisoEmail || <>Confirme seu e-mail <strong>{usuario.email}</strong> pelo link que enviamos.</>}</span>
-              <Botao pequeno variante="contorno" onClick={reenviarConfirmacao} disabled={reenviando}>{reenviando ? "Enviando…" : "Reenviar e-mail"}</Botao>
-            </div>
-          </div>
-        )}
 
         {/* ============ Saudação + nível ============ */}
         <section className="dp-container painel-dp__topo">
