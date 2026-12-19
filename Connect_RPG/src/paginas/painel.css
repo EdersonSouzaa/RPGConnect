@@ -154,3 +154,18 @@
 .dp-passe--ceu .painel-dp__atalho-texto, .dp-passe--lima .painel-dp__atalho-texto { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 /* Card verde-limão (Guia do Mestre): texto preto para contraste */
 .dp-passe--lima.painel-dp__atalho, .dp-passe--lima.painel-dp__atalho .dp-passe__nome, .dp-passe--lima .painel-dp__atalho-texto { color: var(--dp-noite) !important; text-shadow: none; }
+
+/* Card "Sua classe" sincronizado com a Oficina do herói (D&D 5e API) */
+.painel-dp__ficha { display: flex; flex-direction: column; gap: 16px; flex: 1; transition: opacity 200ms; }
+.painel-dp__ficha.carregando { opacity: 0.5; }
+.painel-dp__classe-vazia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px 0; }
+.painel-dp__resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.painel-dp__resumo > div { padding: 10px 12px; border-radius: var(--dp-raio-sm); border: 1px solid var(--dp-vidro-borda); }
+.painel-dp__resumo dt { font-size: 0.72rem; font-weight: 600; color: var(--dp-texto-2); }
+.painel-dp__resumo dd { margin: 4px 0 0; font-weight: 700; color: var(--dp-branco); font-size: 0.95rem; }
+.painel-dp__linha small { font-weight: 500; color: var(--dp-texto-2); }
+.painel-dp__tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dp-ceu); border: 1px solid rgba(111, 156, 224, 0.4); }
+.painel-dp__tag--principal { color: var(--dp-lima); border-color: rgba(217, 244, 90, 0.4); }
+.painel-dp__nota { font-size: 0.75rem; color: var(--dp-texto-2); }
+.painel-dp__ficha .painel-dp__habilidades { margin-top: 0; }
+@media (max-width: 1080px) { .painel-dp__resumo { grid-template-columns: 1fr 1fr; } }

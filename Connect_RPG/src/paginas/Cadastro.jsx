@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
-import { api } from "../js/auth";
+import { api, salvarUsuarioLogado } from "../js/auth";
 import { Campo } from "../design_system_projeto/ui";
 import LayoutAcesso from "./LayoutAcesso";
 
@@ -41,9 +41,18 @@ export default function Cadastro() {
     setEnviando(true);
     try {
       await api("/usuarios/cadastro", { method: "POST", body: { nome, email, senha: form.senha } });
-      setAviso({ tipo: "sucesso", texto: "Conta criada com sucesso! Levando você ao login..." });
+      // Já entra com a conta recém-criada e vai direto para o painel
+      try {
+        const { usuario } = await api("/usuarios/login", { method: "POST", body: { email, senha: form.senha } });
+        salvarUsuarioLogado(usuario);
+        setAviso({ tipo: "sucesso", texto: "Conta criada! Abrindo o seu painel..." });
+        redirecionarRef.current = setTimeout(() => navigate("/dashboard", { replace: true }), 1000);
+      } catch {
+        // Conta criada, mas o login automático falhou: segue pelo login normal
+        setAviso({ tipo: "sucesso", texto: "Conta criada com sucesso! Entre com seu e-mail e senha." });
+        redirecionarRef.current = setTimeout(() => navigate("/login", { state: { email } }), 2000);
+      }
       setForm({ nome: "", email: "", senha: "", confirmacao: "" });
-      redirecionarRef.current = setTimeout(() => navigate("/login"), 2000);
     } catch (error) {
       erro(error.status === 0 ? "Erro ao conectar com o servidor." : error.message);
       setEnviando(false);

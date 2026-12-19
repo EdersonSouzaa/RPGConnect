@@ -8,7 +8,8 @@ const overlayStyle = `
     to { opacity: 1; }
   }
   .rpg-alert-overlay {
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: rgba(5, 5, 8, 0.75);
+    backdrop-filter: blur(6px);
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -23,10 +24,11 @@ const contentStyle = `
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   }
   .rpg-alert-content {
-    background-color: #1e1e1e;
-    color: white;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    background-color: var(--dp-noite-2, #14141c);
+    color: var(--dp-branco, #fff);
+    font-family: var(--dp-fonte, inherit);
+    border-radius: var(--dp-raio-lg, 20px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     position: fixed;
     top: 50%;
     left: 50%;
@@ -35,7 +37,7 @@ const contentStyle = `
     max-width: 400px;
     padding: 24px;
     z-index: 10000;
-    border: 1px solid #333;
+    border: 1px solid var(--dp-vidro-borda, #333);
     animation: contentShow 0.3s ease-out forwards;
   }
 `;
@@ -62,7 +64,7 @@ export const AlertDialogTitle = ({ children }) => (
 );
 
 export const AlertDialogDescription = ({ children }) => (
-  <p style={{ marginTop: "12px", color: "#ccc", fontSize: "0.95rem", lineHeight: "1.4" }}>{children}</p>
+  <p style={{ marginTop: "12px", color: "var(--dp-texto-2, #ccc)", fontSize: "0.95rem", lineHeight: "1.4" }}>{children}</p>
 );
 
 export const AlertDialogFooter = ({ children }) => (

@@ -99,6 +99,52 @@ export async function detalhesClasseDnd(index) {
   };
 }
 
+/* ---- Ficha completa (atributos calculados a partir da API) ---- */
+const ORDEM_ATRIBUTOS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
+const ARRAY_PADRAO = [15, 14, 13, 12, 10, 8]; // distribuição oficial de D&D 5e
+const modificador = (v) => Math.floor((v - 10) / 2);
+
+/**
+ * Atributos sugeridos para a classe, usando o "array padrão" de D&D 5e:
+ * 1º os atributos exigidos pela classe (pré-requisitos de multiclasse), depois os testes de
+ * resistência, depois Constituição (vida) e o restante. Mais as regras do nível 1.
+ */
+export async function fichaClasseDnd(index) {
+  const [c, nivel1, base] = await Promise.all([
+    buscar(`/api/2014/classes/${index}`),
+    buscar(`/api/2014/classes/${index}/levels/1`),
+    detalhesClasseDnd(index),
+  ]);
+  const mc = c.multi_classing || {};
+  const principais = [
+    ...(mc.prerequisites || []).map((p) => p.ability_score.name),
+    ...(mc.prerequisite_options?.from?.options || []).slice(0, 1).map((o) => o.ability_score?.name),
+  ].filter(Boolean);
+  const resist = (c.saving_throws || []).map((s) => s.name);
+  const ordem = [...new Set([...principais, ...resist, "CON", "DEX", "WIS", ...ORDEM_ATRIBUTOS])];
+  const valores = Object.fromEntries(ordem.map((a, i) => [a, ARRAY_PADRAO[i]]));
+  const atributos = ORDEM_ATRIBUTOS.map((sigla) => ({
+    sigla,
+    nome: ATRIBUTOS_PT[sigla],
+    valor: valores[sigla],
+    mod: modificador(valores[sigla]),
+    principal: principais.includes(sigla),
+    resistencia: resist.includes(sigla),
+  }));
+  const magia = nivel1.spellcasting;
+  return {
+    ...base,
+    atributos,
+    principais: principais.map((s) => ATRIBUTOS_PT[s]),
+    vidaNivel1: c.hit_die + modificador(valores.CON),
+    bonusProficiencia: nivel1.prof_bonus,
+    recursosNivel1: (nivel1.features || []).map((f) => f.name),
+    truques: magia?.cantrips_known || 0,
+    espacosMagia: magia?.spell_slots_level_1 || 0,
+    equipamento: (c.starting_equipment || []).map((e) => `${e.quantity}× ${e.equipment.name}`),
+  };
+}
+
 export async function classeDndAleatoria(atual) {
   const lista = await listarClassesDnd();
   const opcoes = lista.filter((c) => c.index !== atual);

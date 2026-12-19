@@ -6,7 +6,7 @@ import { classeDndAleatoria, detalhesClasseDnd, listarClassesDnd } from "../js/a
 const CHAVE_CLASSE = "rpg_classe_dnd";
 
 /** Seção do painel com as classes de D&D 5ª edição (D&D 5e API). */
-export default function OficinaHeroi() {
+export default function OficinaHeroi({ onEscolher }) {
   /* ---- Classe D&D ---- */
   const [lista, setLista] = useState([]);
   const [indice, setIndice] = useState(() => localStorage.getItem(CHAVE_CLASSE) || "");
@@ -31,6 +31,8 @@ export default function OficinaHeroi() {
   const escolher = (novo) => {
     setErro("");
     setIndice(novo);
+    localStorage.setItem(CHAVE_CLASSE, novo);
+    onEscolher?.(novo); // sincroniza com o card "Sua classe" do painel
   };
 
   const sortear = async () => {

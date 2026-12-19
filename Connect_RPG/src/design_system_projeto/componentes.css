@@ -48,7 +48,7 @@
 .dp-display--lg { font-size: clamp(2.6rem, 6.4vw, 5.2rem); }
 .dp-display--md { font-size: clamp(2rem, 4vw, 3.2rem); }
 .dp-vazado { color: transparent; -webkit-text-stroke: 1.5px rgba(246, 245, 248, 0.55); }
-.dp-degrade { background: var(--dp-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dp-degrade { background: var(--dp-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: 0.12em; margin-top: -0.12em; }
 .dp-titulo { font-family: var(--dp-fonte); font-weight: 700; font-size: clamp(1.8rem, 3.4vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--dp-branco); }
 .dp-subtitulo { font-weight: 600; font-size: 1.2rem; line-height: 1.3; color: var(--dp-branco); }
 .dp-lead { font-size: 1.08rem; line-height: 1.65; color: var(--dp-texto); }
@@ -70,7 +70,7 @@
 .dp-btn--lima { background: var(--dp-lima); color: var(--dp-noite); box-shadow: 0 10px 30px -10px rgba(217, 244, 90, 0.6); }
 .dp-btn--lima:hover { background: var(--dp-lima-hover); }
 .dp-btn--branco { background: var(--dp-branco); color: var(--dp-noite); }
-.dp-btn--contorno { border-color: rgba(246, 245, 248, 0.35); color: var(--dp-branco); }
+.dp-btn--contorno { border-color: rgba(246, 245, 248, 0.35); background: transparent; color: var(--dp-branco); }
 .dp-btn--contorno:hover { border-color: var(--dp-branco); background: rgba(255, 255, 255, 0.06); }
 .dp-btn--escuro { background: var(--dp-noite); color: var(--dp-branco); }
 .dp-btn--escuro:hover { background: #000; }
@@ -213,7 +213,8 @@
 
 /* Texto vivo: palavras sobem de dentro de uma máscara; letras caem uma a uma */
 .dp-tx-linha { display: block; }
-.dp-tx-palavra { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.04em 0.02em 0.08em; margin: -0.04em 0.16em -0.08em 0; }
+/* Folga em cima/embaixo para acentos (Á, Ç, Ã) não serem cortados pela máscara; a margem negativa mantém o espaçamento */
+.dp-tx-palavra { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.28em 0.04em 0.14em; margin: -0.28em 0.14em -0.14em -0.02em; }
 .dp-tx-palavra:last-child { margin-right: 0; }
 .dp-tx-dentro { display: inline-block; transform: translateY(115%) rotate(7deg); transform-origin: 0 100%; transition: transform 1s var(--dp-curva); transition-delay: calc(var(--i, 0) * 70ms + var(--atraso-t, 0ms)); }
 .dp-texto-anim.visivel .dp-tx-dentro { transform: none; }

@@ -1,23 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Axe, BookOpen, Castle, Check, Compass, Feather, KeyRound, Map, MessagesSquare, Moon, RefreshCw, Sun, Swords, UserRound, WandSparkles } from "lucide-react";
+import { ArrowUpRight, Axe, BookOpen, Check, Compass, KeyRound, Hand, Leaf, Map, MessagesSquare, Moon, Music, Shield, Sparkles, RefreshCw, Sun, Swords, UserRound, WandSparkles } from "lucide-react";
 import NavApp from "../design_system_projeto/NavApp";
-import { gerarRetratoRpg } from "../js/apisExternas";
+import { fichaClasseDnd, gerarRetratoRpg } from "../js/apisExternas";
 import { Barra, Botao, TextoVivo } from "../design_system_projeto/ui";
 import { useInclinar, useMovimento } from "../design_system_projeto/movimento";
 import { getLevelInfo, registrarXP } from "../js/xp";
 import { api, getUsuarioLogado } from "../js/auth";
-import { ATRIBUTOS, CURIOSIDADES_RPG, classeDoUsuario } from "../js/classes";
+import { CURIOSIDADES_RPG, classeDoUsuario } from "../js/classes";
 import { calcularStatusReal, locaisRPG } from "../js/locais";
 import { REGRAS_XP } from "./dados";
 import OficinaHeroi from "./OficinaHeroi";
 import Estante from "./Estante";
 import "./painel.css";
 
-const EMBLEMAS = {
-  "Paladino": Sun, "Mago Arcano": WandSparkles, "Explorador": Compass, "Mestre de Armas": Swords,
-  "Guardião do Tesouro": KeyRound, "Escriba Místico": Feather, "Sombra Carmesim": Moon,
-  "Berserker Furioso": Axe, "Arquimago": BookOpen, "Sentinela": Castle,
+const EMBLEMAS_DND = {
+  barbarian: Axe, bard: Music, cleric: Sun, druid: Leaf, fighter: Swords, monk: Hand,
+  paladin: Shield, ranger: Compass, rogue: KeyRound, sorcerer: Sparkles, warlock: Moon, wizard: WandSparkles,
 };
 const FUNDOS_JOGO = { catan: "#ff9d42", dd: "#6f9ce0", ttr: "#d9f45a", war: "#8b5cf6" };
 
@@ -32,6 +31,11 @@ export default function Painel() {
   const [classe] = useState(() => classeDoUsuario(usuario.nome, usuario.email, usuario.id));
   const [qtdFavoritos, setQtdFavoritos] = useState(() => (usuario.favoritos || []).length);
   const [xpHoje, setXpHoje] = useState(null);
+  // Classe de D&D escolhida na Oficina do herói (mesma chave que a Oficina salva)
+  const [indiceDnd, setIndiceDnd] = useState(() => localStorage.getItem("rpg_classe_dnd") || "");
+  const [ficha, setFicha] = useState(null);
+  const [erroFicha, setErroFicha] = useState("");
+  const carregandoFicha = Boolean(indiceDnd) && ficha?.index !== indiceDnd && !erroFicha;
   const [naoLidas, setNaoLidas] = useState(0);
   const [curiosidade, setCuriosidade] = useState(0);
   // Retrato de RPG (Pollinations.ai via backend): o último retrato bom fica guardado no navegador,
@@ -96,6 +100,16 @@ export default function Painel() {
     registrarXP("visita_diaria");
   }, []);
 
+  // Ficha completa da classe escolhida (D&D 5e API)
+  useEffect(() => {
+    if (!indiceDnd) return;
+    let ativo = true;
+    fichaClasseDnd(indiceDnd)
+      .then((f) => { if (ativo) { setFicha(f); setErroFicha(""); } })
+      .catch(() => ativo && setErroFicha("Não foi possível carregar a ficha."));
+    return () => { ativo = false; };
+  }, [indiceDnd]);
+
   // Total de mensagens não lidas, para o selo do atalho da Taberna
   useEffect(() => {
     api("/usuarios/usuarios-online")
@@ -114,7 +128,7 @@ export default function Painel() {
   const abertos = useMemo(() => locaisRPG.filter((l) => calcularStatusReal(l).aberto), []);
   const fato = CURIOSIDADES_RPG[curiosidade % CURIOSIDADES_RPG.length];
   const primeiroNome = (usuario.nome || "aventureiro").split(" ")[0];
-  const Emblema = EMBLEMAS[classe.nome] || Swords;
+  const EmblemaDnd = EMBLEMAS_DND[ficha?.index] || Swords;
 
   return (
     <div className="dp painel-dp">
@@ -124,7 +138,7 @@ export default function Painel() {
         {/* ============ Saudação + nível ============ */}
         <section className="dp-container painel-dp__topo">
           <div className="dp-pilha" style={{ gap: 18 }}>
-            <p className="dp-chamada dp-revelar">{classe.nome} · {nivel.xp} XP</p>
+            <p className="dp-chamada dp-revelar">{ficha?.nome || classe.nome} · {nivel.xp} XP</p>
             <TextoVivo as="h1" letras className="dp-display dp-display--lg" linhas={[["Olá,", [primeiroNome, "dp-degrade"]]]} />
             <div className="dp-linha dp-revelar" style={{ gap: 12, "--atraso-r": "500ms" }}>
               <Botao para="/chat">Abrir a Taberna</Botao>
@@ -182,7 +196,7 @@ export default function Painel() {
       </section>
 
       {/* ============ Oficina do herói (D&D 5e API) ============ */}
-      <OficinaHeroi />
+      <div id="oficina"><OficinaHeroi onEscolher={setIndiceDnd} /></div>
 
       {/* ============ Estante (catálogo próprio em /jogos) ============ */}
       <div className="dp-container painel-dp__secao">
@@ -191,29 +205,67 @@ export default function Painel() {
 
       {/* ============ Classe + XP: lado a lado, mesma altura ============ */}
       <div className="dp-container painel-dp__grade">
-        <section className="dp-vidro painel-dp__bloco painel-dp__classe dp-revelar" data-revelar="esquerda">
-          <div className="painel-dp__classe-topo">
-            <span className="painel-dp__emblema"><Emblema size={24} aria-hidden="true" /></span>
-            <div>
+        <section className="dp-vidro painel-dp__bloco painel-dp__classe dp-revelar" data-revelar="esquerda" aria-busy={carregandoFicha}>
+          {!ficha ? (
+            <div className="painel-dp__classe-vazia">
+              <span className="painel-dp__emblema"><Swords size={24} aria-hidden="true" /></span>
               <span className="painel-dp__rotulo">Sua classe</span>
-              <h2 className="dp-subtitulo">{classe.nome}</h2>
+              <h2 className="dp-subtitulo">{carregandoFicha ? "Carregando ficha…" : erroFicha || "Nenhuma classe escolhida"}</h2>
+              {!carregandoFicha && <p className="dp-pequeno">Sorteie ou escolha uma classe na <a href="#oficina" className="dp-link">Oficina do herói</a> acima. A ficha completa aparece aqui.</p>}
             </div>
-          </div>
-          <p className="dp-pequeno">{classe.descricao}</p>
-          <div className="painel-dp__atributos">
-            {ATRIBUTOS.map(({ chave, rotulo }) => (
-              <div key={chave}>
-                <div className="painel-dp__linha"><span>{rotulo}</span><strong>{classe.stats[chave]}</strong></div>
-                <Barra valor={classe.stats[chave]} rotulo={rotulo} />
+          ) : (
+            <div className={`painel-dp__ficha ${carregandoFicha ? "carregando" : ""}`}>
+              <div className="painel-dp__classe-topo">
+                <span className="painel-dp__emblema"><EmblemaDnd size={24} aria-hidden="true" /></span>
+                <div>
+                  <span className="painel-dp__rotulo">Sua classe · D&D 5e</span>
+                  <h2 className="dp-subtitulo">{ficha.nome} <span className="dp-pequeno">· {ficha.nomeOriginal}</span></h2>
+                </div>
               </div>
-            ))}
-          </div>
-          <div className="painel-dp__habilidades">
-            <span className="painel-dp__rotulo">Habilidades</span>
-            <div className="dp-linha" style={{ gap: 8 }}>
-              {classe.skills.map((s) => <span key={s} className="dp-chip">{s}</span>)}
+              <p className="dp-pequeno">{ficha.resumo}</p>
+
+              <dl className="painel-dp__resumo">
+                <div><dt>Vida no nível 1</dt><dd>{ficha.vidaNivel1}</dd></div>
+                <div><dt>Dado de vida</dt><dd>d{ficha.dadoVida}</dd></div>
+                <div><dt>Proficiência</dt><dd>+{ficha.bonusProficiencia}</dd></div>
+                <div><dt>Magia</dt><dd>{ficha.conjurador ? `${ficha.truques} truques · ${ficha.espacosMagia} esp.` : "Não usa"}</dd></div>
+              </dl>
+
+              <div>
+                <span className="painel-dp__rotulo">Atributos sugeridos</span>
+                <div className="painel-dp__atributos">
+                  {ficha.atributos.map((a) => (
+                    <div key={a.sigla}>
+                      <div className="painel-dp__linha">
+                        <span>
+                          {a.nome}
+                          {a.principal && <span className="painel-dp__tag painel-dp__tag--principal">principal</span>}
+                          {a.resistencia && <span className="painel-dp__tag">resistência</span>}
+                        </span>
+                        <strong>{a.valor} <small>({a.mod >= 0 ? `+${a.mod}` : a.mod})</small></strong>
+                      </div>
+                      <Barra valor={a.valor} max={20} rotulo={a.nome} />
+                    </div>
+                  ))}
+                </div>
+                <p className="dp-pequeno painel-dp__nota">Distribuição do array padrão de D&D (15, 14, 13, 12, 10, 8) priorizando os atributos da classe.</p>
+              </div>
+
+              {ficha.recursosNivel1.length > 0 && (
+                <div className="painel-dp__habilidades">
+                  <span className="painel-dp__rotulo">Habilidades do nível 1</span>
+                  <div className="dp-linha" style={{ gap: 8 }}>{ficha.recursosNivel1.map((s) => <span key={s} className="dp-chip">{s}</span>)}</div>
+                </div>
+              )}
+              {ficha.equipamento.length > 0 && (
+                <div className="painel-dp__habilidades">
+                  <span className="painel-dp__rotulo">Equipamento inicial</span>
+                  <div className="dp-linha" style={{ gap: 8 }}>{ficha.equipamento.map((s) => <span key={s} className="dp-chip">{s}</span>)}</div>
+                </div>
+              )}
+              <small className="painel-dp__nota">Fonte: D&D 5e API</small>
             </div>
-          </div>
+          )}
         </section>
 
         <section className="dp-vidro painel-dp__bloco dp-revelar" data-revelar="direita">
