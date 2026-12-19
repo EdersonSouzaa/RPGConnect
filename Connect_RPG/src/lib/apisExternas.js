@@ -18,22 +18,44 @@ export const novoAvatarRpg = () => ({ semente: Math.floor(Math.random() * 1e9), 
  * Devolve o personagem com `imagem` em data URL, pronto para guardar no navegador.
  * Em caso de limite, lança um erro com `espera` (segundos).
  */
-export async function gerarRetratoRpg(personagem = novoAvatarRpg()) {
+const paraDataUrl = (blob) => new Promise((ok, falha) => {
+  const leitor = new FileReader();
+  leitor.onload = () => ok(leitor.result);
+  leitor.onerror = falha;
+  leitor.readAsDataURL(blob);
+});
+
+// 1ª tentativa: o navegador pede direto à Pollinations (cota da rede do próprio usuário).
+// Usa fetch, não <img>, para ler o status: o aviso de limite vem com 402 e é descartado.
+async function retratoDireto(personagem) {
+  const prompt = `fantasy rpg character portrait, ${personagem.raca[0]} ${personagem.classe[0]}, head and shoulders, painted digital illustration, dramatic lighting`;
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=256&height=256&seed=${personagem.semente}&nologo=true`;
+  const resp = await fetch(url, { signal: AbortSignal.timeout(45_000) });
+  const tipo = resp.headers.get("content-type") || "";
+  if (resp.status !== 200 || !tipo.startsWith("image/")) throw new Error("limite");
+  return paraDataUrl(await resp.blob());
+}
+
+// 2ª tentativa: pelo nosso servidor (rota exige login)
+async function retratoPeloServidor(personagem) {
   const p = new URLSearchParams({ raca: personagem.raca[0], classe: personagem.classe[0], semente: String(personagem.semente) });
-  const resp = await fetch(`${API_URL}/avatar/rpg?${p}`, { credentials: "include" }); // rota exige login (cookie de sessão)
+  const resp = await fetch(`${API_URL}/avatar/rpg?${p}`, { credentials: "include" });
   if (!resp.ok) {
     const corpo = await resp.json().catch(() => ({}));
     const erro = new Error(corpo.error || "Não foi possível gerar o retrato.");
     erro.espera = corpo.espera || 0;
     throw erro;
   }
-  const blob = await resp.blob();
-  const imagem = await new Promise((ok, falha) => {
-    const leitor = new FileReader();
-    leitor.onload = () => ok(leitor.result);
-    leitor.onerror = falha;
-    leitor.readAsDataURL(blob);
-  });
+  return paraDataUrl(await resp.blob());
+}
+
+export async function gerarRetratoRpg(personagem = novoAvatarRpg()) {
+  let imagem;
+  try {
+    imagem = await retratoDireto(personagem);
+  } catch {
+    imagem = await retratoPeloServidor(personagem);
+  }
   return { ...personagem, imagem };
 }
 

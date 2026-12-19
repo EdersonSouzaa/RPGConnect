@@ -23,7 +23,7 @@ function cspProducao() {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // atributos style do React e do Leaflet
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: blob: https://ui-avatars.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://i.imgur.com https://lh3.googleusercontent.com",
-        `connect-src 'self' ${socket} ${ws} https://www.dnd5eapi.co https://router.project-osrm.org`,
+        `connect-src 'self' ${socket} ${ws} https://www.dnd5eapi.co https://router.project-osrm.org https://image.pollinations.ai`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
