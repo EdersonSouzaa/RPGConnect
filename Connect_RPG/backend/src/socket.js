@@ -82,6 +82,9 @@ export function configurarSocket(io) {
     const usuario = socket.data.usuario;
     const salaPropria = salaUsuario(usuario.id);
     socket.join(salaPropria);
+    // Informa ao navegador de quem é a sessão (o cookie é um só por navegador: se outra aba
+    // entrou com outra conta, esta aba descobre aqui e se ajusta em vez de misturar conversas)
+    socket.emit("identidade", { id: usuario.id });
     console.log(`✅ Usuário ${usuario.id} conectado (socket ${socket.id})`);
 
     // Presença

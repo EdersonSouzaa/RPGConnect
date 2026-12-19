@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { aplicarXP, getLevelInfo, getUserLevel } from "../js/xp";
-import { api, criarSocket, getUsuarioLogado, sessaoExpirada } from "../js/auth";
+import { api, criarSocket, getUsuarioLogado, salvarUsuarioLogado, sessaoExpirada } from "../js/auth";
 import {
   MAX_CARACTERES,
   avatarDe,
@@ -203,6 +203,21 @@ export default function ChatPage() {
     });
 
     s.on("sessao_expirada", sessaoExpirada);
+
+    // O servidor diz de quem é a sessão. Se não bate com o usuário desta aba (outra aba do mesmo
+    // navegador entrou com outra conta), atualiza a aba para a conta real em vez de misturar conversas.
+    s.on("identidade", ({ id } = {}) => {
+      if (!id || Number(id) === meuId) return;
+      api("/usuarios/me")
+        .then((real) => {
+          salvarUsuarioLogado(real);
+          setUsuarioSelecionado(null);
+          setMensagens([]);
+          setUsuarioLogado(real); // muda meuId: socket, lista e histórico recarregam com a conta certa
+          mostrarErro(`Esta aba foi atualizada para a conta de ${real.nome}, que entrou neste navegador.`);
+        })
+        .catch(() => sessaoExpirada());
+    });
 
     // Mensagem confirmada pelo servidor (privada ou de grupo)
     const receberMensagem = (novaMsg) => {

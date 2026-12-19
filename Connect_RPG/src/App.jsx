@@ -32,6 +32,9 @@ const Mapa = lazy(() => import("./components/Mapa"));
 const Perfil = lazy(() => import("./paginas/Perfil"));
 const Chat = lazy(() => import("./components/Chat"));
 const Guia = lazy(() => import("./paginas/Guia"));
+const EsqueciSenha = lazy(() => import("./paginas/EsqueciSenha"));
+const RedefinirSenha = lazy(() => import("./paginas/RedefinirSenha"));
+const ConfirmarEmail = lazy(() => import("./paginas/ConfirmarEmail"));
 
 // Só renderiza a página se houver sessão; o servidor ainda valida o cookie em cada chamada
 function RotaProtegida({ children }) {
@@ -50,6 +53,21 @@ function App() {
     const irParaLogin = () => navigate("/login", { replace: true });
     window.addEventListener("sessaoExpirada", irParaLogin);
     return () => window.removeEventListener("sessaoExpirada", irParaLogin);
+  }, [navigate]);
+
+  // Outra aba deste navegador entrou com outra conta ou saiu (o cookie de sessão é compartilhado):
+  // esta aba acompanha, para não continuar mostrando/enviando como a conta anterior
+  useEffect(() => {
+    const aoMudarConta = (e) => {
+      if (e.key !== "usuarioLogado" && e.key !== null) return;
+      const antes = (() => { try { return JSON.parse(e.oldValue)?.id; } catch { return null; } })();
+      const agora = getUsuarioLogado()?.id;
+      if (antes === agora) return; // só os dados do perfil mudaram
+      if (!agora) navigate("/login", { replace: true });
+      else window.location.reload();
+    };
+    window.addEventListener("storage", aoMudarConta);
+    return () => window.removeEventListener("storage", aoMudarConta);
   }, [navigate]);
 
   // Ao abrir o app com sessão: confirma no servidor e atualiza os dados do perfil
@@ -73,6 +91,9 @@ function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/signup" element={<Cadastro />} />
           <Route path="/login" element={<Entrar />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+          <Route path="/confirmar-email" element={<ConfirmarEmail />} />
           <Route path="/dashboard" element={protegida(<Painel />)} />
           <Route path="/mapa" element={protegida(<Mapa />)} />
           <Route path="/chat" element={protegida(<Chat />)} />

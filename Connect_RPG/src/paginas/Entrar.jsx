@@ -72,6 +72,8 @@ export default function Entrar() {
           </div>
         </Campo>
 
+        <Link to="/esqueci-senha" className="acesso-dp__esqueci">Esqueci minha senha</Link>
+
         {erro && (
           <div className="dp-aviso dp-aviso--erro" role="alert">
             <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }} /> {erro}

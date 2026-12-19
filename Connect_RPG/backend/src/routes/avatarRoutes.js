@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { autenticarHttp } from "../config/auth.js";
 
 // Retrato de RPG gerado pela Pollinations.ai (gratuita, sem chave).
 // O servidor busca a imagem em vez do navegador porque, ao estourar o limite gratuito
@@ -17,7 +18,9 @@ export function createAvatarRoutes() {
   const router = Router();
   let ultimoPedido = 0;
 
-  router.get("/rpg", async (req, res) => {
+  // Só usuários logados: a cota da Pollinations é uma só para o servidor inteiro, então um visitante
+  // anônimo não pode consumi-la (nem usar o servidor como proxy gratuito de imagens)
+  router.get("/rpg", autenticarHttp, async (req, res) => {
     const { raca, classe } = req.query;
     const semente = Number(req.query.semente);
     if (!RACAS.has(raca) || !CLASSES.has(classe) || !Number.isInteger(semente) || semente < 0) {

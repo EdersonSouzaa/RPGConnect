@@ -8,11 +8,18 @@ import { col, projectId, verificarConexao } from "./config/firebase.js";
 import { carregarContagem, salvarContagem, salvarPeriodicamente, situacao } from "./config/cota.js";
 import { iniciarCache, pararCache } from "./services/dados.js";
 import { exigirCabecalhoCliente } from "./config/auth.js";
+import { criarLimitador } from "./config/rateLimit.js";
 import { configurarSocket } from "./socket.js";
 import createUserRoutes from "./routes/usuarioRoutes.js";
 import createGrupoRoutes from "./routes/grupoRoutes.js";
 import { createAvatarRoutes } from "./routes/avatarRoutes.js";
 import { createJogoRoutes } from "./routes/jogoRoutes.js";
+
+// Produção exige um JWT_SECRET forte: sem ele as sessões cairiam a cada reinício (ou seriam fracas)
+if (config.producao && (process.env.JWT_SECRET || "").length < 32) {
+  console.error("❌ JWT_SECRET ausente ou curto (mínimo de 32 caracteres) — o servidor não sobe em produção sem ele.");
+  process.exit(1);
+}
 
 const app = express();
 
@@ -29,6 +36,18 @@ app.use(cors({
   credentials: true
 }));
 
+// Limite geral por IP (protege a cota do banco e o servidor contra abuso automatizado).
+// Os limites específicos (login, cadastro, mensagens) continuam valendo por cima deste.
+const LIMITE_POR_MINUTO = Number(process.env.API_LIMITE_POR_MINUTO) || 600;
+const limiteGeral = criarLimitador({ max: LIMITE_POR_MINUTO, janelaMs: 60_000 });
+const avisosLimite = criarLimitador({ max: 1, janelaMs: 60_000 }); // no máximo 1 aviso por IP por minuto no log
+app.use((req, res, next) => {
+  if (req.method === "OPTIONS" || limiteGeral.consumir(req.ip)) return next();
+  if (avisosLimite.consumir(req.ip)) console.warn(`🚨 [seguranca] limite geral de requisições atingido (ip ${req.ip})`);
+  res.set("Retry-After", "60");
+  res.status(429).json({ error: "Muitas requisições. Aguarde um minuto e tente novamente." });
+});
+
 // 400 KB comporta o avatar já reduzido pelo frontend
 app.use(express.json({ limit: "400kb" }));
 app.use(exigirCabecalhoCliente);
@@ -38,6 +57,9 @@ app.use(exigirCabecalhoCliente);
 // =====================================================
 const server = http.createServer(app);
 
+const origemPermitida = (origem) =>
+  !origem || config.corsOrigins.some((o) => (o instanceof RegExp ? o.test(origem) : o === origem));
+
 const io = new Server(server, {
   cors: {
     origin: config.corsOrigins,
@@ -46,7 +68,15 @@ const io = new Server(server, {
   },
   transports: ["polling", "websocket"],
   // Limita o tamanho de cada pacote recebido (padrão do socket.io é 1 MB)
-  maxHttpBufferSize: 100_000
+  maxHttpBufferSize: 100_000,
+  // O WebSocket não passa pelo CORS: o navegador conecta de qualquer site. Se a conexão vier de uma
+  // página (cabeçalho Origin), ela precisa ser uma origem autorizada. Clientes sem navegador não têm
+  // Origin, mas também não têm o cookie de ninguém, então continuam exigindo login normalmente.
+  allowRequest: (req, callback) => {
+    const ok = origemPermitida(req.headers.origin);
+    if (!ok) console.warn(`🚨 [seguranca] conexão de socket recusada: origem não autorizada (${String(req.headers.origin).slice(0, 100)})`);
+    callback(null, ok);
+  },
 });
 
 configurarSocket(io);
@@ -59,8 +89,9 @@ app.use("/grupos", createGrupoRoutes());
 app.use("/avatar", createAvatarRoutes());
 app.use("/jogos", createJogoRoutes());
 
-// Situação do servidor e consumo da cota diária do Firestore
-app.get("/health", (req, res) => res.json({ status: "ok", firestore: situacao() }));
+// Verificação pública de funcionamento: só o status. O consumo da cota do Firestore é detalhe interno
+// e aparece apenas fora de produção (útil no desenvolvimento).
+app.get("/health", (req, res) => res.json(config.producao ? { status: "ok" } : { status: "ok", firestore: situacao() }));
 
 // Respostas de erro em JSON, sem stack trace nem caminhos do servidor
 app.use((req, res) => res.status(404).json({ error: "Rota não encontrada." }));

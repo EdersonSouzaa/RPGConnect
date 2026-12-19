@@ -37,3 +37,7 @@
 @media (max-width: 460px) {
   .acesso-dp__duplo { grid-template-columns: 1fr; }
 }
+
+/* Link "Esqueci minha senha" (abaixo do campo de senha) */
+.acesso-dp__esqueci { align-self: flex-end; margin-top: -8px; font-size: 0.85rem; font-weight: 600; color: var(--dp-lima); text-decoration: none; }
+.acesso-dp__esqueci:hover { text-decoration: underline; }

@@ -12,7 +12,9 @@ import { isoDe } from "../config/firebase.js";
 import { mensagens, usuarios, xp } from "../services/dados.js";
 import { XP_IMPORTACAO_MAXIMA, XP_REGRAS, concederXP } from "../services/xp.js";
 import { IDS_JOGOS } from "../services/catalogoJogos.js";
-import { desconectarUsuario, emitirParaTodos, estaOnline } from "../socket.js";
+import { enviarConfirmacao, enviarRecuperacao } from "../services/email.js";
+import { consumirCampos, gerarTokenConta, validarTokenConta } from "../services/tokensConta.js";
+import { desconectarUsuario, emitirParaTodos, emitirParaUsuario, estaOnline } from "../socket.js";
 
 // =====================================================
 // VALIDAÇÃO
@@ -32,6 +34,23 @@ const HASH_FICTICIO = bcrypt.hashSync("senha-ficticia-para-tempo-constante", 10)
 const limiteLogin = criarLimitador({ max: 5, janelaMs: 15 * 60_000 });
 // Cadastros: 10 por IP por hora
 const limiteCadastro = criarLimitador({ max: 10, janelaMs: 60 * 60_000 });
+// Recuperação de senha: 5 pedidos por IP a cada 15 min e 3 por e-mail por hora (evita spam de e-mails)
+const limiteRecuperacaoIp = criarLimitador({ max: 5, janelaMs: 15 * 60_000 });
+const limiteRecuperacaoEmail = criarLimitador({ max: 3, janelaMs: 60 * 60_000 });
+// Uso de links (redefinir/confirmar): 20 tentativas por IP a cada 15 min
+const limiteTokens = criarLimitador({ max: 20, janelaMs: 15 * 60_000 });
+// Reenvio do e-mail de confirmação: 3 por usuário por hora
+const limiteReenvio = criarLimitador({ max: 3, janelaMs: 60 * 60_000 });
+
+// Regras de senha (iguais no cadastro e na redefinição). 72 é o limite do bcrypt.
+const SENHA_MIN = 8;
+const SENHA_MAX = 72;
+const senhaInvalida = (senha) =>
+  senha.length < SENHA_MIN || senha.length > SENHA_MAX ? `A senha deve ter entre ${SENHA_MIN} e ${SENHA_MAX} caracteres.` : null;
+
+// Envia o e-mail sem atrasar nem derrubar a resposta (falha de SMTP não impede o cadastro)
+const enviarEmSegundoPlano = (promessa, tipo) =>
+  promessa.catch((err) => console.error(`❌ Falha ao enviar e-mail de ${tipo}:`, err.message));
 
 export default function createUserRoutes() {
   const router = express.Router();
@@ -43,7 +62,8 @@ export default function createUserRoutes() {
 
     if (nome.length < 2 || nome.length > 50) return res.status(400).json({ error: "O nome deve ter entre 2 e 50 caracteres." });
     if (!EMAIL_REGEX.test(email) || email.length > 120) return res.status(400).json({ error: "Informe um e-mail válido." });
-    if (senha.length < 6 || senha.length > 72) return res.status(400).json({ error: "A senha deve ter entre 6 e 72 caracteres." });
+    const erroSenha = senhaInvalida(senha);
+    if (erroSenha) return res.status(400).json({ error: erroSenha });
     if (!limiteCadastro.consumir(req.ip)) return res.status(429).json({ error: "Muitos cadastros a partir deste endereço. Tente mais tarde." });
 
     try {
@@ -52,6 +72,10 @@ export default function createUserRoutes() {
 
       emitirParaTodos("novo_usuario", { id: novoUsuario.id, nome: novoUsuario.nome });
       console.log(`🆕 Novo usuário cadastrado (ID: ${novoUsuario.id})`);
+      enviarEmSegundoPlano(
+        gerarTokenConta(novoUsuario.id, "verificacao").then((token) => enviarConfirmacao(novoUsuario, token)),
+        "confirmação",
+      );
 
       res.status(201).json({ id: novoUsuario.id, nome: novoUsuario.nome, email });
     } catch (error) {
@@ -69,6 +93,8 @@ export default function createUserRoutes() {
 
     const chaveLimite = `${req.ip}|${email}`;
     if (limiteLogin.excedeu(chaveLimite)) {
+      // Evento de segurança: sem o e-mail (dado pessoal), só o IP e o tipo de evento
+      console.warn(`🚨 [seguranca] login bloqueado por excesso de tentativas (ip ${req.ip})`);
       return res.status(429).json({ error: "Muitas tentativas de login. Aguarde alguns minutos e tente novamente." });
     }
 
@@ -91,6 +117,91 @@ export default function createUserRoutes() {
     }
   });
 
+
+  // ---------- Recuperação de senha ----------
+  // Resposta sempre igual, exista ou não a conta: não revela quais e-mails estão cadastrados
+  router.post("/esqueci-senha", async (req, res) => {
+    const email = normalizarEmail(req.body?.email);
+    if (!EMAIL_REGEX.test(email) || email.length > 120) return res.status(400).json({ error: "Informe um e-mail válido." });
+    if (!limiteRecuperacaoIp.consumir(req.ip)) {
+      console.warn(`🚨 [seguranca] excesso de pedidos de recuperação de senha (ip ${req.ip})`);
+      return res.status(429).json({ error: "Muitos pedidos. Aguarde alguns minutos e tente novamente." });
+    }
+    const resposta = { message: "Se este e-mail tiver uma conta, enviamos um link para criar uma nova senha." };
+    try {
+      const usuario = await usuarios.buscarPorEmail(email);
+      if (usuario && limiteRecuperacaoEmail.consumir(email)) {
+        const token = await gerarTokenConta(usuario.id, "recuperacao");
+        enviarEmSegundoPlano(enviarRecuperacao(usuario, token), "recuperação de senha");
+      }
+      res.json(resposta);
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro na recuperação de senha:", error.message);
+      res.status(500).json({ error: "Não foi possível processar o pedido. Tente novamente." });
+    }
+  });
+
+  // Troca a senha com o link do e-mail: uso único, 30 min, encerra todas as sessões abertas
+  router.post("/redefinir-senha", async (req, res) => {
+    const token = req.body?.token;
+    const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
+    const erroSenha = senhaInvalida(senha);
+    if (erroSenha) return res.status(400).json({ error: erroSenha });
+    if (!limiteTokens.consumir(req.ip)) return res.status(429).json({ error: "Muitas tentativas. Aguarde alguns minutos." });
+    try {
+      const usuario = await validarTokenConta(token, "recuperacao");
+      if (!usuario) return res.status(400).json({ error: "Link inválido ou expirado. Peça um novo." });
+      // Quem recebeu o link no e-mail também comprovou que o e-mail é seu
+      // Uma única gravação: senha nova, link consumido e sessões revogadas (nova versão do token).
+      // Em duas gravações, o cache em tempo real podia reaplicar a versão antiga por alguns instantes.
+      await usuarios.atualizar(usuario.id, {
+        senha: await bcrypt.hash(senha, 10),
+        emailVerificado: true,
+        tokenVersion: (Number(usuario.tokenVersion) || 0) + 1,
+        ...consumirCampos("recuperacao"),
+      });
+      desconectarUsuario(usuario.id);
+      limiteLogin.limpar(`${req.ip}|${usuario.email}`);
+      console.log(`🔑 Senha redefinida (ID: ${usuario.id})`);
+      res.json({ message: "Senha alterada! Entre com a nova senha." });
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao redefinir senha:", error.message);
+      res.status(500).json({ error: "Não foi possível alterar a senha. Tente novamente." });
+    }
+  });
+
+  // ---------- Confirmação de e-mail ----------
+  router.post("/confirmar-email", async (req, res) => {
+    if (!limiteTokens.consumir(req.ip)) return res.status(429).json({ error: "Muitas tentativas. Aguarde alguns minutos." });
+    try {
+      const usuario = await validarTokenConta(req.body?.token, "verificacao");
+      if (!usuario) return res.status(400).json({ error: "Link inválido ou expirado. Peça um novo no seu painel." });
+      await usuarios.atualizar(usuario.id, { emailVerificado: true, ...consumirCampos("verificacao") });
+      emitirParaUsuario(usuario.id, "email_confirmado", {});
+      res.json({ message: "E-mail confirmado!" });
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao confirmar e-mail:", error.message);
+      res.status(500).json({ error: "Não foi possível confirmar o e-mail. Tente novamente." });
+    }
+  });
+
+  router.post("/reenviar-confirmacao", autenticarHttp, async (req, res) => {
+    try {
+      const usuario = await usuarios.buscar(req.usuario.id);
+      if (usuario?.emailVerificado) return res.status(400).json({ error: "Seu e-mail já está confirmado." });
+      if (!limiteReenvio.consumir(req.usuario.id)) return res.status(429).json({ error: "Você já pediu vários e-mails. Tente de novo em uma hora." });
+      const token = await gerarTokenConta(usuario.id, "verificacao");
+      enviarEmSegundoPlano(enviarConfirmacao(usuario, token), "confirmação");
+      res.json({ message: `Enviamos um novo link para ${usuario.email}.` });
+    } catch (error) {
+      if (error instanceof CotaExcedida) return res.status(503).json({ error: error.message });
+      console.error("Erro ao reenviar confirmação:", error.message);
+      res.status(500).json({ error: "Não foi possível reenviar o e-mail." });
+    }
+  });
 
   // Encerra a sessão: revoga os tokens emitidos (todos os dispositivos) e fecha os sockets abertos
   router.post("/logout", autenticarHttp, async (req, res) => {

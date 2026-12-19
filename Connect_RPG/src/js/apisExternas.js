@@ -20,7 +20,7 @@ export const novoAvatarRpg = () => ({ semente: Math.floor(Math.random() * 1e9), 
  */
 export async function gerarRetratoRpg(personagem = novoAvatarRpg()) {
   const p = new URLSearchParams({ raca: personagem.raca[0], classe: personagem.classe[0], semente: String(personagem.semente) });
-  const resp = await fetch(`${API_URL}/avatar/rpg?${p}`);
+  const resp = await fetch(`${API_URL}/avatar/rpg?${p}`, { credentials: "include" }); // rota exige login (cookie de sessão)
   if (!resp.ok) {
     const corpo = await resp.json().catch(() => ({}));
     const erro = new Error(corpo.error || "Não foi possível gerar o retrato.");

@@ -35,7 +35,7 @@ export default function Cadastro() {
     // Mesmas regras validadas pelo servidor
     if (nome.length < 2 || nome.length > 50) return erro("O nome deve ter entre 2 e 50 caracteres.");
     if (!EMAIL_REGEX.test(email)) return erro("Informe um e-mail válido.");
-    if (form.senha.length < 6) return erro("A senha deve ter no mínimo 6 caracteres.");
+    if (form.senha.length < 8) return erro("A senha deve ter no mínimo 8 caracteres.");
     if (form.senha !== form.confirmacao) return erro("As senhas não conferem.");
 
     setEnviando(true);
@@ -80,7 +80,7 @@ export default function Cadastro() {
         </Campo>
 
         <div className="acesso-dp__duplo">
-          <Campo rotulo="Senha" id="cadastro-senha" ajuda="Mínimo de 6 caracteres">
+          <Campo rotulo="Senha" id="cadastro-senha" ajuda="Mínimo de 8 caracteres">
             <div className="acesso-dp__senha">
               <input id="cadastro-senha" className="dp-input" type={tipoSenha} name="senha" autoComplete="new-password"
                 placeholder="Crie uma senha" value={form.senha} onChange={handleChange} disabled={enviando} />

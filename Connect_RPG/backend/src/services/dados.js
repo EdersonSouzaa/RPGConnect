@@ -112,7 +112,7 @@ const transacao = async (leituras, escritas, fn) => {
 const comId = (id, dados) => (dados ? { ...dados, id: Number(id) } : null);
 
 // ---------------- Usuários ----------------
-export const CAMPOS_PUBLICOS = ["id", "nome", "email", "jogos", "avatar", "bio", "xp", "favoritos"];
+export const CAMPOS_PUBLICOS = ["id", "nome", "email", "jogos", "avatar", "bio", "xp", "favoritos", "emailVerificado"];
 
 const publico = (u) =>
   u && {
@@ -124,6 +124,7 @@ const publico = (u) =>
     bio: u.bio ?? null,
     xp: u.xp ?? 0,
     favoritos: u.favoritos ?? [],
+    emailVerificado: Boolean(u.emailVerificado),
   };
 
 const atualizarCacheUsuario = (id, campos) => {

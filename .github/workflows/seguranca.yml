@@ -1,0 +1,45 @@
+# Verificações de segurança a cada push e pull request:
+# - Gitleaks: procura senhas, chaves e tokens no código e no histórico do Git
+# - npm audit: falha se houver dependência com vulnerabilidade alta ou crítica
+# - ESLint e testes do frontend (os do backend precisam de credenciais do Firebase e rodam localmente)
+name: Segurança
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  segredos:
+    name: Gitleaks (segredos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencias:
+    name: npm audit, lint e testes do frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Connect_RPG
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Connect_RPG/package-lock.json
+            Connect_RPG/backend/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=high --prefix backend
+      - run: npx eslint .
+      - run: npx vitest run

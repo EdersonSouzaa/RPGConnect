@@ -162,7 +162,8 @@ test("login: bloqueio após 5 tentativas erradas", async () => {
 test("cadastro: validação, e-mail duplicado em outra caixa e bcrypt", async () => {
   assert.equal((await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "", email: "x", senha: "1" } })).status, 400);
   assert.equal((await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Ana", email: "ana@t.com", senha: "123" } })).status, 400);
-  assert.equal((await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Bobby", email: "BOB@T.COM", senha: "abcdef" } })).status, 409);
+  assert.equal((await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Bobby", email: "BOB@T.COM", senha: "abcdefgh" } })).status, 409);
+  assert.equal((await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Ana", email: "ana7@t.com", senha: "1234567" } })).status, 400, "senha com menos de 8 caracteres");
 
   const novo = await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Ana", email: " Ana@T.com ", senha: "segredo1" } });
   assert.equal(novo.status, 201);
@@ -455,7 +456,7 @@ test("limitador: com a cota esgotada, recusa com mensagem clara e mantém login 
     const cookie = r.headers.getSetCookie().find((c) => c.startsWith("rpg_token=")).split(";")[0];
 
     // Cadastro e alteração de perfil: recusados com a mensagem do limitador
-    const cadastro = await pedir("/usuarios/cadastro", { method: "POST", body: { nome: "Zed", email: "zed@t.com", senha: "abcdef" } });
+    const cadastro = await pedir("/usuarios/cadastro", { method: "POST", body: { nome: "Zed", email: "zed@t.com", senha: "abcdefgh" } });
     assert.equal(cadastro.status, 503);
     assert.match((await cadastro.json()).error, /limite diário/);
 
@@ -493,4 +494,105 @@ test("payloads inválidos não derrubam o servidor e erros não vazam detalhes",
   assert.doesNotMatch(corpo, /node_modules|at |\\/);
   assert.equal((await fetch(API + "/health")).headers.get("x-powered-by"), null);
   assert.doesNotMatch(servidor.saida, /eyJ[A-Za-z0-9_-]{10,}/, "tokens nunca aparecem nos logs");
+});
+
+// ---------- regressão da auditoria de segurança ----------
+test("auditoria: proxy de avatar exige login", async () => {
+  const anonimo = await requisicao("/avatar/rpg?raca=elf&classe=wizard&semente=1");
+  assert.equal(anonimo.status, 401, "visitante anônimo não pode consumir a cota de imagens do servidor");
+  const bob = await login("bob@t.com");
+  const invalido = await requisicao("/avatar/rpg?raca=../../etc&classe=wizard&semente=1", { cookie: bob.cookie });
+  assert.equal(invalido.status, 400, "só raças e classes da lista fixa (sem injeção no prompt/URL)");
+});
+
+test("auditoria: Socket.IO recusa conexões vindas de sites não autorizados", async () => {
+  const bob = await login("bob@t.com");
+  const conectarComOrigem = (origem) => new Promise((resolve) => {
+    const s = ioClient(API, { transports: ["websocket"], reconnection: false, extraHeaders: { Cookie: bob.cookie, Origin: origem } });
+    sockets.push(s);
+    s.on("connect", () => resolve(true));
+    s.on("connect_error", () => resolve(false));
+  });
+  assert.equal(await conectarComOrigem("https://site-malicioso.example"), false, "origem estranha é recusada mesmo com cookie válido");
+  assert.equal(await conectarComOrigem("http://localhost:5173"), true, "origem do próprio site continua funcionando");
+});
+
+test("auditoria: o socket informa a identidade real da sessão", async () => {
+  const carol = await login("carol@t.com");
+  const id = await new Promise((resolve) => {
+    const s = ioClient(API, { transports: ["websocket"], reconnection: false, autoConnect: false, extraHeaders: { Cookie: carol.cookie } });
+    sockets.push(s);
+    s.on("identidade", (d) => resolve(d?.id));
+    s.on("connect_error", () => resolve(null));
+    s.connect();
+  });
+  assert.equal(id, carol.usuario.id, "a aba descobre de quem é o cookie e não mistura contas");
+});
+
+test("auditoria: /jogos é público e só aceita filtros válidos; rotas privadas exigem login", async () => {
+  const filtroInvalido = await requisicao("/jogos?categoria=__proto__&busca=" + encodeURIComponent("<script>alert(1)</script>"));
+  assert.equal(filtroInvalido.status, 200);
+  assert.equal(filtroInvalido.dados.total, 0, "categoria inválida é ignorada e a busca é só texto");
+  for (const rota of ["/usuarios/me", "/usuarios/usuarios-online", "/usuarios/xp/hoje", "/grupos", "/usuarios/historico/1/2"]) {
+    assert.equal((await requisicao(rota)).status, 401, `${rota} sem login`);
+  }
+});
+
+// ---------- recuperação de senha e confirmação de e-mail ----------
+// Sem SMTP nos testes, o servidor (fora de produção) escreve o link no log: o teste lê o token de lá
+const ultimoToken = async (tipo, email) => {
+  let token = null;
+  await ate(() => {
+    const linhas = servidor.saida.split("\n").map((l, i, todas) => [l, todas[i + 1] || ""]);
+    const achada = linhas.reverse().find(([l]) => l.includes(`link de ${tipo} para ${email}`));
+    token = achada ? decodeURIComponent(/token=([^\s]+)/.exec(achada[1])?.[1] || "") : null;
+    return Boolean(token);
+  }, 5000);
+  return token;
+};
+
+test("recuperação de senha: resposta neutra, link de uso único e sessões encerradas", async () => {
+  const neutro = await requisicao("/usuarios/esqueci-senha", { method: "POST", body: { email: "naoexiste@t.com" } });
+  const real = await requisicao("/usuarios/esqueci-senha", { method: "POST", body: { email: "eve@t.com" } });
+  assert.equal(neutro.status, 200);
+  assert.equal(real.status, 200);
+  assert.equal(neutro.dados.message, real.dados.message, "não revela se o e-mail tem conta");
+
+  const sessaoAntiga = await login("eve@t.com");
+  const token = await ultimoToken("recuperação de senha", "eve@t.com");
+  assert.ok(token, "link de recuperação gerado");
+  const salvo = (await col.usuarios().doc("3").get()).data();
+  assert.ok(salvo.resetHash && !String(salvo.resetHash).includes(token.split(".")[1]), "banco guarda só o hash do token");
+
+  const curta = await requisicao("/usuarios/redefinir-senha", { method: "POST", body: { token, senha: "1234567" } });
+  assert.equal(curta.status, 400, "nova senha também precisa de 8+ caracteres");
+  const adulterado = await requisicao("/usuarios/redefinir-senha", { method: "POST", body: { token: token.slice(0, -2) + "xx", senha: "novaSenha123" } });
+  assert.equal(adulterado.status, 400, "token adulterado é recusado");
+  const outroUsuario = await requisicao("/usuarios/redefinir-senha", { method: "POST", body: { token: "1." + token.split(".")[1], senha: "novaSenha123" } });
+  assert.equal(outroUsuario.status, 400, "token de um usuário não serve para outro");
+
+  const ok = await requisicao("/usuarios/redefinir-senha", { method: "POST", body: { token, senha: "novaSenha123" } });
+  assert.equal(ok.status, 200);
+  assert.equal((await requisicao("/usuarios/me", { cookie: sessaoAntiga.cookie })).status, 401, "sessões antigas são encerradas");
+  const reuso = await requisicao("/usuarios/redefinir-senha", { method: "POST", body: { token, senha: "outraSenha123" } });
+  assert.equal(reuso.status, 400, "link só funciona uma vez");
+
+  assert.equal((await requisicao("/usuarios/login", { method: "POST", body: { email: "eve@t.com", senha: "123456" } })).status, 401, "senha antiga deixa de valer");
+  await login("eve@t.com", "novaSenha123");
+});
+
+test("confirmação de e-mail: cadastro envia link e o link confirma uma única vez", async () => {
+  const cad = await requisicao("/usuarios/cadastro", { method: "POST", body: { nome: "Gil", email: "gil@t.com", senha: "senhaForte1" } });
+  assert.equal(cad.status, 201);
+  const gil = await login("gil@t.com", "senhaForte1");
+  assert.equal(gil.usuario.emailVerificado, false, "conta nova começa sem confirmação");
+
+  const token = await ultimoToken("confirmação", "gil@t.com");
+  assert.ok(token, "e-mail de confirmação gerado no cadastro");
+  assert.equal((await requisicao("/usuarios/confirmar-email", { method: "POST", body: { token: "lixo" } })).status, 400);
+  assert.equal((await requisicao("/usuarios/confirmar-email", { method: "POST", body: { token } })).status, 200);
+  assert.equal((await requisicao("/usuarios/me", { cookie: gil.cookie })).dados.emailVerificado, true);
+  assert.equal((await requisicao("/usuarios/confirmar-email", { method: "POST", body: { token } })).status, 400, "link só funciona uma vez");
+  assert.equal((await requisicao("/usuarios/reenviar-confirmacao", { method: "POST", cookie: gil.cookie })).status, 400, "já confirmado");
+  assert.equal((await requisicao("/usuarios/reenviar-confirmacao", { method: "POST" })).status, 401, "reenvio exige login");
 });

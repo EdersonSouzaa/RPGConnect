@@ -20,7 +20,12 @@ const sameSite = () => (process.env.COOKIE_SAMESITE || "strict").toLowerCase();
 const segredoTemporario = crypto.randomBytes(32).toString("hex");
 let avisou = false;
 const segredo = () => {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.JWT_SECRET) {
+    if (config.producao && process.env.JWT_SECRET.length < 32) throw new Error("JWT_SECRET curto demais para produção (mínimo de 32 caracteres).");
+    return process.env.JWT_SECRET;
+  }
+  // Em produção, um segredo aleatório derrubaria as sessões a cada reinício: exige configuração
+  if (config.producao) throw new Error("JWT_SECRET é obrigatório em produção (defina em backend/.env.local ou no ambiente).");
   if (!avisou) {
     console.warn("⚠️ JWT_SECRET não definido (backend/.env.local) — usando segredo temporário (sessões expiram ao reiniciar o servidor).");
     avisou = true;
